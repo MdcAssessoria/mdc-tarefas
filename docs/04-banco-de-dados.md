@@ -315,6 +315,11 @@ Regras para migração nova:
 3. Tabela nova: `org_id` + RLS ligado + políticas por `app.hub_pode` (equipe) ou `app.portal_pode` (cliente).
 4. Função `security definer`: sempre `set search_path = public, app` e checagem de permissão na primeira linha.
 5. Depois de aplicar, rode os avisos de segurança do Supabase (Advisors) e corrija o que aparecer.
+6. Chave estrangeira nova ganha índice na mesma migração (`ix_<tabela>_<colunas>`); política nova usa
+   `(select auth.uid())`, nunca `auth.uid()` solto (o banco recalcularia a cada linha); tabela nova tem chave
+   primária. A 128 (varredura de 29/11/2026) acertou o que havia: 206 índices, 10 políticas e `id` nas tabelas de
+   tentativas (`app.convite_envios`, `app.pessoal_tentativas`, `app.pessoal_cadastros`). A varredura diária em 10
+   níveis (rotina da MDC, só leitura) avisa quando aparecer algo novo.
 
 ### 4.5.1 Produção × repositório (conferido em 20/11/2026)
 
