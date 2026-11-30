@@ -10,12 +10,14 @@ import { fmtDataHora } from "@/lib/formato/datas";
 import type { Acesso, Conta, Perfil } from "@/dominios/acessos/tipos";
 import { ADMIN } from "./niveis";
 import { Chips } from "./Chips";
+import { MODULOS_LEDGRA } from "@/dominios/ledgraModulos/modulos";
 
 export function LinhaPessoa({
   m,
   perfis,
   ferramentas,
   acessos,
+  ledgra,
   conta,
   aoVincular,
   aoDefinir,
@@ -29,6 +31,8 @@ export function LinhaPessoa({
   perfis: Perfil[];
   ferramentas: { slug: string; nome: string }[];
   acessos: Acesso[];
+  /** Módulos do Ledgra marcados para a pessoa (130). */
+  ledgra: string[];
   conta?: Conta;
   aoVincular: (perfil: string) => void;
   aoDefinir: (app: string, valor: string) => void;
@@ -78,6 +82,16 @@ export function LinhaPessoa({
         ) : (
           <>
             <Chips apps={atuais} ferramentas={ferramentas} />
+            {atuais.ledgra_modulos && (
+              <div className="mt-1 text-xs text-[var(--texto-suave)]">
+                Ledgra:{" "}
+                {ledgra.length
+                  ? MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave))
+                      .map((x) => x.nome.replace("Ledgra ", ""))
+                      .join(", ")
+                  : "nenhum módulo (escolha em Editar)"}
+              </div>
+            )}
             {!m.perfil_id && (
               <button className="btn-link mt-1 text-xs" onClick={() => setAjustar((x) => !x)}>
                 {ajustar ? "Fechar ajuste" : "Ajustar manualmente"}
