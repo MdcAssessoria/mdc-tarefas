@@ -4774,6 +4774,12 @@ export type Database = {
           },
         ];
       };
+      hub_ledgra_acessos: {
+        Row: { liberado_em: string; liberado_por: string | null; modulo: string; org_id: string; user_id: string };
+        Insert: { liberado_em?: string; liberado_por?: string | null; modulo: string; org_id: string; user_id: string };
+        Update: { liberado_em?: string; liberado_por?: string | null; modulo?: string; org_id?: string; user_id?: string };
+        Relationships: [];
+      };
       hub_certificados: {
         Row: {
           documento_final: string | null;
@@ -10115,6 +10121,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      hub_ledgra_definir: {
+        Args: { p_modulos: string[]; p_org: string; p_user: string };
+        Returns: number;
+      };
       hub_inativar_perfil: {
         Args: { p_motivo: string; p_perfil: string };
         Returns: number;
@@ -10205,6 +10215,7 @@ export type Database = {
       };
       integracao_token_girar: { Args: { p_sistema: string }; Returns: boolean };
       integracao_token_ler: { Args: { p_sistema: string }; Returns: string };
+      ledgra_meus_modulos: { Args: { p_org: string }; Returns: string[] };
       lic_assinatura_abrir: { Args: { p_token: string }; Returns: Json };
       lic_assinatura_aceitar: {
         Args: {

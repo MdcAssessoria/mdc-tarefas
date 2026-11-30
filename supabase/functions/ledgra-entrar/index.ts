@@ -2,8 +2,8 @@
 //
 //   POST { org, modulo }  modulo = xml | auditor | legislacao | varredura | raiox | entrega | integracoes | cofre  →  { url }
 //
-// Quem pode: equipe com Módulos do Ledgra (ver), conferido no banco por public.ledgra_entrada_pode com o login de quem
-// chamou. No Ledgra, a entrada só abre se o MESMO e-mail tiver usuário ativo com o módulo liberado (o Ledgra confere e
+// Quem pode: equipe com Módulos do Ledgra (ver) E o módulo pedido marcado para ela em Pessoas e acessos (130),
+// conferido no banco por public.ledgra_entrada_pode(org, modulo) com o login de quem chamou. No Ledgra, a entrada só abre se o MESMO e-mail tiver usuário ativo com o módulo liberado (o Ledgra confere e
 // registra). A resposta é o endereço do Ledgra com a sessão no fragmento (#), aberto numa aba nova pela tela.
 //
 // Código de integração: o do Ledgra no Vault do HUB (092), lido por public.integracao_token_ler (só a chave de
@@ -51,8 +51,9 @@ Deno.serve(async (req) => {
   const modulo = String(corpo?.modulo ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(org)) return json(400, { erro: "Organização não informada." });
   if (!MODULOS.includes(modulo)) return json(400, { erro: "Módulo desconhecido." });
-  const { data: pode } = await usuario.rpc("ledgra_entrada_pode", { p_org: org });
-  if (pode !== true) return json(403, { erro: "Você não tem acesso a Módulos do Ledgra no HUB." });
+  const { data: pode } = await usuario.rpc("ledgra_entrada_pode", { p_org: org, p_modulo: modulo });
+  if (pode !== true)
+    return json(403, { erro: "Este módulo do Ledgra não está liberado para você no HUB. Peça ao administrador em Pessoas e acessos." });
 
   const servico = createClient(Deno.env.get("SUPABASE_URL")!, chaveSecreta(), { auth: { persistSession: false } });
   const { data: token, error: eToken } = await servico.rpc("integracao_token_ler", { p_sistema: "ledgra" });

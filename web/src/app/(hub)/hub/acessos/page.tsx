@@ -43,6 +43,8 @@ function Acessos() {
   const { org, papel, eu, membros, setores, apps, nomeMembro, recarregar, recarregarApps } = useOrg();
   const [aba, setAba] = useState<Aba>("pessoas");
   const [acessos, setAcessos] = useState<Acesso[]>([]);
+  // módulos do Ledgra marcados por pessoa (130)
+  const [ledgra, setLedgra] = useState<{ user_id: string; modulo: string }[]>([]);
   const [perfis, setPerfis] = useState<Perfil[]>([]);
   const [contas, setContas] = useState<Map<string, Conta>>(new Map());
   const [historico, setHistorico] = useState<Auditoria[]>([]);
@@ -61,14 +63,15 @@ function Acessos() {
 
   const carregar = useCallback(async () => {
     const sb = supabase();
-    const [a, p, h, c, cv] = await Promise.all([
+    const [a, p, h, c, cv, l] = await Promise.all([
       sb.from("hub_acessos").select("user_id,app,papel").eq("org_id", org.id),
       sb.from("hub_perfis").select("id,nome,apps").eq("org_id", org.id).eq("ativo", true).order("nome"),
       sb.from("hub_auditoria").select("*").eq("org_id", org.id).order("em", { ascending: false }).limit(60),
       sb.rpc("hub_situacao_contas", { p_org: org.id }),
       sb.rpc("convites_pendentes", { p_org: org.id }),
+      sb.from("hub_ledgra_acessos").select("user_id,modulo").eq("org_id", org.id),
     ]);
-    const falha = a.error ?? p.error ?? h.error ?? c.error ?? cv.error;
+    const falha = a.error ?? p.error ?? h.error ?? c.error ?? cv.error ?? l.error;
     if (falha) setErro(traduzirErro(falha));
     if (a.error) return;
     setAcessos(a.data as Acesso[]);
@@ -76,11 +79,14 @@ function Acessos() {
     setHistorico((h.data as Auditoria[]) ?? []);
     setContas(new Map(((c.data as Conta[]) ?? []).map((x) => [x.user_id, x])));
     setAguardando((cv.data as ConviteAguardando[]) ?? []);
+    setLedgra(l.data ?? []);
   }, [org.id]);
 
   useEffect(() => {
     void carregar();
   }, [carregar]);
+
+  const ledgraDe = (user: string) => ledgra.filter((x) => x.user_id === user).map((x) => x.modulo);
 
   if (papel !== "admin") return <p className="text-sm text-neutral-600">Apenas administradores gerenciam acessos.</p>;
 
@@ -323,6 +329,7 @@ function Acessos() {
                   perfis={perfis}
                   ferramentas={ferramentas}
                   acessos={acessos.filter((a) => a.user_id === m.user_id)}
+                  ledgra={ledgraDe(m.user_id)}
                   conta={contas.get(m.user_id)}
                   aoVincular={(p) => vincular(m, p)}
                   aoDefinir={(app, v) => definirManual(m, app, v)}
@@ -415,11 +422,20 @@ function Acessos() {
           setores={setores}
           ferramentas={ferramentas}
           acessos={acessos.filter((a) => a.user_id === editando.user_id)}
+          ledgra={ledgraDe(editando.user_id)}
           souEu={editando.user_id === eu.user_id}
           aoFechar={() => setEditando(null)}
-          aoSalvar={async ({ modulos, ...campos }) => {
+          aoSalvar={async ({ modulos, ledgra: modulosLedgra, ...campos }) => {
             const m = editando;
             setEditando(null);
+            // módulos do Ledgra (130): grava antes, para o aviso final já refletir a escolha
+            if (modulosLedgra) {
+              const antes = ledgraDe(m.user_id).slice().sort().join(",");
+              if (modulosLedgra.slice().sort().join(",") !== antes) {
+                const { error } = await supabase().rpc("hub_ledgra_definir", { p_org: org.id, p_user: m.user_id, p_modulos: modulosLedgra });
+                if (error) return falhar(error);
+              }
+            }
             const texto = m.ativo ? `Dados de ${campos.nome ?? m.nome} salvos.` : `${m.nome} foi reativado.`;
             if (!modulos) return salvarMembro(m, campos, texto);
             // acesso personalizado: dados e módulos numa transação só

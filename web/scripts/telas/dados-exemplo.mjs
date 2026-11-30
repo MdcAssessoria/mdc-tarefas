@@ -3312,6 +3312,26 @@ APPS.push({
   papel: "operar",
 });
 
+// ---------------------------------------------------------------- Módulos do Ledgra por pessoa (/ledgra-modulos, 130)
+APPS.push({
+  slug: "ledgra_modulos",
+  nome: "Módulos do Ledgra",
+  descricao: "Entrada direta no Ledgra XML, Auditor, Legislação e demais módulos com o mesmo e-mail",
+  icone: "externo",
+  rota: "/ledgra-modulos",
+  status: "ativo",
+  externo: false,
+  ordem: 33,
+  papel: "ver",
+});
+TABELAS.hub_acessos.push({ org_id: ORG, user_id: OUTRO, app: "ledgra_modulos", papel: "ver", expira_em: null, liberado_em: momento(-3), liberado_por: EU });
+TABELAS.hub_ledgra_acessos = [
+  { org_id: ORG, user_id: OUTRO, modulo: "xml", liberado_por: EU, liberado_em: momento(-3) },
+  { org_id: ORG, user_id: OUTRO, modulo: "legislacao", liberado_por: EU, liberado_em: momento(-3) },
+];
+RPCS.ledgra_meus_modulos = () => ["xml", "auditor", "legislacao"];
+RPCS.hub_ledgra_definir = () => 2;
+
 // ---------------------------------------------------------------- BI de Gestão (/bi-gestao, 19/11/2026)
 // Um grupo com duas empresas e um DRE/DFC curto de dois meses, com "Não classificado" para o aviso aparecer.
 (() => {

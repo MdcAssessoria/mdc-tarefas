@@ -1616,6 +1616,20 @@ const INTERACOES = {
     await prontas.getByRole("link", { name: "Enviar pelo WhatsApp" }).first().waitFor({ timeout: 3000 });
     await foto("liberar-acessos-prontas", { soTela: true });
     await prontas.getByRole("button", { name: "Concluir" }).click();
+    // 130: módulos do Ledgra escolhidos por pessoa (linha mostra os marcados; Editar abre o quadro de escolha)
+    const linha = p.getByRole("row", { name: /Analista Exemplo/ }).first();
+    await linha.getByText("Ledgra: XML, Legislação").waitFor({ timeout: 3000 });
+    await linha.getByRole("button", { name: "Editar" }).click();
+    const editar = p.getByRole("dialog", { name: /Editar Analista Exemplo/ });
+    await editar.waitFor({ timeout: 3000 });
+    const quadro = editar.getByRole("group", { name: /Módulos do Ledgra que a pessoa abre \(2 de 8\)/ });
+    await quadro.waitFor({ timeout: 3000 });
+    await quadro.getByRole("checkbox", { name: "Auditor" }).click();
+    if ((await editar.getByRole("checkbox", { name: "Auditor" }).getAttribute("aria-checked")) !== "true")
+      throw new Error("o módulo do Ledgra não ficou marcado");
+    await editar.getByRole("group", { name: /\(3 de 8\)/ }).waitFor({ timeout: 3000 });
+    await foto("ledgra-por-pessoa", { soTela: true });
+    await editar.getByRole("button", { name: "Voltar" }).click();
   },
   "/config": async (p, foto) => {
     for (const aba of await p.getByRole("tab").all()) {
