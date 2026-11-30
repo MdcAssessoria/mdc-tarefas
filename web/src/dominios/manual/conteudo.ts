@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.19", data: "27/11/2026" };
+export const VERSAO_MANUAL = { numero: "2.22", data: "30/11/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -35,6 +35,8 @@ O acesso ao HUB é só pelo administrador: ninguém cria conta sozinho. O admini
 2. Escreva o **e-mail** e a **senha provisória** e toque em **Entrar**.
 3. O HUB pede para você criar a sua senha: de 8 a 72 caracteres, sem espaço no começo nem no fim.
 4. Pronto: a partir daí entre sempre com o e-mail e a sua senha.
+
+**Conferir o que digitou:** toque no **olho** dentro do campo de senha para mostrar o que foi digitado (toque de novo para esconder). Vale nos dois campos da troca de senha (**Nova senha** e **Repita a senha**).
 
 **Atenção:** a senha nova precisa ser diferente da provisória; o HUB só libera a entrada depois da troca.
 
@@ -498,6 +500,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.14 | 23/11/2026 | **CRM Comercial**: propostas em PDF anexadas na ficha saem **assinadas digitalmente** pela MDC ao baixar (botão Baixar assinada), com registro no histórico. |
 | 2.15 | 23/11/2026 | **BI de Gestão**: Projeção da DRE para até 5 anos a partir do realizado (premissas de crescimento e inflação, % por linha editável ano a ano, valor digitado por cima), estudos gravados por empresa, planilha-modelo em Excel para baixar e subir, e "Provisionar no Orçamento". |
 | 2.16 | 24/11/2026 | **BI de Gestão**: Orçamento com a opção "Todas as empresas (soma)" e a linha de resultado do mês. |
+| 2.22 | 30/11/2026 | **Entrar e trocar a senha**: os campos de senha ganharam o **olho** para mostrar ou esconder o que foi digitado, inclusive em **Repita a senha**. Vale também na área pessoal. |
 | 2.21 | 28/11/2026 | **Licenças → Chave do sistema**: **Criar acesso no Ledgra** para o cliente que comprou só módulos avulsos (ex.: XML + Cofre): o HUB cria a conta dele no Ledgra, sem o Ledgra ERP, e mostra uma vez a senha provisória do responsável. Produto **Ledgra · Cofre** em Produtos e planos. **Módulos do Ledgra** abre também Raio-X, Entrega, Integrações e Cofre. |
 | 2.20 | 27/11/2026 | **Módulos do Ledgra**: botões que abrem o Ledgra XML, Auditor, Legislação e Varredura numa aba nova já logado (ferramenta própria em Pessoas e acessos). Produto **Ledgra · Varredura** em Produtos e planos. Os clientes do HUB chegam à conta da MDC no Ledgra pelo botão **Trazer clientes do HUB** de lá. |
 | 2.19 | 27/11/2026 | **Auditoria fiscal → Regras de validação**: regras próprias e utilizações do SAP cadastradas no HUB e no Ledgra ao mesmo tempo (a mesma lista). |

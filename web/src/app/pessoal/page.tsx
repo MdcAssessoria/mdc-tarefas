@@ -12,6 +12,7 @@ import { Icone } from "@/components/ui/Icone";
 import type { NomeIcone } from "@/components/ui/Icone";
 import { InstalarNoCelular, QrParaCelular } from "./_componentes/LevarProCelular";
 import { NOME_APP_PESSOAL, problemaCadastro, problemaNomeFamilia, sugerirNomeFamilia } from "@/dominios/pessoal/entrada";
+import { CampoSenha } from "@/components/ui/CampoSenha";
 
 type Modo = "entrar" | "criar" | "familia" | "recuperar" | "carregando" | "convite" | "falha";
 
@@ -299,8 +300,7 @@ export default function EntradaPessoal() {
                 </label>
                 <label className="campo">
                   <span>{modo === "criar" ? "Crie uma senha (mínimo 8 caracteres)" : "Senha"}</span>
-                  <input
-                    type="password"
+                  <CampoSenha
                     required
                     minLength={8}
                     autoComplete={modo === "criar" ? "new-password" : "current-password"}
@@ -314,8 +314,7 @@ export default function EntradaPessoal() {
               <>
                 <label className="campo">
                   <span>Repita a senha</span>
-                  <input
-                    type="password"
+                  <CampoSenha
                     required
                     minLength={8}
                     autoComplete="new-password"
