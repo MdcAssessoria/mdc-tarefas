@@ -6,6 +6,7 @@ import { traduzirErro } from "@/lib/erros";
 import { caminho } from "@/lib/caminho";
 import { LINHA_EMPRESA } from "@/lib/identidade";
 import { precisaTrocarSenha } from "@/lib/senhaProvisoria";
+import { CampoSenha } from "@/components/ui/CampoSenha";
 
 // Contas são criadas pelo administrador. Desde 12/11/2026 o acesso vai por senha provisória (WhatsApp): quem entra com
 // ela cai no modo "trocar" e precisa criar a própria senha antes de usar o HUB (marca trocar_senha, migração 071).
@@ -186,8 +187,7 @@ export default function Login() {
           {modo !== "recuperar" && (
             <label className="campo">
               <span>{definindoSenha ? "Nova senha (mínimo 8 caracteres)" : "Senha"}</span>
-              <input
-                type="password"
+              <CampoSenha
                 required
                 minLength={8}
                 autoComplete={modo === "entrar" ? "current-password" : "new-password"}
@@ -199,8 +199,7 @@ export default function Login() {
           {definindoSenha && (
             <label className="campo">
               <span>Repita a senha</span>
-              <input
-                type="password"
+              <CampoSenha
                 required
                 minLength={8}
                 autoComplete="new-password"
