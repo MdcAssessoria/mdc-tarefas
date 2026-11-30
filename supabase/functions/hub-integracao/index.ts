@@ -12,13 +12,16 @@
 //   raiox_conferir  { p }     → crm_raiox_conferir              → { conferencia }
 //   clientes_carteira {}      → integracao_clientes_carteira    → { clientes: [...] } (126: carteira inteira da MDC,
 //                                 ativos e inativos, para a conta da MDC no Ledgra)
+//   prisma_lead_registrar { lead } → crm_prisma_registrar       → { resultado: { tipo, oportunidade_id | cliente_id } }
+//                                 (131: lead novo do Simulador/Valuation do Ledgra Prisma no CRM; cliente ativo da
+//                                 MDC volta "cliente" e não vira lead)
 // Cada sistema só usa as ações liberadas para ele (ACOES). Toda chamada fica em app.integracao_chamadas.
 // Recusa de regra do negócio (mensagem em português do banco) volta com status 422 e { erro }, para o sistema mostrar.
 import { createClient } from "@supabase/supabase-js";
 import { chaveSecreta } from "../_compartilhado/chaves.ts";
 
 const ACOES: Record<string, string[]> = {
-  ledgra: ["vincular_cnpj", "buscar_clientes", "raiox_conferir", "clientes_carteira"],
+  ledgra: ["vincular_cnpj", "buscar_clientes", "raiox_conferir", "clientes_carteira", "prisma_lead_registrar"],
 };
 
 type Erro = { message?: string; code?: string } | null;
@@ -78,6 +81,10 @@ Deno.serve(async (req) => {
     r = await servico.rpc("integracao_clientes_buscar", { p_busca: String(corpo.busca ?? "").slice(0, 120) });
   } else if (acao === "clientes_carteira") {
     r = await servico.rpc("integracao_clientes_carteira");
+  } else if (acao === "prisma_lead_registrar") {
+    const lead = corpo.lead;
+    if (!lead || typeof lead !== "object" || Array.isArray(lead)) return json(422, { erro: "Dados do lead inválidos." });
+    r = await servico.rpc("crm_prisma_registrar", { p: lead });
   } else {
     const p = corpo.p;
     if (!p || typeof p !== "object" || Array.isArray(p)) return json(422, { erro: "Dados do Raio-X inválidos." });
@@ -98,5 +105,6 @@ Deno.serve(async (req) => {
     return chave ? json(200, { chave }) : json(500, { erro: "O HUB MDC não devolveu a licença." });
   }
   if (acao === "buscar_clientes" || acao === "clientes_carteira") return json(200, { clientes: r.data ?? [] });
+  if (acao === "prisma_lead_registrar") return json(200, { resultado: r.data });
   return json(200, { conferencia: r.data });
 });

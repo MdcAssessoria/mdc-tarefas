@@ -247,6 +247,11 @@ rodadas seguintes dos agendamentos voltaram 200. Religar só em emergência, no 
   A `hub-integracao` ganhou a ação `clientes_carteira` (publicar de novo junto).
   Precisa do Ledgra com a rota `/api/public/hub/auditoria-erp` publicada e da migração 20261699 do Ledgra aplicada.
   Segredo opcional `LEDGRA_URL` (padrão `https://ledgra.com.br`).
+- **Lead do Ledgra Prisma (131): `hub-integracao` de novo.** Ordem: aplicar a 131 (teste na produção numa transação
+  desfeita: `supabase/testes/191_crm_prisma_131_producao.sql`) → publicar a `hub-integracao` (ação nova
+  `prisma_lead_registrar`) → publicar o Ledgra com a 20262205 (rotina `prisma-crm-hub`). Antes disso o Ledgra só deixa
+  os leads na fila (`prisma_leads.crm_hub = 'pendente'`) e manda tudo quando a ação existir. Publicar:
+  `npx supabase functions deploy hub-integracao --project-ref bulqqdgfrrpqquqvjjfa --no-verify-jwt --import-map supabase/functions/hub-integracao/deno.json`.
 - **Integração com outros sistemas (092, auditoria 19/11/2026 SEG-01): `hub-integracao`.** Porta única do Ledgra
   (e, depois, do EXato) para o HUB, no lugar da chave de serviço do HUB guardada na Vercel deles. **Sem checagem de
   login** (`verify_jwt = false`): o servidor do sistema manda `x-hub-sistema` e `x-hub-integracao` (código gerado pelo

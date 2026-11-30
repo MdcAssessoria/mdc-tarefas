@@ -9766,6 +9766,7 @@ export type Database = {
         Args: { p_contrato: string; p_converter?: boolean; p_status: string };
         Returns: undefined;
       };
+      crm_prisma_registrar: { Args: { p: Json }; Returns: Json };
       crm_raiox_conferir: { Args: { p: Json }; Returns: Json };
       crm_receber_lead: { Args: { p: Json }; Returns: undefined };
       crm_registrar_atividade: {

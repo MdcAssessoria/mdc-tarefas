@@ -4,6 +4,11 @@
 > Regime) passa pelas etapas Novo lead → Em contato → Reunião → Proposta → Negociação → Ganho/Perdido. Na ficha de cada
 > oportunidade ficam os dados, o histórico de conversas e o contrato, montado a partir do modelo-base da MDC. Ao fechar,
 > a empresa vira cliente da carteira (`crm_converter_cliente`). Telas no molde 8.3.1 desde 02/11/2026.
+>
+> **Ledgra Prisma (131, 30/11/2026):** lead do Simulador/Valuation do Ledgra chega pela `hub-integracao` (ação
+> `prisma_lead_registrar` → `crm_prisma_registrar`) com origem `prisma` ("Ledgra Prisma"), etapa novo e o resultado
+> resumido em `dados_origem.prisma.<ferramenta>`; mesma ferramenta + CNPJ + e-mail não duplica; cliente ativo da MDC
+> (raiz do CNPJ) não vira lead; aviso no sino para quem cuida do Comercial.
 
 ## 1. Telas (ferramenta `comercial`)
 
