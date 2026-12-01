@@ -40,7 +40,9 @@ O acesso ao HUB é só pelo administrador: ninguém cria conta sozinho. O admini
 
 **Atenção:** a senha nova precisa ser diferente da provisória; o HUB só libera a entrada depois da troca.
 
-**Esqueci a senha:** peça ao administrador uma senha provisória nova (Pessoas e acessos → **Redefinir senha**). Ela chega pelo WhatsApp e você troca no primeiro login.
+**Esqueci a senha:** na tela de entrada, toque em **Esqueci a senha**, informe o e-mail e toque em **Enviar link por e-mail**. Abra o link que chegar (veja também o spam) e crie a senha nova. Se o e-mail não chegar, peça ao administrador uma senha provisória (Pessoas e acessos → **Redefinir senha**).
+
+**Trocar minha senha:** já dentro do HUB, toque no **cadeado** ao lado do **Sair**, no pé do menu. Informe a senha atual e a nova duas vezes. Vale para todos, inclusive o administrador (a janela de senha provisória de Pessoas e acessos não aceita a própria conta).
 
 ### Instalar o HUB no computador ou no celular
 
@@ -506,6 +508,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.16 | 24/11/2026 | **BI de Gestão**: Orçamento com a opção "Todas as empresas (soma)" e a linha de resultado do mês. |
 | 2.24 | 30/11/2026 | **CRM Comercial**: leads do **Ledgra Prisma** (Simulador e Valuation do Ledgra) entram sozinhos no funil, com a origem "Ledgra Prisma"; cliente ativo da MDC não vira lead. **Produtos e planos**: produtos Ledgra Prisma · Simulador de Regime, Valuation, Auditoria externa e Diagnóstico (preço a definir pela MDC). |
 | 2.23 | 30/11/2026 | **Módulos do Ledgra por pessoa**: em Pessoas e acessos → Editar, o administrador marca quais módulos (XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre) cada pessoa abre; a tela Módulos do Ledgra mostra só os marcados. |
+| 2.24 | 30/11/2026 | **Trocar minha senha** (cadeado ao lado do Sair) para todos, inclusive o administrador; **Esqueci a senha** manda o link por e-mail. |
 | 2.22 | 30/11/2026 | **Entrar e trocar a senha**: os campos de senha ganharam o **olho** para mostrar ou esconder o que foi digitado, inclusive em **Repita a senha**. Vale também na área pessoal. |
 | 2.21 | 28/11/2026 | **Licenças → Chave do sistema**: **Criar acesso no Ledgra** para o cliente que comprou só módulos avulsos (ex.: XML + Cofre): o HUB cria a conta dele no Ledgra, sem o Ledgra ERP, e mostra uma vez a senha provisória do responsável. Produto **Ledgra · Cofre** em Produtos e planos. **Módulos do Ledgra** abre também Raio-X, Entrega, Integrações e Cofre. |
 | 2.20 | 27/11/2026 | **Módulos do Ledgra**: botões que abrem o Ledgra XML, Auditor, Legislação e Varredura numa aba nova já logado (ferramenta própria em Pessoas e acessos). Produto **Ledgra · Varredura** em Produtos e planos. Os clientes do HUB chegam à conta da MDC no Ledgra pelo botão **Trazer clientes do HUB** de lá. |

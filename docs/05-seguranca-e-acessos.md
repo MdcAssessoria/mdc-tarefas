@@ -104,6 +104,12 @@ O caminho por e-mail continua no código: com os segredos `GRAPH_*` (aplicativo 
 no Entra, ID `d0840295-11fd-45b5-8f9c-5a02de661dfa`), a Função `convite` manda o e-mail pela caixa `hub@` (Microsoft Graph,
 `supabase/functions/_email`). Falta só a permissão Mail.Send restrita à caixa (RBAC do Exchange, seção 7.7) e os segredos.
 
+**Trocar a própria senha (30/11/2026):** o cadeado ao lado do "Sair" (`components/shell/TrocarSenha.tsx`) vale para todo
+perfil, inclusive o administrador: confere a senha atual num cliente Supabase à parte (sem guardar sessão) e troca por
+`auth.updateUser`. A janela de senha provisória continua recusando a própria conta. **Esqueci a senha** manda o link por
+e-mail (`resetPasswordForEmail`, volta em `/login?redefinir=1`, modo "nova", que também chama `hub_senha_trocada`);
+a resposta é a mesma com ou sem conta. Regras em `lib/senhaProvisoria.ts` (`problemaSenhaNova`, com teste).
+
 ## 5.5 Cuidados que valem para qualquer mudança
 
 - **Nunca** use a chave `service_role` no navegador. O app usa só a chave publicável (pública por natureza).

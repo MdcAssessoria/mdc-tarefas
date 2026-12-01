@@ -17,3 +17,14 @@ export function problemaSenhaProvisoria(senha: string): string | null {
   if (senha.length > SENHA_PROVISORIA.maximo) return `A senha pode ter no máximo ${SENHA_PROVISORIA.maximo} caracteres.`;
   return null;
 }
+
+/** "Trocar minha senha": confere atual, nova e repetição. Mensagem do problema, ou null se está tudo certo. */
+export function problemaSenhaNova(atual: string, nova: string, repete: string): string | null {
+  if (!atual) return "Informe a senha atual.";
+  if (!nova) return "Informe a senha nova.";
+  const p = problemaSenhaProvisoria(nova);
+  if (p) return p;
+  if (nova !== repete) return "As duas senhas novas não são iguais.";
+  if (nova === atual) return "A senha nova precisa ser diferente da atual.";
+  return null;
+}
