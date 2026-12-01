@@ -119,9 +119,23 @@ export default function Login() {
         window.location.replace(destino());
         return;
       }
+      if (modo === "recuperar") {
+        // link por e-mail para criar a senha nova (30/11/2026: o administrador também esquece a senha e não tem a quem
+        // pedir). Resposta igual com ou sem conta, para não revelar quem tem acesso.
+        const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+          redirectTo: `${window.location.origin}${caminho("/login")}?redefinir=1`,
+        });
+        if (error && /rate|limit|seconds/i.test(error.message)) throw new Error("Aguarde um minuto antes de pedir outro link.");
+        setMsg({
+          tipo: "ok",
+          texto: "Se este e-mail tem acesso, o link chega em alguns minutos (veja também o spam). Abra o link e crie a senha nova.",
+        });
+        return;
+      }
       if (modo === "nova" || modo === "convite") {
         const { error } = await sb.auth.updateUser({ password: senha });
         if (error) throw error;
+        if (modo === "nova") await sb.rpc("hub_senha_trocada").then(undefined, () => undefined); // tira a marca da provisória, se houver
         window.location.replace(caminho("/"));
         return;
       }
@@ -168,8 +182,8 @@ export default function Login() {
           </div>
           {modo === "recuperar" && (
             <p className="rounded-md bg-[var(--fundo)] p-3 text-sm text-neutral-700">
-              Peça ao administrador da MDC uma <b>senha provisória</b>. Ele gera na hora e manda pelo WhatsApp; ao entrar com ela, o HUB
-              pede para você criar uma senha nova.
+              Informe o seu e-mail e toque em <b>Enviar link por e-mail</b>: abra o link e crie a senha nova. Se o e-mail não chegar, peça
+              ao administrador da MDC uma <b>senha provisória</b> (ele manda pelo WhatsApp).
             </p>
           )}
           {definindoSenha && semSessao && modo !== "trocar" && (
@@ -178,7 +192,7 @@ export default function Login() {
               {modo === "convite" ? "Peça ao administrador para reenviar o convite" : "Peça um novo link em “Esqueci a senha”"}.
             </p>
           )}
-          {!definindoSenha && modo !== "recuperar" && (
+          {!definindoSenha && (
             <label className="campo">
               <span>E-mail</span>
               <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -209,6 +223,11 @@ export default function Login() {
             </label>
           )}
           {msg && <p className={`text-sm ${msg.tipo === "erro" ? "text-[var(--perigo)]" : "text-[var(--sucesso)]"}`}>{msg.texto}</p>}
+          {modo === "recuperar" && (
+            <button className="btn-primario w-full" disabled={enviando}>
+              {enviando ? "Aguarde…" : "Enviar link por e-mail"}
+            </button>
+          )}
           {modo !== "recuperar" && (
             <button className="btn-primario w-full" disabled={enviando || (definindoSenha && semSessao && modo !== "trocar")}>
               {enviando
