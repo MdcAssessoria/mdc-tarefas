@@ -1622,12 +1622,12 @@ const INTERACOES = {
     await linha.getByRole("button", { name: "Editar" }).click();
     const editar = p.getByRole("dialog", { name: /Editar Analista Exemplo/ });
     await editar.waitFor({ timeout: 3000 });
-    const quadro = editar.getByRole("group", { name: /Módulos do Ledgra que a pessoa abre \(2 de 8\)/ });
+    const quadro = editar.getByRole("group", { name: /Módulos do Ledgra que a pessoa abre \(2 de 9\)/ });
     await quadro.waitFor({ timeout: 3000 });
     await quadro.getByRole("checkbox", { name: "Auditor" }).click();
     if ((await editar.getByRole("checkbox", { name: "Auditor" }).getAttribute("aria-checked")) !== "true")
       throw new Error("o módulo do Ledgra não ficou marcado");
-    await editar.getByRole("group", { name: /\(3 de 8\)/ }).waitFor({ timeout: 3000 });
+    await editar.getByRole("group", { name: /\(3 de 9\)/ }).waitFor({ timeout: 3000 });
     await foto("ledgra-por-pessoa", { soTela: true });
     await editar.getByRole("button", { name: "Voltar" }).click();
   },

@@ -12,6 +12,7 @@ describe("Módulos do Ledgra", () => {
       "entrega",
       "integracoes",
       "cofre",
+      "prisma",
     ]);
   });
   it("só abre a página de entrada do Ledgra", () => {

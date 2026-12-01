@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.24", data: "30/11/2026" };
+export const VERSAO_MANUAL = { numero: "2.25", data: "01/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -235,7 +235,7 @@ Conferência do relatório fiscal de entradas e saídas do SAP pelo Ledgra Audit
 
 ## Módulos do Ledgra
 
-Entrada direta, pelo HUB, nos módulos do Ledgra que a MDC usa no dia a dia: **Ledgra XML**, **Ledgra Auditor**, **Ledgra Legislação**, **Ledgra Varredura**, **Ledgra Raio-X**, **Ledgra Entrega**, **Ledgra Integrações** e **Ledgra Cofre**.
+Entrada direta, pelo HUB, nos módulos do Ledgra que a MDC usa no dia a dia: **Ledgra XML**, **Ledgra Auditor**, **Ledgra Legislação**, **Ledgra Varredura**, **Ledgra Raio-X**, **Ledgra Entrega**, **Ledgra Integrações**, **Ledgra Cofre** e **Ledgra Prisma** (auditoria externa, valuation e diagnóstico; só a equipe MDC).
 
 **Quem usa:** equipe com a ferramenta **Módulos do Ledgra** liberada em Pessoas e acessos (nível **ver**). Cada pessoa vê só os módulos que o administrador marcou para ela em Pessoas e acessos → **Editar** (quadro **Módulos do Ledgra que a pessoa abre**). O administrador abre todos.
 
@@ -464,7 +464,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 4. A senha aparece **uma vez só**: use **Enviar pelo WhatsApp** ou **Copiar mensagem**. O link já vai no endereço oficial do HUB.
 5. No primeiro login a pessoa cria a própria senha.
 
-**Módulos do Ledgra:** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Módulos do Ledgra que a pessoa abre**: marque XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações ou Cofre (ou **Marcar todos**) e toque em **Salvar**. A linha da pessoa mostra "Ledgra: XML, Legislação…"; "nenhum módulo" quer dizer que nada foi marcado e ela não vê botão nenhum. No Ledgra, o mesmo e-mail continua precisando ter o módulo liberado.
+**Módulos do Ledgra:** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Módulos do Ledgra que a pessoa abre**: marque XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre ou Prisma (ou **Marcar todos**) e toque em **Salvar**. A linha da pessoa mostra "Ledgra: XML, Legislação…"; "nenhum módulo" quer dizer que nada foi marcado e ela não vê botão nenhum. No Ledgra, o mesmo e-mail continua precisando ter o módulo liberado.
 
 **Redefinir senha** gera uma senha provisória nova para quem esqueceu. Ao inativar uma pessoa, o HUB oferece passar as tarefas dela (e, se quiser, a carteira de clientes) para outra pessoa.
 
@@ -507,6 +507,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.15 | 23/11/2026 | **BI de Gestão**: Projeção da DRE para até 5 anos a partir do realizado (premissas de crescimento e inflação, % por linha editável ano a ano, valor digitado por cima), estudos gravados por empresa, planilha-modelo em Excel para baixar e subir, e "Provisionar no Orçamento". |
 | 2.16 | 24/11/2026 | **BI de Gestão**: Orçamento com a opção "Todas as empresas (soma)" e a linha de resultado do mês. |
 | 2.24 | 30/11/2026 | **CRM Comercial**: leads do **Ledgra Prisma** (Simulador e Valuation do Ledgra) entram sozinhos no funil, com a origem "Ledgra Prisma"; cliente ativo da MDC não vira lead. **Produtos e planos**: produtos Ledgra Prisma · Simulador de Regime, Valuation, Auditoria externa e Diagnóstico (preço a definir pela MDC). |
+| 2.25 | 01/12/2026 | **Ledgra Prisma em Módulos do Ledgra**: botão **Abrir o Ledgra Prisma** (auditoria externa, valuation e diagnóstico), marcado por pessoa em Pessoas e acessos; no Ledgra abre só para a equipe MDC. |
 | 2.23 | 30/11/2026 | **Módulos do Ledgra por pessoa**: em Pessoas e acessos → Editar, o administrador marca quais módulos (XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre) cada pessoa abre; a tela Módulos do Ledgra mostra só os marcados. |
 | 2.24 | 30/11/2026 | **Trocar minha senha** (cadeado ao lado do Sair) para todos, inclusive o administrador; **Esqueci a senha** manda o link por e-mail. |
 | 2.22 | 30/11/2026 | **Entrar e trocar a senha**: os campos de senha ganharam o **olho** para mostrar ou esconder o que foi digitado, inclusive em **Repita a senha**. Vale também na área pessoal. |
