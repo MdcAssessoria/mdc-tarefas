@@ -127,6 +127,11 @@ comment on function public.crm_prisma_registrar(jsonb) is
   'Ledgra Prisma (131): cliente ativo -> só devolve o cliente; mesmo lead (ferramenta+CNPJ+e-mail) -> atualiza dados_origem.prisma; senão cria lead origem prisma. Só service_role (Função hub-integracao).';
 
 -- 3 ----------------------------------------------------------------------------------------- produtos
+-- o código do produto passa de 30 para 40 letras: 'ledgra-prisma-auditoria-externa' tem 31 (o Ledgra lê o código
+-- sem o 'ledgra-' e troca 'prisma-auditoria-externa' por auditoria_externa, então o nome não pode encurtar)
+alter table public.lic_produtos drop constraint if exists lic_produtos_slug_check;
+alter table public.lic_produtos add constraint lic_produtos_slug_check check (slug ~ '^[a-z0-9_-]{2,40}$');
+
 create or replace function app.lic_semear_ledgra(p_org uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin

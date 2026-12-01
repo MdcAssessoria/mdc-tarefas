@@ -8,6 +8,8 @@ create temp table _c on commit drop as
 select regexp_replace(c.cnpj, '\D', '', 'g') cnpj from public.clientes c
  where c.org_id = app.org_mdc() and c.ativo and length(regexp_replace(coalesce(c.cnpj, ''), '\D', '', 'g')) = 14 limit 1;
 
+grant insert, select on _r to service_role;
+grant select on _c to service_role;
 set local role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 insert into _r select 'ok_cliente_ativo', public.crm_prisma_registrar(jsonb_build_object(
