@@ -2,6 +2,7 @@
 "use client";
 
 import { BotaoInstalarApp } from "./InstalarApp";
+import { TrocarSenha } from "./TrocarSenha";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
@@ -289,6 +290,7 @@ export function MenuLateral({ modulo, recolhido, aoRecolher }: { modulo: Modulo;
               <div className="truncate text-[12px] text-[var(--nevoa)]/80">{PAPEIS.find((p) => p.id === papel)?.nome}</div>
             </div>
           )}
+          <BotaoTrocarSenha />
           <button
             className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10 hover:text-white"
             title="Sair"
@@ -316,6 +318,24 @@ export function MenuLateral({ modulo, recolhido, aoRecolher }: { modulo: Modulo;
           </button>
         )}
       </div>
+    </>
+  );
+}
+
+/** Cadeado ao lado do "Sair": "Trocar minha senha" (todo perfil, inclusive administrador). */
+function BotaoTrocarSenha() {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      <button
+        className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10 hover:text-white"
+        title="Trocar minha senha"
+        aria-label="Trocar minha senha"
+        onClick={() => setAberta(true)}
+      >
+        <Icone nome="cadeado" className="h-[18px] w-[18px]" />
+      </button>
+      {aberta && <TrocarSenha aoFechar={() => setAberta(false)} />}
     </>
   );
 }

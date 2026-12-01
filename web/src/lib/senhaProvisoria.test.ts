@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { precisaTrocarSenha, problemaSenhaProvisoria } from "./senhaProvisoria";
+import { precisaTrocarSenha, problemaSenhaNova, problemaSenhaProvisoria } from "./senhaProvisoria";
 
 describe("senha provisória", () => {
   it("só pede a troca com a marca trocar_senha verdadeira", () => {
@@ -18,5 +18,15 @@ describe("senha provisória digitada pelo administrador", () => {
     expect(problemaSenhaProvisoria("curta")).toMatch(/pelo menos 8/);
     expect(problemaSenhaProvisoria("x".repeat(73))).toMatch(/no máximo 72/);
     expect(problemaSenhaProvisoria(" Mdc@2026")).toMatch(/espaço/);
+  });
+});
+
+describe("problemaSenhaNova", () => {
+  it("pede a atual, confere tamanho, repetição e diferença", () => {
+    expect(problemaSenhaNova("", "abcdefgh", "abcdefgh")).toMatch(/atual/);
+    expect(problemaSenhaNova("velha123", "curta", "curta")).toMatch(/8/);
+    expect(problemaSenhaNova("velha123", "abcdefgh", "abcdefgx")).toMatch(/iguais/);
+    expect(problemaSenhaNova("abcdefgh", "abcdefgh", "abcdefgh")).toMatch(/diferente/);
+    expect(problemaSenhaNova("velha123", "abcdefgh", "abcdefgh")).toBeNull();
   });
 });
