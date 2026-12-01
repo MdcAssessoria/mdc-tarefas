@@ -2,7 +2,7 @@
 // é feita pela Função ledgra-entrar; quem decide o que a pessoa vê lá dentro é o Ledgra (licença e acesso do e-mail).
 import type { NomeIcone } from "@/components/ui/Icone";
 
-export type ModuloLedgra = "xml" | "auditor" | "legislacao" | "varredura" | "raiox" | "entrega" | "integracoes" | "cofre";
+export type ModuloLedgra = "xml" | "auditor" | "legislacao" | "varredura" | "raiox" | "entrega" | "integracoes" | "cofre" | "prisma";
 
 export const MODULOS_LEDGRA: { chave: ModuloLedgra; nome: string; descricao: string; icone: NomeIcone }[] = [
   {
@@ -53,6 +53,13 @@ export const MODULOS_LEDGRA: { chave: ModuloLedgra; nome: string; descricao: str
     nome: "Ledgra Cofre",
     descricao: "Senhas de portais, procurações e certificados digitais dos clientes, com registro de cada acesso.",
     icone: "caixa",
+  },
+  // 132 (01/12/2026): Ledgra Prisma, só a equipe MDC (o Ledgra confere)
+  {
+    chave: "prisma",
+    nome: "Ledgra Prisma",
+    descricao: "Auditoria externa, valuation e diagnóstico das empresas, com o checklist de documentos do cliente.",
+    icone: "grafico",
   },
 ];
 
