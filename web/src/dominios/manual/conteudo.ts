@@ -378,6 +378,8 @@ Funil de vendas da MDC, leads e contratos com o cliente novo.
 
 **Para que serve:** contatos que chegaram (inclusive pelas ferramentas abertas, como o Simulador de Regime).
 
+Quem usa o **Simulador** ou o **Valuation** do **Ledgra Prisma** (no site do Ledgra ou no site da MDC) e aceita o termo entra sozinho como lead, com a origem **Ledgra Prisma**, na etapa **Novo lead**; na ficha ficam a ferramenta e o resultado resumido. A mesma pessoa usando de novo a mesma ferramenta não cria outro lead. Empresa que já é cliente ativo da MDC (mesma raiz de CNPJ) não vira lead.
+
 ### Ferramentas abertas (CRM Comercial → Ferramentas abertas)
 
 **Para que serve:** links das ferramentas sem login (Simulador de Regime 2027) para divulgar; quem preenche entra no funil.
@@ -504,6 +506,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.14 | 23/11/2026 | **CRM Comercial**: propostas em PDF anexadas na ficha saem **assinadas digitalmente** pela MDC ao baixar (botão Baixar assinada), com registro no histórico. |
 | 2.15 | 23/11/2026 | **BI de Gestão**: Projeção da DRE para até 5 anos a partir do realizado (premissas de crescimento e inflação, % por linha editável ano a ano, valor digitado por cima), estudos gravados por empresa, planilha-modelo em Excel para baixar e subir, e "Provisionar no Orçamento". |
 | 2.16 | 24/11/2026 | **BI de Gestão**: Orçamento com a opção "Todas as empresas (soma)" e a linha de resultado do mês. |
+| 2.24 | 30/11/2026 | **CRM Comercial**: leads do **Ledgra Prisma** (Simulador e Valuation do Ledgra) entram sozinhos no funil, com a origem "Ledgra Prisma"; cliente ativo da MDC não vira lead. **Produtos e planos**: produtos Ledgra Prisma · Simulador de Regime, Valuation, Auditoria externa e Diagnóstico (preço a definir pela MDC). |
 | 2.23 | 30/11/2026 | **Módulos do Ledgra por pessoa**: em Pessoas e acessos → Editar, o administrador marca quais módulos (XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre) cada pessoa abre; a tela Módulos do Ledgra mostra só os marcados. |
 | 2.24 | 30/11/2026 | **Trocar minha senha** (cadeado ao lado do Sair) para todos, inclusive o administrador; **Esqueci a senha** manda o link por e-mail. |
 | 2.22 | 30/11/2026 | **Entrar e trocar a senha**: os campos de senha ganharam o **olho** para mostrar ou esconder o que foi digitado, inclusive em **Repita a senha**. Vale também na área pessoal. |
