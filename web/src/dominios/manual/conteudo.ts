@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.28", data: "02/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.29", data: "02/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -204,51 +204,6 @@ Balancetes do Domínio transformados em Balanço, DRE, DFC, índices, fragilidad
 
 **Para que serve:** clientes com sinais de fragilidade nos números, para a equipe agir antes.
 
-## Auditoria fiscal
-
-Conferência do relatório fiscal de entradas e saídas do SAP pelo Ledgra Auditor. É um módulo próprio, separado de Demonstrativos (balancetes): quem faz a auditoria não precisa ter acesso aos balancetes, e quem vê balancetes não vê a auditoria.
-
-**Quem usa:** equipe com a ferramenta **Auditoria fiscal** liberada em Pessoas e acessos (**ver** = histórico e resultados; **operar** = enviar o relatório).
-
-### Auditoria fiscal do SAP (Auditoria fiscal → Auditorias do SAP)
-
-**Para que serve:** conferir o relatório fiscal de entradas e saídas que sai do SAP Business One, antes de fechar a apuração. Quem confere é o **Ledgra Auditor**: CFOP, CST de ICMS, PIS/COFINS e IPI, NCM, valores, a utilização de cada nota × CFOP × regra de imposto e, quando o XML está guardado no Ledgra XML, o CFOP do fornecedor × o CFOP de entrada.
-
-1. No SAP: **Ferramentas › Consultas › 01 - FISCAL › MDC - Relatorio Fiscal Entradas e Saidas (SPED)**, informe o período e exporte para Excel (o SAP grava um arquivo **.txt**; pode enviar assim mesmo).
-2. Em **Nova auditoria**, escolha a **Empresa**. O **CNPJ da filial** e o **Regime de PIS/COFINS** vêm do cadastro; troque se o relatório for de outra filial.
-3. Escolha o **Arquivo do SAP** e toque em **Auditar no Ledgra**. Leva alguns segundos.
-4. O resultado abre logo abaixo: erros, pontos de atenção e imposto a recolher. Toque numa regra para ver só os achados dela, ou use a **Situação** e a busca. **PDF** e **Excel** levam o que está filtrado.
-5. **Abrir no Ledgra** mostra a conferência completa, com o fundamento de cada regra.
-
-**Para enviar:** ferramenta Auditoria fiscal no nível **operar** e o Ledgra Auditor liberado para a empresa, com o **mesmo e-mail** do HUB. A empresa precisa estar cadastrada no Ledgra com o CNPJ da filial.
-
-### Regras de validação (Auditoria fiscal → Regras de validação)
-
-**Para que serve:** cadastrar as regras próprias e as utilizações do SAP que o Ledgra Auditor usa ao conferir o relatório. A lista é a **mesma do Ledgra**: o que você cria ou muda aqui vale lá, e o que mudam lá aparece aqui.
-
-1. Escolha a **Empresa**. Aparecem as regras dela e as que valem para todas as empresas.
-2. **Regras próprias:** em **Nova regra**, dê um nome e monte até 6 condições (coluna do relatório × comparação × valor; a regra aponta quando todas valem na mesma linha). Diga a gravidade, o ajuste sugerido e o fundamento.
-3. **Utilizações do SAP:** em **Nova utilização**, informe a utilização como está no SAP, se é entrada ou saída e os CFOPs e CSTs aceitos (ICMS, IPI e PIS/COFINS no Real e no Presumido) e se dá crédito de ICMS. Campo vazio = não confere.
-4. **Inativar** pede o motivo; a regra deixa de valer nas próximas auditorias. **Reativar** volta a valer.
-
-**Para alterar:** ferramenta Auditoria fiscal no nível **operar** e ser da equipe MDC no Ledgra (para "todas as empresas", só o Administrador MDC). Com **ver**, você só consulta. A planilha aprovada inteira de utilizações se importa pelo Ledgra (Utilizações do ERP).
-
-## Módulos do Ledgra
-
-Entrada direta, pelo HUB, nos módulos do Ledgra que a MDC usa no dia a dia: **Ledgra XML**, **Ledgra Auditor**, **Ledgra Legislação**, **Ledgra Varredura**, **Ledgra Raio-X**, **Ledgra Entrega**, **Ledgra Integrações**, **Ledgra Cofre** e **Ledgra Prisma** (auditoria externa, valuation e diagnóstico; só a equipe MDC).
-
-**Quem usa:** equipe com a ferramenta **Módulos do Ledgra** liberada em Pessoas e acessos (nível **ver**). Cada pessoa vê só os módulos que o administrador marcou para ela em Pessoas e acessos → **Editar** (quadro **Ledgra**). O administrador abre todos.
-
-### Abrir os módulos (Módulos do Ledgra → Abrir os módulos)
-
-**Para que serve:** abrir o módulo do Ledgra numa aba nova, já entrando, sem digitar a senha de novo.
-
-1. Toque em **Abrir o Ledgra XML** (ou outro módulo). A aba nova abre o módulo com o menu só dele.
-2. O Ledgra confere o seu **e-mail**: é preciso ter usuário no Ledgra com o mesmo e-mail do HUB e o módulo liberado lá. Se faltar, o HUB mostra o motivo (por exemplo, "não tem este módulo liberado no Ledgra").
-3. Cada entrada fica registrada no Ledgra.
-
-**Clientes da MDC na Varredura:** os clientes cadastrados aqui no HUB entram na Varredura pela conta da MDC no Ledgra (Ledgra › Minha conta › Clientes da conta › **Trazer clientes do HUB**): o Ledgra mostra o que entra, volta e sai, e só grava quando o administrador confirma. Cliente inativo aqui fica inativo lá.
-
 ## BI de Gestão
 
 DRE e fluxo de caixa (DFC) gerenciais de um grupo de empresas, mês a mês, a partir do sistema do cliente (Omie) e dos lançamentos complementares da MDC, com comparações, indicadores e orçamento.
@@ -352,18 +307,6 @@ Conversas com os clientes pelo Portal do Cliente.
 
 **Para que serve:** liberar o Portal do Cliente para as pessoas do cliente, com senha provisória enviada pelo WhatsApp.
 
-## Vencimentos
-
-Certificados digitais, alvarás, procurações e outros documentos com validade, com aviso antes de vencer.
-
-### Vencimentos (Vencimentos → Vencimentos)
-
-**Para que serve:** ver o que vence e quando. **Renovar** registra a nova data; **Encerrar** pede o motivo. Lista com Excel e PDF.
-
-### Certificados digitais (Vencimentos → Certificados digitais)
-
-**Para que serve:** todos os certificados guardados no HUB numa lista só, com validade e filtros.
-
 ## CRM Comercial
 
 Funil de vendas da MDC, leads e contratos com o cliente novo.
@@ -466,7 +409,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 
 **Como ler as ferramentas de cada pessoa:** a coluna **Ferramentas liberadas** agrupa por nível, uma linha para cada: **Gerir** (configura, publica e exclui), **Operar** (trabalha no dia a dia) e **Ver** (só consulta). A legenda fica no alto da tabela. Administrador aparece como **Gerir · Todas as ferramentas**. Em **Ajustar manualmente** (pessoa sem perfil), toque no nível de cada ferramenta: **Sem**, **Ver**, **Operar** ou **Gerir**.
 
-**Ledgra (o HUB manda no acesso da equipe):** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Ledgra** com três partes: **Módulos que a pessoa abre** (XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre, Prisma, ou **Marcar todos**); com o Cofre marcado, **Senhas do Cofre** (**Só dos clientes da carteira** ou **Gestor do Cofre**, que vê todas e libera para os outros); e **Trabalho dentro do Ledgra** (Contabilidade, Fiscal, Departamento Pessoal). Ao **Salvar**, o Ledgra recebe tudo isso na Equipe MDC da pessoa (quem ainda não está nela entra com o perfil do setor do HUB) e o aviso verde diz o que o Ledgra recebeu ou o que falta. As empresas que a pessoa atende (a carteira) continuam em Equipe MDC, no Ledgra. O botão **Atualizar no Ledgra**, no topo da tela, manda a equipe inteira de uma vez. Raio-X e Prisma ainda têm a liberação final dentro do Ledgra.
+**Ledgra:** desde 02/12/2026 a equipe entra direto no Ledgra (ledgra.com.br) com o mesmo e-mail. Módulos, áreas, senhas do Cofre (só da carteira ou gestor) e carteira de cada pessoa são marcados no próprio Ledgra, em **Equipe MDC**, pelo administrador de lá.
 
 **Redefinir senha** gera uma senha provisória nova para quem esqueceu. Ao inativar uma pessoa, o HUB oferece passar as tarefas dela (e, se quiser, a carteira de clientes) para outra pessoa.
 
@@ -494,6 +437,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.0 | 20/11/2026 | Segurança: a senha nova precisa ser diferente da provisória; licença com **usuários a conferir** quando o sistema informa muito mais pessoas do que o contratado; o link de assinatura mostra o CPF mascarado depois de assinado. |
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
+| 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
 | 2.28 | 02/12/2026 | **Quadro Ledgra** em Pessoas e acessos → Editar: módulos, nível do **Cofre** (senhas da carteira ou gestor) e áreas do trabalho no Ledgra; o HUB passa a mandar no acesso da equipe ao Ledgra. |
 | 2.27 | 02/12/2026 | **Módulos do Ledgra chegam ao Ledgra**: salvar em Pessoas e acessos → Editar repassa Auditor e Legislação para a Equipe MDC do Ledgra; botão **Atualizar no Ledgra** para a equipe inteira. |
 | 2.2 | 20/11/2026 | **BI de Gestão**: o orçamento aceita mais anos (dois para trás e cinco para a frente). |

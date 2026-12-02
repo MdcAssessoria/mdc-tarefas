@@ -9,7 +9,6 @@ import type { Acesso, HubApp, Perfil } from "@/dominios/acessos/tipos";
 import { Modal } from "@/components/ui/Modal";
 import { Icone } from "@/components/ui/Icone";
 import { EscolhaModulos } from "./EscolhaModulos";
-import { EscolhaLedgra } from "./EscolhaLedgra";
 import type { Modulos } from "./EscolhaModulos";
 
 export interface EdicaoPessoa {
@@ -20,8 +19,6 @@ export interface EdicaoPessoa {
   ativo: boolean;
   /** Acesso personalizado: os módulos escolhidos um a um (sem perfil). */
   modulos?: Modulos;
-  /** Módulos do Ledgra que a pessoa abre (130); só quando ela tem a ferramenta Módulos do Ledgra. */
-  ledgra?: string[];
 }
 
 export function EditarPessoa({
@@ -30,7 +27,6 @@ export function EditarPessoa({
   setores,
   ferramentas,
   acessos,
-  ledgra: ledgraInicial,
   souEu,
   aoFechar,
   aoSalvar,
@@ -40,8 +36,6 @@ export function EditarPessoa({
   setores: { id: string; nome: string }[];
   ferramentas: HubApp[];
   acessos: Acesso[];
-  /** Módulos do Ledgra já marcados para a pessoa (130). */
-  ledgra: string[];
   souEu: boolean;
   aoFechar: () => void;
   aoSalvar: (c: EdicaoPessoa) => void;
@@ -53,13 +47,9 @@ export function EditarPessoa({
   const [modo, setModo] = useState<"modulos" | "perfil">(m.perfil_id ? "perfil" : "modulos");
   const [perfil, setPerfil] = useState(m.perfil_id ?? perfis[0]?.id ?? "");
   const [modulos, setModulos] = useState<Modulos>(() => Object.fromEntries(acessos.map((a) => [a.app, a.papel])));
-  const [ledgra, setLedgra] = useState<string[]>(ledgraInicial);
   const [erro, setErro] = useState<string | null>(null);
   const reativando = !m.ativo;
   const admin = papel === "admin";
-  // a escolha dos módulos do Ledgra só vale para quem tem a ferramenta (pelos módulos marcados ou pelo perfil)
-  const temLedgra =
-    !admin && (modo === "modulos" ? !!modulos.ledgra_modulos : !!perfis.find((p) => p.id === perfil)?.apps?.ledgra_modulos);
 
   return (
     <Modal
@@ -101,7 +91,6 @@ export function EditarPessoa({
             perfil: admin || modo === "modulos" ? null : perfil,
             ativo: true,
             modulos: !admin && modo === "modulos" ? modulos : undefined,
-            ledgra: temLedgra ? ledgra : undefined,
           });
         }}
       >
@@ -178,7 +167,6 @@ export function EditarPessoa({
                 </select>
               </label>
             )}
-            {temLedgra && <EscolhaLedgra valor={ledgra} aoMudar={setLedgra} />}
           </>
         )}
       </form>

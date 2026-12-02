@@ -34,8 +34,6 @@ import { Abas } from "@/components/ui/Abas";
 import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { hojeISO } from "@/lib/datas";
-import { chamarFuncao } from "@/lib/funcoesEdge";
-import { resumoLedgra, type ResultadoLedgra } from "@/dominios/acessos/ledgraEquipe";
 import { PAPEIS } from "@/dominios/organizacao/tipos";
 import { Icone } from "@/components/ui/Icone";
 
@@ -49,9 +47,6 @@ function Acessos() {
   const { org, papel, eu, membros, setores, apps, nomeMembro, recarregar, recarregarApps } = useOrg();
   const [aba, setAba] = useState<Aba>("pessoas");
   const [acessos, setAcessos] = useState<Acesso[]>([]);
-  // módulos do Ledgra marcados por pessoa (130)
-  const [enviandoLedgra, setEnviandoLedgra] = useState(false);
-  const [ledgra, setLedgra] = useState<{ user_id: string; modulo: string }[]>([]);
   const [perfis, setPerfis] = useState<Perfil[]>([]);
   const [contas, setContas] = useState<Map<string, Conta>>(new Map());
   const [historico, setHistorico] = useState<Auditoria[]>([]);
@@ -70,15 +65,14 @@ function Acessos() {
 
   const carregar = useCallback(async () => {
     const sb = supabase();
-    const [a, p, h, c, cv, l] = await Promise.all([
+    const [a, p, h, c, cv] = await Promise.all([
       sb.from("hub_acessos").select("user_id,app,papel").eq("org_id", org.id),
       sb.from("hub_perfis").select("id,nome,apps").eq("org_id", org.id).eq("ativo", true).order("nome"),
       sb.from("hub_auditoria").select("*").eq("org_id", org.id).order("em", { ascending: false }).limit(60),
       sb.rpc("hub_situacao_contas", { p_org: org.id }),
       sb.rpc("convites_pendentes", { p_org: org.id }),
-      sb.from("hub_ledgra_acessos").select("user_id,modulo").eq("org_id", org.id),
     ]);
-    const falha = a.error ?? p.error ?? h.error ?? c.error ?? cv.error ?? l.error;
+    const falha = a.error ?? p.error ?? h.error ?? c.error ?? cv.error;
     if (falha) setErro(traduzirErro(falha));
     if (a.error) return;
     setAcessos(a.data as Acesso[]);
@@ -86,14 +80,11 @@ function Acessos() {
     setHistorico((h.data as Auditoria[]) ?? []);
     setContas(new Map(((c.data as Conta[]) ?? []).map((x) => [x.user_id, x])));
     setAguardando((cv.data as ConviteAguardando[]) ?? []);
-    setLedgra(l.data ?? []);
   }, [org.id]);
 
   useEffect(() => {
     void carregar();
   }, [carregar]);
-
-  const ledgraDe = (user: string) => ledgra.filter((x) => x.user_id === user).map((x) => x.modulo);
 
   if (papel !== "admin") return <p className="text-sm text-neutral-600">Apenas administradores gerenciam acessos.</p>;
 
@@ -134,17 +125,6 @@ function Acessos() {
     return true;
   }
 
-  // 133: manda ao Ledgra os módulos que valem (uma pessoa ou, sem `user`, a equipe inteira) e devolve a frase do aviso
-  async function enviarAoLedgra(user?: string): Promise<string> {
-    try {
-      const r = await chamarFuncao<{ resultados?: ResultadoLedgra[] }>("ledgra-equipe", {
-        corpo: { org: org.id, user: user ?? null },
-      });
-      return resumoLedgra(r.resultados ?? []);
-    } catch (e) {
-      return `O Ledgra não foi avisado agora (${traduzirErro(e)}). Use "Atualizar no Ledgra".`;
-    }
-  }
 
   async function vincular(m: Membro, valor: string) {
     if (valor === ADMIN) {
@@ -264,20 +244,6 @@ function Acessos() {
             <Icone nome="escudo" className="inline h-4 w-4 align-[-3px]" />
             Liberar acesso de quem falta{pendentesAcesso ? ` (${pendentesAcesso})` : ""}
           </button>
-          <button
-            className="btn"
-            disabled={enviandoLedgra}
-            onClick={async () => {
-              setEnviandoLedgra(true);
-              const t = await enviarAoLedgra();
-              setEnviandoLedgra(false);
-              avisar(t || "Ninguém da equipe para atualizar no Ledgra.");
-            }}
-            title="Manda ao Ledgra os módulos marcados para cada pessoa (Auditor e Legislação vão para a Equipe MDC do Ledgra)"
-          >
-            <Icone nome="atualizar" className="inline h-4 w-4 align-[-3px]" />
-            {enviandoLedgra ? "Atualizando…" : "Atualizar no Ledgra"}
-          </button>
         </div>
       </div>
 
@@ -369,7 +335,6 @@ function Acessos() {
                   perfis={perfis}
                   ferramentas={ferramentas}
                   acessos={acessos.filter((a) => a.user_id === m.user_id)}
-                  ledgra={ledgraDe(m.user_id)}
                   conta={contas.get(m.user_id)}
                   aoVincular={(p) => vincular(m, p)}
                   aoDefinir={(app, v) => definirManual(m, app, v)}
@@ -462,30 +427,13 @@ function Acessos() {
           setores={setores}
           ferramentas={ferramentas}
           acessos={acessos.filter((a) => a.user_id === editando.user_id)}
-          ledgra={ledgraDe(editando.user_id)}
           souEu={editando.user_id === eu.user_id}
           aoFechar={() => setEditando(null)}
-          aoSalvar={async ({ modulos, ledgra: modulosLedgra, ...campos }) => {
+          aoSalvar={async ({ modulos, ...campos }) => {
             const m = editando;
             setEditando(null);
-            // módulos do Ledgra (130): grava antes, para o aviso final já refletir a escolha
-            if (modulosLedgra) {
-              const antes = ledgraDe(m.user_id).slice().sort().join(",");
-              if (modulosLedgra.slice().sort().join(",") !== antes) {
-                const { error } = await supabase().rpc("hub_ledgra_definir", { p_org: org.id, p_user: m.user_id, p_modulos: modulosLedgra });
-                if (error) return falhar(error);
-              }
-            }
             const texto = m.ativo ? `Dados de ${campos.nome ?? m.nome} salvos.` : `${m.nome} foi reativado.`;
-            // 133: quem tinha ou passou a ter Módulos do Ledgra tem os módulos repassados ao Ledgra depois de salvar
-            const tocaLedgra =
-              !!modulosLedgra ||
-              ledgraDe(m.user_id).length > 0 ||
-              acessos.some((a) => a.user_id === m.user_id && a.app === "ledgra_modulos");
-            if (!modulos) {
-              if ((await salvarMembro(m, campos, texto)) && tocaLedgra) avisar(`${texto} ${await enviarAoLedgra(m.user_id)}`);
-              return;
-            }
+            if (!modulos) return void (await salvarMembro(m, campos, texto));
             // acesso personalizado: dados e módulos numa transação só
             const { error } = await supabase().rpc("hub_editar_membro", {
               p_org: org.id,
@@ -498,8 +446,7 @@ function Acessos() {
               p_apps: modulos as unknown as Json,
             });
             if (error) return falhar(error);
-            const ledgraTexto = tocaLedgra ? ` ${await enviarAoLedgra(m.user_id)}` : "";
-            avisar(`${texto} ${campos.nome} vê ${Object.keys(modulos).length} módulo(s).${ledgraTexto}`);
+            avisar(`${texto} ${campos.nome} vê ${Object.keys(modulos).length} módulo(s).`);
             await depois();
           }}
         />

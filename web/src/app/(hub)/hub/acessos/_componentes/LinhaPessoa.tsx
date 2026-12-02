@@ -11,14 +11,12 @@ import type { Acesso, Conta, Perfil } from "@/dominios/acessos/tipos";
 import { ADMIN, COR_NIVEL, ICONE_NIVEL } from "./niveis";
 import { Chips, SeloNivel } from "./Chips";
 import { Icone } from "@/components/ui/Icone";
-import { AREAS_LEDGRA, GESTOR_COFRE, MODULOS_LEDGRA } from "@/dominios/ledgraModulos/modulos";
 
 export function LinhaPessoa({
   m,
   perfis,
   ferramentas,
   acessos,
-  ledgra,
   conta,
   aoVincular,
   aoDefinir,
@@ -32,8 +30,6 @@ export function LinhaPessoa({
   perfis: Perfil[];
   ferramentas: { slug: string; nome: string }[];
   acessos: Acesso[];
-  /** Módulos do Ledgra marcados para a pessoa (130). */
-  ledgra: string[];
   conta?: Conta;
   aoVincular: (perfil: string) => void;
   aoDefinir: (app: string, valor: string) => void;
@@ -86,24 +82,6 @@ export function LinhaPessoa({
         ) : (
           <>
             <Chips apps={atuais} ferramentas={ferramentas} />
-            {atuais.ledgra_modulos && (
-              <div className="mt-2 flex items-start gap-1.5 rounded-md bg-[var(--fundo)] px-2 py-1 text-xs text-[var(--texto-suave)]">
-                <Icone nome="grade" className="mt-px h-3.5 w-3.5 shrink-0" />
-                <span>
-                  <span className="font-medium text-neutral-700">Módulos do Ledgra:</span>{" "}
-                  {MODULOS_LEDGRA.some((x) => ledgra.includes(x.chave)) ? (
-                    [
-                      ...MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave)).map((x) =>
-                        x.chave === "cofre" && ledgra.includes(GESTOR_COFRE) ? "Cofre (gestor)" : x.nome.replace("Ledgra ", ""),
-                      ),
-                      ...AREAS_LEDGRA.filter((a) => ledgra.includes(a.chave)).map((a) => a.nome),
-                    ].join(", ")
-                  ) : (
-                    <span className="text-amber-800">nenhum marcado (escolha em Editar)</span>
-                  )}
-                </span>
-              </div>
-            )}
             {!m.perfil_id && (
               <button className="btn-link mt-2 inline-flex items-center gap-1 text-xs" onClick={() => setAjustar((x) => !x)}>
                 <Icone nome={ajustar ? "fechar" : "editar"} className="h-3.5 w-3.5" />
