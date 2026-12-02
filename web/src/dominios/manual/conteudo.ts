@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.26", data: "02/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.27", data: "02/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -466,7 +466,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 
 **Como ler as ferramentas de cada pessoa:** a coluna **Ferramentas liberadas** agrupa por nível, uma linha para cada: **Gerir** (configura, publica e exclui), **Operar** (trabalha no dia a dia) e **Ver** (só consulta). A legenda fica no alto da tabela. Administrador aparece como **Gerir · Todas as ferramentas**. Em **Ajustar manualmente** (pessoa sem perfil), toque no nível de cada ferramenta: **Sem**, **Ver**, **Operar** ou **Gerir**.
 
-**Módulos do Ledgra:** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Módulos do Ledgra que a pessoa abre**: marque XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre ou Prisma (ou **Marcar todos**) e toque em **Salvar**. A linha da pessoa mostra "Ledgra: XML, Legislação…"; "nenhum módulo" quer dizer que nada foi marcado e ela não vê botão nenhum. No Ledgra, o mesmo e-mail continua precisando ter o módulo liberado.
+**Módulos do Ledgra:** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Módulos do Ledgra que a pessoa abre**: marque XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre ou Prisma (ou **Marcar todos**) e toque em **Salvar**. A linha da pessoa mostra "Ledgra: XML, Legislação…"; "nenhum módulo" quer dizer que nada foi marcado e ela não vê botão nenhum. Ao salvar, o HUB **avisa o Ledgra**: Auditor e Legislação marcados (ou desmarcados) vão para a Equipe MDC da pessoa no Ledgra, e o aviso verde diz o que o Ledgra recebeu ou por que não recebeu (por exemplo, e-mail que não está na Equipe MDC do Ledgra). O botão **Atualizar no Ledgra**, no topo da tela, manda a equipe inteira de uma vez. XML, Entrega, Integrações e Varredura já abrem no Ledgra para toda a Equipe MDC; Contabilidade, Fiscal e DP, Raio-X, Cofre e Prisma continuam sendo liberados dentro do Ledgra.
 
 **Redefinir senha** gera uma senha provisória nova para quem esqueceu. Ao inativar uma pessoa, o HUB oferece passar as tarefas dela (e, se quiser, a carteira de clientes) para outra pessoa.
 
@@ -494,6 +494,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.0 | 20/11/2026 | Segurança: a senha nova precisa ser diferente da provisória; licença com **usuários a conferir** quando o sistema informa muito mais pessoas do que o contratado; o link de assinatura mostra o CPF mascarado depois de assinado. |
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
+| 2.27 | 02/12/2026 | **Módulos do Ledgra chegam ao Ledgra**: salvar em Pessoas e acessos → Editar repassa Auditor e Legislação para a Equipe MDC do Ledgra; botão **Atualizar no Ledgra** para a equipe inteira. |
 | 2.2 | 20/11/2026 | **BI de Gestão**: o orçamento aceita mais anos (dois para trás e cinco para a frente). |
 | 2.3 | 20/11/2026 | **BI de Gestão**: plano de contas gerencial padrão da MDC (classificação pelo código da categoria do Omie); DRE com margens por faixa e explicação, linhas que abrem nas contas do plano e clique no valor mostrando as notas e os títulos. |
 | 2.4 | 20/11/2026 | **BI de Gestão**: aba Classificação (equipe MDC classifica as categorias do Omie, com histórico), aba Resultado × caixa com alertas de variação, saldos dos bancos do Omie no fluxo de caixa e adiantamentos recebidos em "Outros recebimentos". |

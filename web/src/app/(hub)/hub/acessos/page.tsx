@@ -34,6 +34,8 @@ import { Abas } from "@/components/ui/Abas";
 import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { hojeISO } from "@/lib/datas";
+import { chamarFuncao } from "@/lib/funcoesEdge";
+import { resumoLedgra, type ResultadoLedgra } from "@/dominios/acessos/ledgraEquipe";
 import { PAPEIS } from "@/dominios/organizacao/tipos";
 import { Icone } from "@/components/ui/Icone";
 
@@ -48,6 +50,7 @@ function Acessos() {
   const [aba, setAba] = useState<Aba>("pessoas");
   const [acessos, setAcessos] = useState<Acesso[]>([]);
   // módulos do Ledgra marcados por pessoa (130)
+  const [enviandoLedgra, setEnviandoLedgra] = useState(false);
   const [ledgra, setLedgra] = useState<{ user_id: string; modulo: string }[]>([]);
   const [perfis, setPerfis] = useState<Perfil[]>([]);
   const [contas, setContas] = useState<Map<string, Conta>>(new Map());
@@ -122,9 +125,25 @@ function Acessos() {
       p_perfil: papelNovo === "admin" ? null : campos.perfil !== undefined ? campos.perfil : (m.perfil_id ?? null),
       p_ativo: campos.ativo ?? m.ativo,
     });
-    if (error) return falhar(error);
+    if (error) {
+      falhar(error);
+      return false;
+    }
     avisar(texto);
     await depois();
+    return true;
+  }
+
+  // 133: manda ao Ledgra os módulos que valem (uma pessoa ou, sem `user`, a equipe inteira) e devolve a frase do aviso
+  async function enviarAoLedgra(user?: string): Promise<string> {
+    try {
+      const r = await chamarFuncao<{ resultados?: ResultadoLedgra[] }>("ledgra-equipe", {
+        corpo: { org: org.id, user: user ?? null },
+      });
+      return resumoLedgra(r.resultados ?? []);
+    } catch (e) {
+      return `O Ledgra não foi avisado agora (${traduzirErro(e)}). Use "Atualizar no Ledgra".`;
+    }
   }
 
   async function vincular(m: Membro, valor: string) {
@@ -244,6 +263,20 @@ function Acessos() {
           >
             <Icone nome="escudo" className="inline h-4 w-4 align-[-3px]" />
             Liberar acesso de quem falta{pendentesAcesso ? ` (${pendentesAcesso})` : ""}
+          </button>
+          <button
+            className="btn"
+            disabled={enviandoLedgra}
+            onClick={async () => {
+              setEnviandoLedgra(true);
+              const t = await enviarAoLedgra();
+              setEnviandoLedgra(false);
+              avisar(t || "Ninguém da equipe para atualizar no Ledgra.");
+            }}
+            title="Manda ao Ledgra os módulos marcados para cada pessoa (Auditor e Legislação vão para a Equipe MDC do Ledgra)"
+          >
+            <Icone nome="atualizar" className="inline h-4 w-4 align-[-3px]" />
+            {enviandoLedgra ? "Atualizando…" : "Atualizar no Ledgra"}
           </button>
         </div>
       </div>
@@ -444,7 +477,15 @@ function Acessos() {
               }
             }
             const texto = m.ativo ? `Dados de ${campos.nome ?? m.nome} salvos.` : `${m.nome} foi reativado.`;
-            if (!modulos) return salvarMembro(m, campos, texto);
+            // 133: quem tinha ou passou a ter Módulos do Ledgra tem os módulos repassados ao Ledgra depois de salvar
+            const tocaLedgra =
+              !!modulosLedgra ||
+              ledgraDe(m.user_id).length > 0 ||
+              acessos.some((a) => a.user_id === m.user_id && a.app === "ledgra_modulos");
+            if (!modulos) {
+              if ((await salvarMembro(m, campos, texto)) && tocaLedgra) avisar(`${texto} ${await enviarAoLedgra(m.user_id)}`);
+              return;
+            }
             // acesso personalizado: dados e módulos numa transação só
             const { error } = await supabase().rpc("hub_editar_membro", {
               p_org: org.id,
@@ -457,7 +498,8 @@ function Acessos() {
               p_apps: modulos as unknown as Json,
             });
             if (error) return falhar(error);
-            avisar(`${texto} ${campos.nome} vê ${Object.keys(modulos).length} módulo(s).`);
+            const ledgraTexto = tocaLedgra ? ` ${await enviarAoLedgra(m.user_id)}` : "";
+            avisar(`${texto} ${campos.nome} vê ${Object.keys(modulos).length} módulo(s).${ledgraTexto}`);
             await depois();
           }}
         />
