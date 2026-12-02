@@ -84,3 +84,13 @@ revoke all on function public.ledgra_equipe_para_enviar(uuid, uuid) from public,
 grant execute on function public.ledgra_equipe_para_enviar(uuid, uuid) to authenticated;
 comment on function public.ledgra_equipe_para_enviar(uuid, uuid) is
   'O que vale de cada pessoa (ou uma) para o Ledgra: nome, perfil pelo setor e módulos/marcas; a Função ledgra-equipe manda (133, 134).';
+
+-- 3  Carga inicial (02/12/2026): as áreas que cada colaborador já tinha na Equipe MDC do Ledgra passam a ficar marcadas
+--    no HUB, para o primeiro envio não tirar Fiscal/Contabilidade de ninguém.
+insert into public.hub_ledgra_acessos (org_id, user_id, modulo, liberado_por)
+select m.org_id, m.user_id, v.area, null
+  from (values ('alessandro.mazzafiori@mdcassessoria.com', 'fiscal'), ('jean.mazzola@mdcassessoria.com', 'fiscal'),
+               ('fiscal03@mdcassessoria.com', 'fiscal'), ('cont01@mdcassessoria.com', 'contabil')) v(email, area)
+  join auth.users u on lower(u.email) = v.email
+  join public.membros m on m.user_id = u.id and m.org_id = '224d1feb-deb6-4fd1-a2c6-a63140d8426e'
+on conflict do nothing;
