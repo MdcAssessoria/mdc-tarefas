@@ -16,7 +16,8 @@ import { fmtData, fmtDataHora } from "@/lib/formato/datas";
 import { formatarDocumento, soDigitos } from "@/lib/documento";
 import { chamarFuncao } from "@/lib/funcoesEdge";
 import { traduzirErro } from "@/lib/erros";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import {
   arquivoAceito,
@@ -301,14 +302,13 @@ function NovaAuditoria({
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <label className="campo">
           <span>Empresa</span>
-          <select value={cliente} onChange={(e) => escolher(e.target.value)} disabled={enviando}>
-            <option value="">Escolha a empresa…</option>
-            {ativos.map((c) => (
-              <option key={c.id} value={c.id}>
-                {nomeCliente(c)}
-              </option>
-            ))}
-          </select>
+          <SelectComBusca
+            valor={cliente}
+            aoMudar={escolher}
+            disabled={enviando}
+            placeholder="Digite o nome ou CNPJ da empresa…"
+            opcoes={opcoesDeClientes(ativos, { comCodigo: false })}
+          />
         </label>
         <label className="campo">
           <span title="O relatório pode ter várias filiais: só as linhas deste CNPJ são auditadas.">CNPJ da filial</span>

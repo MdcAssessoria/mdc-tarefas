@@ -47,7 +47,7 @@ web/src/
 ├── components/
 │   ├── ui/                     peças de tela sem domínio (recebem tudo por props):
 │   │                           Modal, Abas, Aviso (useAviso), Carregando, Esqueleto, EstadoVazio, Etiquetas,
-│   │                           MultiSelecao, CampoArquivo, Icone (NomeIcone), CabecalhoPagina, CartaoFiltros,
+│   │                           MultiSelecao, SelectComBusca, CampoArquivo, Icone (NomeIcone), CabecalhoPagina, CartaoFiltros,
 │   │                           QuadroTabela, e as peças das listas (desde 02/11/2026): BotoesExportar,
 │   │                           FiltroPeriodo, Indicador, Chip, Valor, Tons, JanelaMotivo, JanelaConfirmar (useConfirmar),
 │   │                           ColunasFormulario (janelas largas em colunas, desde 03/11/2026)
