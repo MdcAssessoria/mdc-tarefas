@@ -4,8 +4,9 @@
 //
 // Quem pode: administrador da organização (public.ledgra_equipe_para_enviar confere com o login de quem chamou e diz
 // quais módulos valem para cada pessoa). Sem `user`, manda a equipe ativa inteira ("Atualizar no Ledgra").
-// Para cada pessoa chama o Ledgra (/api/public/hub/equipe-modulos, código de integração do Vault, como a ledgra-entrar),
-// que aplica Auditor e Legislação na Equipe MDC do Ledgra (20261740) e responde a situação.
+// Para cada pessoa chama o Ledgra (/api/public/hub/equipe-modulos, código de integração do Vault, como a ledgra-entrar)
+// com nome, perfil (pelo setor) e módulos; o Ledgra troca a Equipe MDC da pessoa (20261741: áreas, Auditor,
+// Legislação e Cofre) e responde a situação.
 import { createClient } from "@supabase/supabase-js";
 import { chavePublica, chaveSecreta } from "../_compartilhado/chaves.ts";
 
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
 
   const { data: pessoas, error } = await usuario.rpc("ledgra_equipe_para_enviar", { p_org: org, p_user: alvo });
   if (error) return json(403, { erro: error.message.includes("administradores") ? error.message : "Não foi possível ler os acessos." });
-  const lista = (pessoas ?? []) as { email: string; modulos: string[] }[];
+  const lista = (pessoas ?? []) as { email: string; nome: string | null; perfil: string | null; modulos: string[] }[];
   if (lista.length === 0) return json(200, { resultados: [] });
 
   const servico = createClient(Deno.env.get("SUPABASE_URL")!, chaveSecreta(), { auth: { persistSession: false } });
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
       const r = await fetch(`${base}/api/public/hub/equipe-modulos`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-hub-sistema": "hub", "x-hub-integracao": String(token) },
-        body: JSON.stringify({ email: p.email, modulos: p.modulos }),
+        body: JSON.stringify({ email: p.email, nome: p.nome, perfil: p.perfil, modulos: p.modulos }),
         signal: AbortSignal.timeout(15_000),
       });
       const resp = (await r.json().catch(() => null)) as { situacao?: unknown; motivo?: unknown } | null;

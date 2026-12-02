@@ -1622,12 +1622,18 @@ const INTERACOES = {
     await linha.getByRole("button", { name: "Editar" }).click();
     const editar = p.getByRole("dialog", { name: /Editar Analista Exemplo/ });
     await editar.waitFor({ timeout: 3000 });
-    const quadro = editar.getByRole("group", { name: /Módulos do Ledgra que a pessoa abre \(2 de 9\)/ });
+    const quadro = editar.getByRole("group", { name: /Ledgra \(2 de 9 módulos\)/ });
     await quadro.waitFor({ timeout: 3000 });
     await quadro.getByRole("checkbox", { name: "Auditor" }).click();
     if ((await editar.getByRole("checkbox", { name: "Auditor" }).getAttribute("aria-checked")) !== "true")
       throw new Error("o módulo do Ledgra não ficou marcado");
-    await editar.getByRole("group", { name: /\(3 de 9\)/ }).waitFor({ timeout: 3000 });
+    await editar.getByRole("group", { name: /\(3 de 9 módulos\)/ }).waitFor({ timeout: 3000 });
+    // 134: com o Cofre marcado aparece o nível (gestor fica marcado) e as áreas do trabalho no Ledgra
+    await editar.getByRole("checkbox", { name: "Cofre" }).click();
+    await editar.getByRole("radio", { name: /Gestor do Cofre/ }).click();
+    if ((await editar.getByRole("radio", { name: /Gestor do Cofre/ }).getAttribute("aria-checked")) !== "true")
+      throw new Error("o nível do Cofre não ficou marcado");
+    await editar.getByRole("checkbox", { name: /^Fiscal/ }).click();
     await foto("ledgra-por-pessoa", { soTela: true });
     await editar.getByRole("button", { name: "Voltar" }).click();
   },

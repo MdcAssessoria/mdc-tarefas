@@ -73,3 +73,12 @@ export function enderecoValido(url: unknown): url is string {
     return false;
   }
 }
+
+// 134 (02/12/2026): o HUB é o cadastro mestre da Equipe MDC no Ledgra. Além dos botões acima, a pessoa ganha as áreas
+// de trabalho dentro do Ledgra e, com o Cofre, o nível (sem gestor: só as senhas dos clientes da carteira).
+export const AREAS_LEDGRA: { chave: "contabil" | "fiscal" | "dp"; nome: string; descricao: string; icone: NomeIcone }[] = [
+  { chave: "contabil", nome: "Contabilidade", descricao: "Gerar, ajustar, aprovar e fechar; exportar ao Domínio.", icone: "grafico" },
+  { chave: "fiscal", nome: "Fiscal", descricao: "Notas, apurações, obrigações e configurações fiscais.", icone: "documento" },
+  { chave: "dp", nome: "Departamento Pessoal", descricao: "Folha, férias, rescisões e eSocial.", icone: "pessoas" },
+];
+export const GESTOR_COFRE = "cofre_gestor";

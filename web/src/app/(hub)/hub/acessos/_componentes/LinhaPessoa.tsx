@@ -11,7 +11,7 @@ import type { Acesso, Conta, Perfil } from "@/dominios/acessos/tipos";
 import { ADMIN, COR_NIVEL, ICONE_NIVEL } from "./niveis";
 import { Chips, SeloNivel } from "./Chips";
 import { Icone } from "@/components/ui/Icone";
-import { MODULOS_LEDGRA } from "@/dominios/ledgraModulos/modulos";
+import { AREAS_LEDGRA, GESTOR_COFRE, MODULOS_LEDGRA } from "@/dominios/ledgraModulos/modulos";
 
 export function LinhaPessoa({
   m,
@@ -91,10 +91,13 @@ export function LinhaPessoa({
                 <Icone nome="grade" className="mt-px h-3.5 w-3.5 shrink-0" />
                 <span>
                   <span className="font-medium text-neutral-700">Módulos do Ledgra:</span>{" "}
-                  {ledgra.length ? (
-                    MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave))
-                      .map((x) => x.nome.replace("Ledgra ", ""))
-                      .join(", ")
+                  {MODULOS_LEDGRA.some((x) => ledgra.includes(x.chave)) ? (
+                    [
+                      ...MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave)).map((x) =>
+                        x.chave === "cofre" && ledgra.includes(GESTOR_COFRE) ? "Cofre (gestor)" : x.nome.replace("Ledgra ", ""),
+                      ),
+                      ...AREAS_LEDGRA.filter((a) => ledgra.includes(a.chave)).map((a) => a.nome),
+                    ].join(", ")
                   ) : (
                     <span className="text-amber-800">nenhum marcado (escolha em Editar)</span>
                   )}
