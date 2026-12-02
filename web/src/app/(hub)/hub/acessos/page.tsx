@@ -16,6 +16,10 @@ import { ADMIN } from "./_componentes/niveis";
 import { SenhaCopiavel } from "./_componentes/SenhaCopiavel";
 import { JanelaSenhaProvisoria } from "@/dominios/acessos/componentes/JanelaSenhaProvisoria";
 import { LinhaPessoa } from "./_componentes/LinhaPessoa";
+import { LegendaNiveis } from "./_componentes/Chips";
+import { PAPEIS_APP, type PapelApp } from "@/dominios/acessos/tipos";
+
+const AJUDA_NIVEL = Object.fromEntries(PAPEIS_APP.map((p) => [p.id, p.ajuda])) as Record<PapelApp, string>;
 import { ConvitesAguardando, type ConviteAguardando } from "./_componentes/ConvitesAguardando";
 import { LiberarAcessos } from "./_componentes/LiberarAcessos";
 import { candidatosAcesso } from "@/dominios/acessos/liberarAcessos";
@@ -311,6 +315,9 @@ function Acessos() {
 
       {aba === "pessoas" && (
         <div className="cartao overflow-x-auto">
+          <div className="border-b border-[var(--borda)] px-4 py-2.5">
+            <LegendaNiveis ajuda={AJUDA_NIVEL} />
+          </div>
           <table className="tabela tabela-acoes-fixas">
             <thead>
               <tr>

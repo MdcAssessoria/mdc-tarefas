@@ -8,8 +8,9 @@ import type { Membro } from "@/dominios/organizacao/tipos";
 import type { PapelApp } from "@/dominios/acessos/tipos";
 import { fmtDataHora } from "@/lib/formato/datas";
 import type { Acesso, Conta, Perfil } from "@/dominios/acessos/tipos";
-import { ADMIN } from "./niveis";
-import { Chips } from "./Chips";
+import { ADMIN, COR_NIVEL, ICONE_NIVEL } from "./niveis";
+import { Chips, SeloNivel } from "./Chips";
+import { Icone } from "@/components/ui/Icone";
 import { MODULOS_LEDGRA } from "@/dominios/ledgraModulos/modulos";
 
 export function LinhaPessoa({
@@ -78,43 +79,62 @@ export function LinhaPessoa({
       </td>
       <td>
         {admin ? (
-          <span className="text-xs text-neutral-500">todas, nível Gerir</span>
+          <div className="flex items-center gap-2">
+            <SeloNivel nivel="gerir" />
+            <span className="text-xs font-medium text-neutral-700">Todas as ferramentas</span>
+          </div>
         ) : (
           <>
             <Chips apps={atuais} ferramentas={ferramentas} />
             {atuais.ledgra_modulos && (
-              <div className="mt-1 text-xs text-[var(--texto-suave)]">
-                Ledgra:{" "}
-                {ledgra.length
-                  ? MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave))
+              <div className="mt-2 flex items-start gap-1.5 rounded-md bg-[var(--fundo)] px-2 py-1 text-xs text-[var(--texto-suave)]">
+                <Icone nome="grade" className="mt-px h-3.5 w-3.5 shrink-0" />
+                <span>
+                  <span className="font-medium text-neutral-700">Módulos do Ledgra:</span>{" "}
+                  {ledgra.length ? (
+                    MODULOS_LEDGRA.filter((x) => ledgra.includes(x.chave))
                       .map((x) => x.nome.replace("Ledgra ", ""))
                       .join(", ")
-                  : "nenhum módulo (escolha em Editar)"}
+                  ) : (
+                    <span className="text-amber-800">nenhum marcado (escolha em Editar)</span>
+                  )}
+                </span>
               </div>
             )}
             {!m.perfil_id && (
-              <button className="btn-link mt-1 text-xs" onClick={() => setAjustar((x) => !x)}>
+              <button className="btn-link mt-2 inline-flex items-center gap-1 text-xs" onClick={() => setAjustar((x) => !x)}>
+                <Icone nome={ajustar ? "fechar" : "editar"} className="h-3.5 w-3.5" />
                 {ajustar ? "Fechar ajuste" : "Ajustar manualmente"}
               </button>
             )}
             {ajustar && !m.perfil_id && (
-              <div className="mt-2 grid gap-1 sm:grid-cols-2">
+              <div className="mt-2 grid gap-x-4 gap-y-1.5 rounded-md border border-[var(--borda)] p-2 xl:grid-cols-2">
                 {ferramentas.map((f) => (
-                  <label key={f.slug} className="flex items-center justify-between gap-2 text-xs">
-                    <span>{f.nome}</span>
-                    <select
-                      className="entrada !min-h-7 !py-0.5 text-xs"
-                      value={atuais[f.slug] ?? ""}
-                      onChange={(e) => aoDefinir(f.slug, e.target.value)}
-                    >
-                      <option value="">—</option>
-                      {PAPEIS_APP.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div key={f.slug} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate" title={f.nome}>
+                      {f.nome}
+                    </span>
+                    <div className="inline-flex shrink-0 overflow-hidden rounded-md border border-[var(--borda)]" role="radiogroup" aria-label={`Nível em ${f.nome}`}>
+                      {[{ id: "", nome: "Sem" }, ...PAPEIS_APP].map((p) => {
+                        const ativo = (atuais[f.slug] ?? "") === p.id;
+                        const cor = p.id && ativo ? COR_NIVEL[p.id as PapelApp] : ativo ? "bg-neutral-200 text-neutral-700" : "text-neutral-500 hover:bg-neutral-50";
+                        return (
+                          <button
+                            key={p.id || "sem"}
+                            type="button"
+                            role="radio"
+                            aria-checked={ativo}
+                            className={`inline-flex items-center gap-1 border-l border-[var(--borda)] px-1.5 py-0.5 first:border-l-0 ${cor} ${ativo ? "font-semibold" : ""}`}
+                            onClick={() => !ativo && aoDefinir(f.slug, p.id)}
+                            title={"ajuda" in p ? `${p.nome}: ${p.ajuda}` : "Sem acesso"}
+                          >
+                            {p.id && <Icone nome={ICONE_NIVEL[p.id as PapelApp]} className="h-3 w-3" />}
+                            {p.nome}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
@@ -137,27 +157,40 @@ export function LinhaPessoa({
           </div>
         )}
       </td>
-      <td className="whitespace-nowrap text-right">
-        <button className="btn-link mr-3 text-sm" onClick={aoEditar}>
-          Editar
-        </button>
-        <button
-          className="btn-link mr-3 text-sm"
-          onClick={aoTransferir}
-          title="Passar tarefas, carteira e demais itens em aberto para outra pessoa"
-        >
-          Transferir
-        </button>
-        {!souEu && conta?.confirmado && (
-          <button className="btn-link mr-3 text-sm" onClick={aoSenha} title="Gera uma senha provisória para a pessoa que esqueceu a dela">
-            Redefinir senha
+      <td className="whitespace-nowrap">
+        <div className="flex flex-col items-start gap-1.5 text-sm">
+          <button className="btn-link inline-flex items-center gap-1.5" onClick={aoEditar}>
+            <Icone nome="editar" className="h-4 w-4" />
+            Editar
           </button>
-        )}
-        {!souEu && (
-          <button className="btn-link text-sm !text-[var(--perigo)]" onClick={() => aoInativar(!!conta && !conta.confirmado)}>
-            {conta && !conta.confirmado ? "Cancelar convite" : "Inativar"}
+          <button
+            className="btn-link inline-flex items-center gap-1.5"
+            onClick={aoTransferir}
+            title="Passar tarefas, carteira e demais itens em aberto para outra pessoa"
+          >
+            <Icone nome="transferir" className="h-4 w-4" />
+            Transferir
           </button>
-        )}
+          {!souEu && conta?.confirmado && (
+            <button
+              className="btn-link inline-flex items-center gap-1.5"
+              onClick={aoSenha}
+              title="Gera uma senha provisória para a pessoa que esqueceu a dela"
+            >
+              <Icone nome="cadeado" className="h-4 w-4" />
+              Redefinir senha
+            </button>
+          )}
+          {!souEu && (
+            <button
+              className="btn-link inline-flex items-center gap-1.5 !text-[var(--perigo)]"
+              onClick={() => aoInativar(!!conta && !conta.confirmado)}
+            >
+              <Icone nome="cancelar" className="h-4 w-4" />
+              {conta && !conta.confirmado ? "Cancelar convite" : "Inativar"}
+            </button>
+          )}
+        </div>
       </td>
     </tr>
   );

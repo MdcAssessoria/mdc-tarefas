@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.25", data: "01/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.26", data: "02/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -464,6 +464,8 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 4. A senha aparece **uma vez só**: use **Enviar pelo WhatsApp** ou **Copiar mensagem**. O link já vai no endereço oficial do HUB.
 5. No primeiro login a pessoa cria a própria senha.
 
+**Como ler as ferramentas de cada pessoa:** a coluna **Ferramentas liberadas** agrupa por nível, uma linha para cada: **Gerir** (configura, publica e exclui), **Operar** (trabalha no dia a dia) e **Ver** (só consulta). A legenda fica no alto da tabela. Administrador aparece como **Gerir · Todas as ferramentas**. Em **Ajustar manualmente** (pessoa sem perfil), toque no nível de cada ferramenta: **Sem**, **Ver**, **Operar** ou **Gerir**.
+
 **Módulos do Ledgra:** quem tem a ferramenta **Módulos do Ledgra** ganha, em **Editar**, o quadro **Módulos do Ledgra que a pessoa abre**: marque XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre ou Prisma (ou **Marcar todos**) e toque em **Salvar**. A linha da pessoa mostra "Ledgra: XML, Legislação…"; "nenhum módulo" quer dizer que nada foi marcado e ela não vê botão nenhum. No Ledgra, o mesmo e-mail continua precisando ter o módulo liberado.
 
 **Redefinir senha** gera uma senha provisória nova para quem esqueceu. Ao inativar uma pessoa, o HUB oferece passar as tarefas dela (e, se quiser, a carteira de clientes) para outra pessoa.
@@ -507,6 +509,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 2.15 | 23/11/2026 | **BI de Gestão**: Projeção da DRE para até 5 anos a partir do realizado (premissas de crescimento e inflação, % por linha editável ano a ano, valor digitado por cima), estudos gravados por empresa, planilha-modelo em Excel para baixar e subir, e "Provisionar no Orçamento". |
 | 2.16 | 24/11/2026 | **BI de Gestão**: Orçamento com a opção "Todas as empresas (soma)" e a linha de resultado do mês. |
 | 2.24 | 30/11/2026 | **CRM Comercial**: leads do **Ledgra Prisma** (Simulador e Valuation do Ledgra) entram sozinhos no funil, com a origem "Ledgra Prisma"; cliente ativo da MDC não vira lead. **Produtos e planos**: produtos Ledgra Prisma · Simulador de Regime, Valuation, Auditoria externa e Diagnóstico (preço a definir pela MDC). |
+| 2.26 | 02/12/2026 | **Pessoas e acessos**: ferramentas liberadas agrupadas por nível (Gerir, Operar, Ver) com legenda; ajuste manual com botões de nível no lugar das listas; ações da linha com ícone, uma embaixo da outra, sem cortar na lateral. |
 | 2.25 | 01/12/2026 | **Ledgra Prisma em Módulos do Ledgra**: botão **Abrir o Ledgra Prisma** (auditoria externa, valuation e diagnóstico), marcado por pessoa em Pessoas e acessos; no Ledgra abre só para a equipe MDC. |
 | 2.23 | 30/11/2026 | **Módulos do Ledgra por pessoa**: em Pessoas e acessos → Editar, o administrador marca quais módulos (XML, Auditor, Legislação, Varredura, Raio-X, Entrega, Integrações, Cofre) cada pessoa abre; a tela Módulos do Ledgra mostra só os marcados. |
 | 2.24 | 30/11/2026 | **Trocar minha senha** (cadeado ao lado do Sair) para todos, inclusive o administrador; **Esqueci a senha** manda o link por e-mail. |

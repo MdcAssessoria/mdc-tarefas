@@ -8,5 +8,13 @@ export const COR_NIVEL: Record<PapelApp, string> = {
   operar: "bg-sky-50 text-sky-800",
   gerir: "bg-[#F6EEDC] text-[#6B5220]",
 };
+/** Ícone de cada nível (nomes de components/ui/Icone). */
+export const ICONE_NIVEL: Record<PapelApp, "olho" | "editar" | "engrenagem"> = {
+  ver: "olho",
+  operar: "editar",
+  gerir: "engrenagem",
+};
+/** Ordem de exibição: do nível mais alto para o mais baixo. */
+export const ORDEM_NIVEL: PapelApp[] = ["gerir", "operar", "ver"];
 export const ADMIN = "__admin";
 export const nomeNivel = (p: PapelApp) => PAPEIS_APP.find((x) => x.id === p)?.nome ?? p;
