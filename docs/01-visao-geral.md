@@ -36,7 +36,7 @@ flowchart TB
 | Demonstrativos | Equipe | Importa o balancete do Domínio, gera BP/DRE/DFC, índices, fragilidades, parecer e PDF assinado | `/demonstrativos/...` |
 | BI de Gestão | Equipe com a ferramenta | DRE e DFC gerenciais do grupo de empresas, mês a mês, a partir do Omie e dos lançamentos complementares; escolha das empresas, sem operações intragrupo, PDF/Excel. Ver [modulos/bi-gestao.md](modulos/bi-gestao.md) | `/bi-gestao` |
 | Atendimento | Equipe | Chat com os clientes do Portal | `/atendimento` |
-| Vencimentos | Equipe | Certificados, alvarás, procurações com avisos; renovar (nova data) e encerrar (com motivo) em janelas, PDF/Excel | `/vencimentos` |
+| ~~Vencimentos~~ (desligado na 135) | — | Saiu do HUB em 02/12/2026; certificados no Ledgra Cofre | `/vencimentos` |
 | Certificados digitais | Equipe | Os certificados do cofre do HUB (demonstrativos e notas fiscais) e do Ledgra Link (bancos) numa lista só, com validade, filtros e PDF/Excel | `/vencimentos/certificados` |
 | Comercial (CRM) | Equipe comercial | Funil, leads, contratos com modelo e ferramentas abertas (Simulador de Regime sem login, no domínio do HUB) | `/comercial/...`, `/ferramentas/simulador-regime` |
 | Pessoas e acessos | Administrador | Equipe, perfis, acessos do Portal, transferência de trabalho, histórico | `/hub/acessos` |
