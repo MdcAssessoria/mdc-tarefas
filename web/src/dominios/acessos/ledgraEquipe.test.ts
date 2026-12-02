@@ -23,4 +23,8 @@ describe("resumoLedgra", () => {
         { email: "b@mdc.com", situacao: "administrador" },
       ]),
     ).toBe("O Ledgra recebeu os módulos de 2 pessoas."));
+  it("quem entrou na Equipe MDC ganha o aviso do que falta", () =>
+    expect(
+      resumoLedgra([{ email: "dp@mdc.com", situacao: "incluido", motivo: "falta a carteira de empresas." }]),
+    ).toBe("O Ledgra recebeu os módulos. dp@mdc.com: falta a carteira de empresas."));
 });
