@@ -11,6 +11,7 @@ import { hojeISO } from "@/lib/datas";
 import { plural } from "@/lib/formato/numero";
 import { formatarDocumento } from "@/lib/documento";
 import { nomeCliente } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import {
   filtrarRegras,
@@ -161,14 +162,16 @@ export default function PaginaRegrasValidacao() {
       <section className="cartao grid gap-3 p-4 md:grid-cols-[2fr_2fr_1fr]" aria-label="Empresa e filtros">
         <label className="campo">
           <span>Empresa</span>
-          <select value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-            <option value="">Escolha a empresa…</option>
-            {empresas.map((c) => (
-              <option key={c.id} value={c.id}>
-                {nomeCliente(c)} · {formatarDocumento(c.cnpj ?? "")}
-              </option>
-            ))}
-          </select>
+          <SelectComBusca
+            valor={clienteId}
+            aoMudar={setClienteId}
+            placeholder="Digite o nome ou CNPJ da empresa…"
+            opcoes={empresas.map((c) => ({
+              valor: c.id,
+              rotulo: `${nomeCliente(c)} · ${formatarDocumento(c.cnpj ?? "")}`,
+              extra: `${c.razao_social} ${c.cnpj ?? ""}`,
+            }))}
+          />
         </label>
         <label className="campo">
           <span>Buscar</span>

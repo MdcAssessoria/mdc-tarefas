@@ -1489,7 +1489,11 @@ const INTERACOES = {
   // 122/125: abre o resultado da auditoria do SAP e filtra por uma regra
   // 125: escolhe a empresa, mostra as regras, abre "Editar" e a aba das utilizações
   "/auditoria-fiscal/regras": async (p, foto) => {
-    await p.getByRole("combobox", { name: "Empresa", exact: true }).selectOption({ index: 1 });
+    // Campo com busca: digita parte do nome e escolhe com Enter (SelectComBusca).
+    const empresa = p.getByRole("combobox", { name: "Empresa", exact: true });
+    await empresa.click();
+    await p.getByRole("listbox").waitFor({ timeout: 3000 });
+    await empresa.press("Enter");
     await p.getByText(/P001/).waitFor({ timeout: 8000 });
     await foto?.("lista");
     await p.getByRole("button", { name: "Editar" }).first().click();
@@ -1529,7 +1533,12 @@ const INTERACOES = {
     const janela = p.getByRole("dialog", { name: "Novo processo societário" });
     await janela.waitFor({ timeout: 3000 });
     await janela.getByLabel("Tipo").selectOption({ label: "Alteração contratual" });
-    await janela.getByLabel("Cliente").selectOption({ label: "➕ Empresa ainda não cadastrada no HUB" });
+    const cliente = janela.getByRole("combobox", { name: "Cliente" });
+    await cliente.click();
+    await cliente.fill("nao cadastrada");
+    await janela.getByRole("option", { name: /Empresa ainda não cadastrada/ }).waitFor({ timeout: 3000 });
+    await foto?.("busca-cliente");
+    await cliente.press("Enter");
     await janela.getByLabel("CNPJ").fill("11222333000181");
     await janela.getByRole("button", { name: "Buscar dados" }).click();
     await janela.getByText("Sócio-Administrador", { exact: false }).waitFor({ timeout: 3000 });

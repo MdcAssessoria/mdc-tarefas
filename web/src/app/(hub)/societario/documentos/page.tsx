@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { useConsulta } from "@/lib/useConsulta";
 import { hojeISO } from "@/lib/datas";
 import { fmtData } from "@/lib/formato/datas";
@@ -159,14 +160,7 @@ function DocumentosClientes() {
         </label>
         <label className="campo">
           <span>Cliente</span>
-          <select value={cliente} onChange={(e) => setCliente(e.target.value)}>
-            <option value="">Todos os clientes</option>
-            {clientesDoFiltro.map((c) => (
-              <option key={c.id} value={c.id}>
-                {nomeCliente(c)}
-              </option>
-            ))}
-          </select>
+          <SelectComBusca valor={cliente} aoMudar={setCliente} placeholder="Todos os clientes" opcoes={opcoesDeClientes(clientesDoFiltro, { comCodigo: false })} />
         </label>
         <label className="campo">
           <span>Tipo</span>

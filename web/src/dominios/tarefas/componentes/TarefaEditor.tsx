@@ -9,7 +9,8 @@ import { traduzirErro } from "@/lib/erros";
 import { abrirArquivo, enviarArquivo, fmtTamanho } from "@/lib/arquivos/armazenamento";
 import type { Arquivo } from "@/lib/arquivos/armazenamento";
 import { fmtData, fmtDataHora } from "@/lib/formato/datas";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { Icone } from "@/components/ui/Icone";
 import { JanelaMotivo } from "@/components/ui/JanelaMotivo";
 import { AvisoRascunho } from "@/components/ui/AvisoRascunho";
@@ -330,16 +331,15 @@ export function TarefaEditor({
                 ) : (
                   <label className="campo sm:col-span-2">
                     <span>Cliente</span>
-                    <select value={f.cliente_id} onChange={(e) => set("cliente_id", e.target.value)}>
-                      <option value="">— Interna / sem cliente —</option>
-                      {clientes
-                        .filter((c) => c.ativo || c.id === f.cliente_id)
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {nomeCliente(c)}
-                          </option>
-                        ))}
-                    </select>
+                    <SelectComBusca
+                      valor={f.cliente_id}
+                      aoMudar={(v) => set("cliente_id", v)}
+                      placeholder="Interna / sem cliente (digite para escolher)"
+                      opcoes={opcoesDeClientes(
+                        clientes.filter((c) => c.ativo || c.id === f.cliente_id),
+                        { comCodigo: false },
+                      )}
+                    />
                   </label>
                 )}
                 <label className="campo">
