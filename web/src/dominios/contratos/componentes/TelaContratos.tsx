@@ -31,6 +31,7 @@ import { lerContratos, lerOpcoesContrato, lerReajustes, lerSistemas } from "../l
 import { encerrarContrato, reativarContrato, suspenderContrato } from "../repositorio";
 import { proximoReajuste, reajustePendente, SITUACOES_RECORRENTE, terminaEm, textoReajuste, textoVigencia } from "../regras";
 import type { Recorrente, SituacaoRecorrente } from "../tipos";
+import { AvisoContratosNoLedgra, CONTRATOS_NO_LEDGRA } from "./AvisoContratosNoLedgra";
 import { ContratoFixo } from "./ContratoFixo";
 import { FichaContrato } from "./FichaContrato";
 import { JanelaReajuste } from "./JanelaReajuste";
@@ -209,7 +210,7 @@ export function TelaContratos() {
                 ],
               })}
             />
-            {podeOperar && cliente && (
+            {podeOperar && cliente && !CONTRATOS_NO_LEDGRA && (
               <button className="btn-primario" onClick={() => setJanela({ tipo: "novo" })} disabled={!cad.dados}>
                 <Icone nome="mais" className="h-4 w-4" />
                 Novo contrato
@@ -218,6 +219,8 @@ export function TelaContratos() {
           </>
         }
       />
+
+      {CONTRATOS_NO_LEDGRA && <AvisoContratosNoLedgra />}
 
       <CartaoFiltros ativos={filtrosAtivos} aoLimpar={limparFiltros}>
         <label className="campo">
@@ -306,7 +309,8 @@ export function TelaContratos() {
                     Limpar filtros
                   </button>
                 ) : (
-                  podeOperar && (
+                  podeOperar &&
+                  !CONTRATOS_NO_LEDGRA && (
                     <button className="btn-primario" onClick={() => setJanela({ tipo: "novo" })} disabled={!cad.dados}>
                       <Icone nome="mais" className="h-4 w-4" />
                       Cadastrar o primeiro

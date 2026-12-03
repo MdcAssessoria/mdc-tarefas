@@ -441,95 +441,6 @@ async function abrirCaminho(pagina, onde, titulo, esperado, foto, nome, pdf = fa
 const MEDIDAS_JANELAS = [];
 
 /**
- * Janela de formulário longa (docs/08-convencoes.md, 8.3.1): abre "Novo contrato" (a receber, com o resumo do mês),
- * fotografa só a tela visível e confere que o botão principal aparece sem rolar a página, que nada rola de lado, que a
- * janela cabe na altura da tela e que, no computador, as duas colunas ficam lado a lado (no celular, uma embaixo da
- * outra, com letra legível). `nome` vai na foto e nas medidas (ex.: "1366x768").
- */
-async function medirNovoContrato(pagina, foto, nome) {
-  await pagina.getByRole("button", { name: "Novo contrato", exact: true }).click();
-  const janela = pagina.getByRole("dialog", { name: "Novo contrato" });
-  await janela.waitFor({ timeout: 3000 });
-  await janela.getByLabel("Nome do contrato").fill("Honorários mensais");
-  await janela.getByLabel("Valor mensal (R$)").fill("1.500,00");
-  await janela.getByText("o HUB gera", { exact: false }).waitFor({ timeout: 3000 });
-  await pagina.waitForTimeout(200);
-  await foto(`janela-${nome}`, { soTela: true });
-  const m = await janela.evaluate((d) => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const caixa = d.getBoundingClientRect();
-    const botao = [...d.querySelectorAll("button")].find((b) => b.textContent.trim() === "Cadastrar contrato");
-    const rb = botao?.getBoundingClientRect();
-    const meio = rb && document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2);
-    const corpo = d.querySelector("[data-corpo-janela]") ?? d;
-    // títulos das etapas com número desenhado (TituloEtapa): procura pelo fim do texto
-    const legenda = (t) => [...d.querySelectorAll("legend")].find((l) => l.textContent.trim().endsWith(t))?.closest("fieldset");
-    const vig = legenda("O contrato: quem e o quê")?.getBoundingClientRect();
-    const val = legenda("Valor e contas do mês")?.getBoundingClientRect();
-    const entrada = d.querySelector("input:not([type=checkbox]):not([type=radio])");
-    return {
-      vw,
-      vh,
-      larguraJanela: Math.round(caixa.width),
-      alturaJanela: Math.round(caixa.height),
-      cabeNaAltura: caixa.top >= 0 && caixa.bottom <= vh + 1,
-      botaoAVista: !!rb && rb.top >= 0 && rb.bottom <= vh && rb.left >= 0 && rb.right <= vw && !!meio && botao.contains(meio),
-      paginaRolaDeLado: document.documentElement.scrollWidth - vw,
-      janelaRolaDeLado: corpo.scrollWidth - corpo.clientWidth,
-      corpoRola: corpo.scrollHeight - corpo.clientHeight,
-      ladoALado: !!vig && !!val && val.left > vig.right - 1 && val.top < vig.bottom,
-      umaColuna: !!vig && !!val && Math.abs(val.left - vig.left) < 2,
-      letra: entrada ? parseFloat(getComputedStyle(entrada).fontSize) : 0,
-    };
-  });
-  MEDIDAS_JANELAS.push(
-    `Novo contrato ${nome}: janela ${m.larguraJanela}×${m.alturaJanela} px numa tela ${m.vw}×${m.vh}; ` +
-      (m.corpoRola > 0 ? `o corpo ainda rola ${m.corpoRola} px por dentro` : "cabe inteira, sem rolar"),
-  );
-  if (!m.botaoAVista) throw new Error(`"Cadastrar contrato" não fica à vista sem rolar (${nome})`);
-  if (!m.cabeNaAltura) throw new Error(`a janela "Novo contrato" passa da altura da tela (${nome})`);
-  if (m.paginaRolaDeLado > 1) throw new Error(`a janela "Novo contrato" fez a página rolar ${m.paginaRolaDeLado} px de lado (${nome})`);
-  if (m.janelaRolaDeLado > 1) throw new Error(`o corpo da janela "Novo contrato" rola ${m.janelaRolaDeLado} px de lado (${nome})`);
-  if (nome === "celular") {
-    if (!m.umaColuna) throw new Error('no celular a janela "Novo contrato" deveria ter uma coluna só');
-    if (m.larguraJanela > m.vw) throw new Error('no celular a janela "Novo contrato" é mais larga que a tela');
-    if (m.letra < 14) throw new Error(`no celular a letra dos campos ficou com ${m.letra} px (mínimo 14)`);
-  } else if (!m.ladoALado) throw new Error(`no computador a janela "Novo contrato" deveria ter duas colunas lado a lado (${nome})`);
-  // Cliente: ao clicar, a lista traz a carteira da MDC e o "+ Cadastrar novo" (com busca na Receita)
-  const campoCliente = janela.getByRole("combobox", { name: "Cliente" });
-  await campoCliente.click();
-  const lista = janela.getByRole("listbox");
-  await lista.getByText("Carteira MDC", { exact: false }).first().waitFor({ timeout: 3000 });
-  await foto(`janela-${nome}-cliente`, { soTela: true });
-  await lista.getByRole("button", { name: /Cadastrar novo cliente/ }).click();
-  const nova = pagina.getByRole("dialog", { name: "Novo cliente" });
-  await nova.getByRole("button", { name: "Buscar dados" }).waitFor({ timeout: 3000 });
-  await foto(`janela-${nome}-novo-cliente`, { soTela: true });
-  await nova
-    .getByRole("button", { name: "Voltar" })
-    .click({ timeout: 4000 })
-    .catch((e) => {
-      throw new Error(`Novo cliente: Voltar não respondeu (${e.message.split("\n")[0]})`);
-    });
-  await nova.waitFor({ state: "detached", timeout: 3000 });
-  await campoCliente.click({ timeout: 4000 }).catch((e) => {
-    throw new Error(`campo Cliente não respondeu ao voltar (${e.message.split("\n")[0]})`);
-  });
-  await lista
-    .getByRole("option")
-    .first()
-    .getByRole("button")
-    .click({ timeout: 4000 })
-    .catch((e) => {
-      throw new Error(`escolher da lista não respondeu (${e.message.split("\n")[0]})`);
-    });
-  await janela.getByRole("button", { name: "Trocar" }).waitFor({ timeout: 3000 });
-  await pagina.keyboard.press("Escape");
-  await janela.waitFor({ state: "detached", timeout: 3000 });
-}
-
-/**
  * Cliques extras depois que a tela abre, para cobrir o que só aparece com interação (janelas, abas).
  * A chave é o caminho da rota; a função recebe (página, foto) e lança erro quando algo não se comporta como esperado.
  * foto("sufixo") salva uma captura do momento quando a verificação roda com FOTOS.
@@ -1028,66 +939,11 @@ const INTERACOES = {
       await p.keyboard.press("Escape");
       await item.waitFor({ state: "hidden", timeout: 3000 });
     }
-    // janela larga: no notebook (1366×768) e no monitor (1920×1080) o botão fica à vista; no celular, uma coluna
-    if (process.env.TELA === "celular") await medirNovoContrato(p, foto, "celular");
-    else {
-      const antes = p.viewportSize();
-      for (const [l, a] of [
-        [1366, 768],
-        [1920, 1080],
-      ]) {
-        await p.setViewportSize({ width: l, height: a });
-        await medirNovoContrato(p, foto, `${l}x${a}`);
-      }
-      await p.setViewportSize(antes);
-    }
-    await p.getByRole("button", { name: "Novo contrato", exact: true }).click();
-    const novo = p.getByRole("dialog", { name: "Novo contrato" });
-    await novo.waitFor({ timeout: 3000 });
-    await novo.getByRole("radio", { name: /A pagar/ }).click();
-    await novo.getByLabel("Nome do contrato").fill("Aluguel da sala");
-    await novo.getByLabel("Valor mensal (R$)").fill("2.500,00");
-    await novo.getByText("Todo dia 1º o HUB lança").waitFor({ timeout: 3000 });
-    await foto("novo-contrato");
-    await novo.getByRole("button", { name: "Nova categoria" }).click();
-    const cat = p.getByRole("dialog", { name: "Nova categoria de despesa" });
-    await cat.waitFor({ timeout: 3000 });
-    await cat.getByRole("button", { name: "Voltar" }).click();
-    await cat.waitFor({ state: "detached", timeout: 3000 });
-    await p.keyboard.press("Escape");
-    await novo.waitFor({ state: "detached", timeout: 3000 });
-    // contrato a receber (043): dia de gerar, "O que enviar" com 4 opções e por onde enviar
-    await p.getByRole("button", { name: "Novo contrato", exact: true }).click();
-    const rec = p.getByRole("dialog", { name: "Novo contrato" });
-    await rec.waitFor({ timeout: 3000 });
-    await rec.getByRole("radio", { name: /A receber/ }).click();
-    await rec.getByLabel("Nome do contrato").fill("Honorários mensais");
-    await rec.getByLabel("Valor mensal (R$)").fill("1.500,00");
-    await rec.getByLabel("Gerar todo dia").fill("25");
-    await rec.getByLabel("Vence todo dia").fill("5");
-    const opcoes = rec.getByRole("radiogroup", { name: "O que enviar ao cliente" }).getByRole("radio");
-    if ((await opcoes.count()) !== 4) throw new Error(`"O que enviar" deveria ter 4 opções, tem ${await opcoes.count()}`);
-    await rec.getByRole("radio", { name: /^Nota fiscal \+ fatura \+ boleto/ }).click();
-    // tipo de serviço pela lista da LC 116 (056): 17.19 Contabilidade → código 17.19.01 e a descrição preenchida
-    await rec.getByRole("combobox", { name: /Tipo de serviço/ }).fill("17.19");
-    await rec.getByRole("option").filter({ hasText: "Contabilidade" }).getByRole("button").click();
-    await rec.getByText("17.19.01").waitFor({ timeout: 3000 });
-    // 059: licença de um sistema — o "Sistema vendido" lista os ativos (Ledgra e EXato; o inativo não)
-    await rec.getByLabel("Sistema vendido").selectOption({ label: "EXato" });
-    if ((await rec.getByLabel("Sistema vendido").locator("option").count()) !== 3)
-      throw new Error("Sistema vendido deveria ter Nenhum + 2 ativos");
-    await rec.getByRole("checkbox", { name: /E-mail/ }).check();
-    await rec.getByRole("checkbox", { name: /Portal do Cliente/ }).check();
-    await rec.getByText("Envio por e-mail e WhatsApp: aguardando configuração").waitFor({ timeout: 3000 });
-    // 048: vence no mesmo mês; gerar depois do vencimento avisa na hora; com boleto, escolhe o banco (Itaú ou Santander)
-    await rec.getByText("A fatura vence no mesmo mês em que é gerada: gere até o dia 5.").waitFor({ timeout: 3000 });
-    await rec.getByLabel("Gerar todo dia").fill("1");
-    await rec.getByText("Vence no mesmo mês da fatura").waitFor({ timeout: 3000 });
-    await rec.getByRole("radiogroup", { name: "Banco do boleto" }).getByRole("radio", { name: /Itaú/ }).click();
-    await rec.getByText("Todo dia 1 o HUB gera").waitFor({ timeout: 3000 });
-    await foto("novo-contrato-fatura");
-    await p.keyboard.press("Escape");
-    await rec.waitFor({ state: "detached", timeout: 3000 });
+    // 03/12/2026 (137): contrato novo é no Ledgra — a faixa leva para lá e "Novo contrato" não aparece mais aqui
+    await p.getByRole("link", { name: "Abrir no Ledgra" }).waitFor({ timeout: 3000 });
+    if (await p.getByRole("button", { name: "Novo contrato", exact: true }).count())
+      throw new Error('"Novo contrato" deveria ter saído: contrato novo é no Ledgra');
+    await foto("so-consulta");
     await p.getByRole("button", { name: "Reajustar", exact: true }).first().click();
     const reaj = p.getByRole("dialog", { name: /^Reajuste · / });
     await reaj.waitFor({ timeout: 3000 });
