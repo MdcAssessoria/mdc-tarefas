@@ -16,7 +16,7 @@ import { useAviso } from "@/components/ui/Aviso";
 import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { Indicador } from "@/components/ui/Indicador";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
-import { Cabecalho, EtiquetaBloqueado, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
+import { AvisoLicencasNoLedgra, Cabecalho, EtiquetaBloqueado, LICENCAS_NO_LEDGRA, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
 import { AssistenteContrato, MESES } from "@/dominios/licencas/componentes/AssistenteContrato";
 import { EncerrarContrato, HistoricoContrato, ReajustarContrato } from "@/dominios/licencas/componentes/JanelasContrato";
 import { JanelaChave } from "@/dominios/licencas/componentes/JanelaChave";
@@ -62,7 +62,10 @@ export default function PaginaContratos() {
 function Contratos() {
   const { org } = useOrg();
   const dados = useDadosLicencas();
-  const { hoje, nomeDoCliente, rotulo, podeGerir, podeOperar, bloqueados, nomeSistema, usuariosNoMes, usoAConferir } = dados;
+  const { hoje, nomeDoCliente, rotulo, podeGerir, podeOperar: podeOperarHub, bloqueados, nomeSistema, usuariosNoMes, usoAConferir } = dados;
+  // cadastro, chave, empresas, reajuste e encerramento são no Ledgra desde 02/12/2026; aqui ficam o PDF e o histórico
+  const podeOperar = podeOperarHub && !LICENCAS_NO_LEDGRA;
+  const podeMudarValores = podeGerir && !LICENCAS_NO_LEDGRA;
   const { aviso, mostrar } = useAviso();
   const params = useSearchParams();
   // filtro de cliente: o que a pessoa escolheu na tela; antes disso, o que veio no endereço (?cliente=)
@@ -182,6 +185,7 @@ function Contratos() {
           </button>
         )}
       </Cabecalho>
+      <AvisoLicencasNoLedgra />
 
       <div className="cartao flex flex-wrap items-end gap-3 p-4">
         <label className="campo">
@@ -368,7 +372,7 @@ function Contratos() {
                           </span>
                         )}
                         {usoAConferir.get(k.id) && (
-                          <UsoAConferir uso={usoAConferir.get(k.id)!} podeGerir={podeGerir} aoConferir={dados.recarregar} />
+                          <UsoAConferir uso={usoAConferir.get(k.id)!} podeGerir={podeMudarValores} aoConferir={dados.recarregar} />
                         )}
                       </td>
                       {podeGerir && (
@@ -435,7 +439,7 @@ function Contratos() {
                                 Histórico
                               </button>
                             )}
-                            {podeGerir && k.situacao === "ativo" && (
+                            {podeMudarValores && k.situacao === "ativo" && (
                               <>
                                 <button
                                   className="block w-full px-3 py-1.5 text-left hover:bg-neutral-50"

@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.29", data: "02/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.30", data: "02/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -349,39 +349,19 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 
 ### Licenças (Sistemas → Licenças)
 
-**Para que serve:** cadastrar e acompanhar a licença de cada cliente em cada sistema.
+**Para que serve:** consultar a licença de cada cliente em cada sistema: módulos, usuários, valor, vigência e a chave.
 
-**Como usar:**
-1. Clique em **Nova licença**, escolha o cliente e o **sistema** (só aparecem os que estão à venda). A empresa ainda não está na lista? Procure pelo nome ou CNPJ: sem resultado, o cadastro abre sozinho (com o CNPJ que você digitou); ou toque em **+ Novo cliente**. Toque em **Buscar dados** e em **Cadastrar e escolher**: ela entra nos clientes com o grupo "Só licença" e já fica escolhida (só para gestor e administrador).
-2. Escolha um **pacote**, módulos avulsos ou o sistema **full** (todos os módulos, inclusive os que forem criados depois). Ao escolher o pacote, os usuários incluídos, o valor do usuário a mais e o que fazer ao passar do limite já vêm preenchidos; dá para mudar só nesta licença.
-3. Em **Valor e usuários**, informe o valor mensal, quantos **usuários** estão incluídos e o valor por usuário a mais. Em **Quando passar do limite**, escolha **Liberar e cobrar** (o usuário a mais entra na cobrança do mês seguinte) ou **Não deixar passar** (o sistema não cadastra pessoa além do limite).
-4. Em **Como cobrar**, deixe **Mensalidade da licença** (vai junto com o honorário) ou escolha um **contrato a receber** de Contratos: aí a fatura dele leva a licença e o usuário a mais.
-5. Depois de salvar, em **Ações › Chave do sistema**, gere a chave e cole no sistema do cliente. A chave começa com o prefixo do sistema (LDG-… no Ledgra, EXA-… no EXato).
-6. **Cliente que comprou só módulos avulsos do Ledgra** (XML, Cofre, Auditor, Legislação, Raio-X, Entrega, Integrações, Varredura), sem o Ledgra ERP: em **Ações › Chave do sistema**, toque em **Criar acesso no Ledgra**, informe nome e e-mail do responsável no cliente e confirme. O HUB cria a conta dele no Ledgra, liga a chave e mostra **uma vez** o endereço de entrada, o e-mail e a **senha provisória** (copie e envie ao cliente; no primeiro acesso ele cria a senha dele). Se o e-mail já tinha conta no Ledgra, ele entra com a senha que já usa. Com mais de um módulo, o cliente escolhe o módulo na tela **Meus módulos** do Ledgra. A chave anterior do cliente deixa de valer. Licença full ou com módulo do ERP (Financeiro, Vendas…) não usa esta opção: a chave vai no Ledgra completo.
-7. Se o grupo do cliente tem várias empresas usando o mesmo sistema (ex.: no EXato, EXRH, TEAM Leasing e ACB), abra **Ações › Empresas no sistema** e marque as empresas do grupo (há o atalho "Marcar as filiais do mesmo CNPJ"). Em cada empresa marcada (e no próprio cliente da licença) dá para escolher os **módulos**: sem escolha, a empresa usa todo o pacote. No sistema, essas empresas chegam sozinhas como "A concluir" para o administrador terminar o cadastro — nunca aparece a carteira da MDC.
+**Importante (desde 02/12/2026):** as licenças são **cadastradas no Ledgra**, em Administração › Licenças (botão **Abrir no Ledgra** no topo da tela). Lá ficam nova licença, editar, gerar chave, **Criar acesso** para o cliente que comprou só módulos avulsos, empresas do grupo, bloquear e desbloquear, conferir usuários, reajustar e encerrar. O Ledgra, o EXato e o Hub-Team conferem a chave no Ledgra. No HUB fica a consulta, o **Contrato (PDF e assinatura)** e o **Histórico** de cada licença.
 
-**Dicas:** a coluna **Usuários** mostra quantas pessoas o sistema informou neste mês (ex.: "12 de 10 usuário(s) (2 a mais)"). O filtro **Sistema** mostra só as licenças de um sistema.
-
-**Usuários a conferir:** se o sistema informar muito mais pessoas do que o contratado (mais de 3 vezes os incluídos, com folga mínima de 20), a cobrança fica no limite e a linha mostra "a conferir"; quem cuida de licenças recebe aviso no sino. Toque em **Conferir**, escreva o motivo e escolha **Aceitar** (o número informado entra na cobrança) ou **Manter** (fica o que estava). Isso evita cobrar o cliente por uma chave usada por engano ou por outra pessoa.
+**Dicas:** a coluna **Usuários** mostra quantas pessoas o sistema informou neste mês (ex.: "12 de 10 usuário(s) (2 a mais)"). O filtro **Sistema** mostra só as licenças de um sistema. As mensalidades e os recebimentos das licenças continuam no HUB até o financeiro da MDC passar para o Ledgra.
 
 ### Sistemas e produtos (Sistemas → Sistemas e produtos)
 
-**Para que serve:** cadastrar os sistemas (aba **Sistemas**: nome, código, prefixo da chave e situação — Vendendo, Em breve ou Fora de venda) e os módulos de cada sistema com o preço de tabela (aba **Produtos**). Os pacotes ficam na tela **Pacotes de licença**.
-
-**Dicas:** o módulo novo começa com o código do sistema (ex.: exato-rs). Sistema "Em breve" fica cadastrado, mas não aceita licença.
+**Para que serve:** consultar os sistemas (aba **Sistemas**) e os módulos de cada sistema (aba **Produtos**). Cadastrar ou mudar sistema, módulo e preço é no Ledgra (Administração › Licenças › Sistemas e módulos).
 
 ### Pacotes de licença (Sistemas → Pacotes de licença)
 
-**Para que serve:** montar o que cada sistema vende. Um pacote junta módulos de **um** sistema com um preço mensal, quantos **usuários** entram (qualquer número, a partir de 1, ou **sem limite**), o valor de cada **usuário a mais** e o que acontece quando passa do limite.
-
-**Como usar:**
-1. Clique em **Montar pacote**, dê um nome (ex.: "EXato Diárias") e escolha o **sistema**.
-2. Marque os **módulos** (ou **Marcar todos**). Ao lado de cada um aparece o preço avulso.
-3. Em **Usuários**, digite quantos entram no preço ou marque **Sem limite de usuários**. Com limite, informe o valor do usuário a mais e escolha **Libera e cobra no mês seguinte** ou **Bloqueia**.
-4. Digite o **preço do pacote**. O quadro mostra quanto os módulos somariam avulsos, o desconto e um **exemplo de mensalidade** (mude o número de usuários do exemplo para simular).
-5. Clique em **Salvar pacote**. Pacote **À venda** aparece ao cadastrar uma licença.
-
-**Dicas:** a vista **Grade módulo × pacote** marca os módulos de vários pacotes de uma vez. Mudar um pacote não muda as licenças já fechadas (cada licença guarda a própria cópia). Pacote já usado numa licença não troca de sistema: monte outro. Preço e usuário a mais só aparecem para quem gere Sistemas.
+**Para que serve:** consultar os pacotes de cada sistema: módulos, preço, usuários incluídos e o que acontece ao passar do limite. Montar ou mudar pacote é no Ledgra (Administração › Licenças › Planos).
 
 ### Receita por sistema (Sistemas → Receita por sistema)
 
@@ -438,6 +418,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.30 | 02/12/2026 | **Licenças no Ledgra (fase 3)**: Sistemas → Licenças, Sistemas e produtos e Pacotes de licença ficam só para consulta; cadastrar licença, gerar chave, criar acesso no Ledgra, bloquear, reajustar, encerrar, sistemas, produtos e pacotes passam ao Ledgra (Administração › Licenças). O Hub-Team saiu das soluções. Mensalidades e recebimentos continuam no HUB. |
 | 2.28 | 02/12/2026 | **Quadro Ledgra** em Pessoas e acessos → Editar: módulos, nível do **Cofre** (senhas da carteira ou gestor) e áreas do trabalho no Ledgra; o HUB passa a mandar no acesso da equipe ao Ledgra. |
 | 2.27 | 02/12/2026 | **Módulos do Ledgra chegam ao Ledgra**: salvar em Pessoas e acessos → Editar repassa Auditor e Legislação para a Equipe MDC do Ledgra; botão **Atualizar no Ledgra** para a equipe inteira. |
 | 2.2 | 20/11/2026 | **BI de Gestão**: o orçamento aceita mais anos (dois para trás e cinco para a frente). |

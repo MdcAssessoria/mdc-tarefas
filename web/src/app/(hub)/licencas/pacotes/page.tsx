@@ -16,7 +16,7 @@ import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { Icone } from "@/components/ui/Icone";
 import { Chip } from "@/components/ui/Chip";
-import { Cabecalho, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
+import { AvisoLicencasNoLedgra, Cabecalho, useDadosLicencas, LICENCAS_NO_LEDGRA } from "@/dominios/licencas/componentes/Base";
 import { QuadroPacotes } from "@/dominios/licencas/componentes/TabelasPrecos";
 import { JanelaPacote } from "@/dominios/licencas/componentes/JanelaPacote";
 import { resumoPacote, textoExcedente, textoUsuariosPacote } from "@/dominios/licencas/pacotes";
@@ -29,6 +29,8 @@ export default function PaginaPacotes() {
   const { org } = useOrg();
   const dados = useDadosLicencas();
   const { hoje, podeGerir, nomeSistema } = dados;
+  // pacotes são montados no Ledgra desde 02/12/2026: aqui só a consulta (com os valores para quem tem gerir)
+  const podeEditar = podeGerir && !LICENCAS_NO_LEDGRA;
   const { aviso, mostrar } = useAviso();
   const [sistema, setSistema] = useState("");
   const [situacao, setSituacao] = useState<Situacao>("venda");
@@ -112,12 +114,13 @@ export default function PaginaPacotes() {
             ],
           })}
         />
-        {podeGerir && (
+        {podeEditar && (
           <button className="btn-primario" onClick={() => setJanela("novo")}>
             <Icone nome="mais" className="h-4 w-4" /> Montar pacote
           </button>
         )}
       </Cabecalho>
+      <AvisoLicencasNoLedgra />
 
       <div className="cartao flex flex-wrap items-end gap-3 p-3">
         <label className="campo">
@@ -155,7 +158,7 @@ export default function PaginaPacotes() {
             <Icone nome="cancelar" className="h-4 w-4" /> Limpar filtros
           </button>
         )}
-        {podeGerir && (
+        {podeEditar && (
           <div className="ml-auto flex gap-1" role="group" aria-label="Como ver">
             {(
               [
@@ -175,7 +178,7 @@ export default function PaginaPacotes() {
 
       {!d ? (
         <Carregando />
-      ) : vista === "grade" && podeGerir ? (
+      ) : vista === "grade" && podeEditar ? (
         <QuadroPacotes
           produtos={d.produtos}
           planos={d.planos}
@@ -188,7 +191,7 @@ export default function PaginaPacotes() {
       ) : !lista.length ? (
         <EstadoVazio
           acao={
-            podeGerir &&
+            podeEditar &&
             !filtrado && (
               <button className="btn-primario" onClick={() => setJanela("novo")}>
                 <Icone nome="mais" className="h-4 w-4" /> Montar o primeiro pacote
@@ -240,7 +243,7 @@ export default function PaginaPacotes() {
                     )}
                     <p className="text-xs text-neutral-500">{plural(uso, "licença ativa", "licenças ativas")}</p>
                   </div>
-                  {podeGerir && (
+                  {podeEditar && (
                     <button className="btn" onClick={() => setJanela(p)}>
                       <Icone nome="editar" className="h-4 w-4" /> Editar
                     </button>

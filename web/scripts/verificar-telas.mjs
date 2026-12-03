@@ -1311,52 +1311,10 @@ const INTERACOES = {
   },
   "/comercial": (p) => abrirEFecharModal(p, "Limpar funil", "Limpar funil"),
   "/licencas/contratos": async (p, foto) => {
-    await abrirEFecharModal(p, "Nova licença", "Nova licença");
-    // assistente da licença (088): sistema e módulos, depois valor e usuários
-    await p.getByRole("button", { name: "Nova licença" }).click();
-    const assist = p.getByRole("dialog", { name: "Nova licença" });
-    // empresa que ainda não é cliente: a busca sem resultado abre o cadastro sozinho, já com o CNPJ digitado
-    await assist.getByLabel("Procurar cliente").fill("11.222.333/0001-81");
-    await assist.getByRole("region", { name: "Cadastrar empresa nova" }).waitFor({ timeout: 3000 });
-    await assist.getByText("Nenhum cliente cadastrado").waitFor({ timeout: 3000 });
-    await foto?.("assistente-cadastrar-empresa");
-    await assist.getByLabel("Procurar cliente").fill("");
-    await assist.getByRole("button", { name: "Novo cliente" }).waitFor({ timeout: 3000 });
-    await assist.getByLabel("Procurar cliente").fill("Greencore");
-    await assist.getByRole("button", { name: "Continuar" }).click();
-    await assist.getByRole("radio", { name: /EXato/ }).click();
-    await assist.getByRole("radio", { name: "Módulos avulsos" }).click();
-    await assist.getByRole("checkbox").first().check();
-    await foto?.("assistente-sistema");
-    await assist.getByRole("button", { name: "Continuar" }).click();
-    await assist.getByText("Quando passar do limite").waitFor({ timeout: 3000 });
-    await foto?.("assistente-usuarios");
-    await p.keyboard.press("Escape");
-    await assist.waitFor({ state: "detached", timeout: 3000 });
-    // contrato da licença (085): a licença do cliente 1 já tem o contrato emitido e o link enviado
-    await p.getByLabel("Ações da licença").first().click();
-    await p.getByRole("button", { name: "Contrato (PDF e assinatura)" }).click();
-    const janela = p.getByRole("dialog", { name: "Contrato da licença" });
-    await janela.waitFor({ timeout: 3000 });
-    await janela.getByText("LIC-2026/0001").waitFor({ timeout: 3000 });
-    await foto?.("contrato-emitido");
-    await p.keyboard.press("Escape");
-    await janela.waitFor({ state: "detached", timeout: 3000 });
-    // a licença do cliente 2 ainda não tem contrato: a janela pede quem assina e como (papel ou link)
-    await p.getByLabel("Ações da licença").nth(1).click();
-    await p.getByRole("button", { name: "Contrato (PDF e assinatura)" }).click();
-    await janela.getByRole("button", { name: "Emitir contrato" }).waitFor({ timeout: 3000 });
-    await janela.getByRole("button", { name: /Pelo link/ }).waitFor({ timeout: 3000 });
-    await foto?.("emitir");
-    await p.keyboard.press("Escape");
-    await janela.waitFor({ state: "detached", timeout: 3000 });
-  },
-  // assinatura pelo link (085): o texto aparece e o formulário pede nome, CPF e o "Li e concordo"
-  [`/assinar/${"ab".repeat(24)}`]: async (p, foto) => {
-    await p.getByText("Cláusula 1ª · Objeto").waitFor({ timeout: 3000 });
-    await p.getByRole("checkbox").waitFor({ timeout: 3000 });
-    await p.getByRole("button", { name: "Assinar contrato" }).waitFor({ timeout: 3000 });
-    await foto?.("formulario");
+    // 136: licenças só para consulta no HUB (o cadastro é no Ledgra); a faixa leva ao Ledgra e não há botão de criar
+    await p.getByRole("link", { name: "Abrir no Ledgra" }).waitFor({ timeout: 5000 });
+    if (await p.getByRole("button", { name: /Nova licença/ }).count()) throw new Error("botão de cadastro ainda aparece");
+    await foto?.("so-consulta");
   },
   "/licencas/produtos": async (p, foto) => {
     for (const aba of await p.getByRole("tab").all()) {
@@ -1366,28 +1324,12 @@ const INTERACOES = {
       await foto?.(`aba-${(await aba.innerText()).split(" ")[0].toLowerCase()}`);
     }
   },
-  // pacotes de licença (091): cartões, montagem (sistema → módulos → usuários → preço com o exemplo) e a grade
+  // pacotes de licença: só consulta desde a 136 (montar pacote é no Ledgra)
   "/licencas/pacotes": async (p, foto) => {
-    await p.getByText("EXato R&S").waitFor({ timeout: 5000 });
-    await p.getByText("Até 3 usuários").waitFor({ timeout: 3000 });
-    await p.getByRole("button", { name: "Montar pacote" }).click();
-    const janela = p.getByRole("dialog", { name: "Montar pacote de licença" });
-    await janela.waitFor({ timeout: 3000 });
-    await janela.getByLabel("Nome do pacote").fill("EXato Comercial");
-    await janela.getByRole("button", { name: /EXato/ }).click();
-    await janela.getByRole("button", { name: "Marcar todos" }).click();
-    await janela.getByLabel("Usuários incluídos no preço").fill("2");
-    await janela.getByLabel("Valor de cada usuário a mais, por mês (R$)").fill("35");
-    await janela.getByLabel("Preço do pacote por mês (R$)").fill("220");
-    await janela.getByLabel("Usuários do exemplo").fill("4");
-    await janela.getByText("R$ 290,00").waitFor({ timeout: 3000 });
-    await foto?.("montar");
-    await p.keyboard.press("Escape");
-    await janela.waitFor({ state: "detached", timeout: 3000 });
-    await p.getByRole("button", { name: /Grade módulo/ }).click();
-    await p.getByRole("radiogroup", { name: "Sistema" }).getByRole("radio", { name: "EXato" }).click();
-    await p.getByRole("button", { name: "Salvar pacotes" }).waitFor({ timeout: 3000 });
-    await foto?.("grade");
+    // 136: licenças só para consulta no HUB (o cadastro é no Ledgra); a faixa leva ao Ledgra e não há botão de criar
+    await p.getByRole("link", { name: "Abrir no Ledgra" }).waitFor({ timeout: 5000 });
+    if (await p.getByRole("button", { name: /Montar pacote/ }).count()) throw new Error("botão de cadastro ainda aparece");
+    await foto?.("so-consulta");
   },
   [`/demonstrativos/${IDS_EXEMPLO["demonstrativos/[id]"]}`]: trocarPeriodo,
   "/portal": interacoesPortal,

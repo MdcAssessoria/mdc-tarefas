@@ -15,7 +15,7 @@ import { useAviso } from "@/components/ui/Aviso";
 import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { numeroBr, valorParaCampo } from "@/dominios/financeiro/regras";
-import { Cabecalho, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
+import { AvisoLicencasNoLedgra, Cabecalho, LICENCAS_NO_LEDGRA, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
 import { TabelaPrecosProdutos } from "@/dominios/licencas/componentes/TabelasPrecos";
 import { salvarProduto } from "@/dominios/licencas/repositorio";
 import { JanelaSistema } from "@/dominios/licencas/componentes/JanelaSistema";
@@ -29,6 +29,8 @@ export default function PaginaProdutos() {
   const { org } = useOrg();
   const dados = useDadosLicencas();
   const { hoje, podeGerir, nomeSistema } = dados;
+  // sistemas, produtos e preços são cadastrados no Ledgra desde 02/12/2026: aqui só a consulta
+  const podeEditar = podeGerir && !LICENCAS_NO_LEDGRA;
   const { aviso, mostrar } = useAviso();
   const [aba, setAba] = useState<Aba>("modulos");
   const [modulo, setModulo] = useState<Produto | "novo" | null>(null);
@@ -97,7 +99,7 @@ export default function PaginaProdutos() {
             })}
           />
         )}
-        {podeGerir && d && (
+        {podeEditar && d && (
           <button
             className="btn-primario"
             onClick={() => (aba === "sistemas" ? setSistema("novo") : setModulo("novo"))}
@@ -107,6 +109,7 @@ export default function PaginaProdutos() {
           </button>
         )}
       </Cabecalho>
+      <AvisoLicencasNoLedgra />
 
       <Abas<Aba>
         rotulo="Sistemas e produtos"
@@ -142,7 +145,7 @@ export default function PaginaProdutos() {
                   {d.produtos.filter((p) => p.sistema === x.slug && p.ativo).length} módulo(s) ·{" "}
                   {emUso((k) => k.sistema === x.slug)} licença(s) ativa(s) · chave {x.prefixo}-…
                 </p>
-                {podeGerir && (
+                {podeEditar && (
                   <button className="btn self-start" onClick={() => setSistema(x)}>
                     <Icone nome="editar" className="h-4 w-4" />
                     Editar
@@ -157,12 +160,12 @@ export default function PaginaProdutos() {
           <EstadoVazio>Nenhum produto cadastrado. Cadastre os módulos de cada sistema com o preço mensal.</EstadoVazio>
         ) : (
           <>
-            {podeGerir && d.produtos.some((p) => p.ativo && p.preco === 0) && (
+            {podeEditar && d.produtos.some((p) => p.ativo && p.preco === 0) && (
               <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
                 Há produto com preço zero. Defina o preço de tabela antes de cadastrar os contratos (o valor do contrato pode ter desconto).
               </p>
             )}
-            {podeGerir ? (
+            {podeEditar ? (
               <TabelaPrecosProdutos
                 produtos={d.produtos}
                 org={org.id}

@@ -3,6 +3,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { Icone } from "@/components/ui/Icone";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { nomeCliente } from "@/dominios/clientes/nome";
 import { useConsulta } from "@/lib/useConsulta";
@@ -109,3 +110,30 @@ export function Cabecalho({ titulo, descricao, children }: { titulo: string; des
 
 /** Etiqueta "Bloqueado" (vermelha) para listas. */
 export const EtiquetaBloqueado = () => <span className="chip bg-red-50 text-red-800">Bloqueado</span>;
+
+/**
+ * Desde 02/12/2026 o servidor de licenças é o Ledgra (Administração › Licenças): o HUB só mostra as licenças. Cadastrar,
+ * editar, gerar chave, bloquear, reajustar, encerrar e mexer em sistemas, produtos e pacotes é no Ledgra (migração 136
+ * fecha essas funções no banco). Mensalidades, baixas e o contrato em PDF seguem aqui até o financeiro ir ao Ledgra.
+ */
+export const LICENCAS_NO_LEDGRA = true;
+export const ENDERECO_LICENCAS_LEDGRA = "https://www.ledgra.com.br/app/licencas";
+
+/** Faixa no topo das telas de Licenças: o cadastro agora é no Ledgra. */
+export function AvisoLicencasNoLedgra() {
+  return (
+    <div className="cartao flex flex-wrap items-center gap-3 border-l-4 border-[var(--marca)] p-3 text-sm">
+      <div className="flex min-w-[16rem] flex-1 items-start gap-2">
+        <Icone nome="info" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--marca)]" />
+        <p>
+          As licenças agora são cadastradas no <strong>Ledgra</strong> (Administração › Licenças): nova licença, chave,
+          bloqueio, sistemas, produtos e pacotes. Aqui fica só a consulta. Mensalidades e recebimentos continuam no HUB.
+        </p>
+      </div>
+      <a className="btn" href={ENDERECO_LICENCAS_LEDGRA} target="_blank" rel="noopener noreferrer">
+        <Icone nome="externo" className="h-4 w-4" />
+        Abrir no Ledgra
+      </a>
+    </div>
+  );
+}

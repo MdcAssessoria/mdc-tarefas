@@ -16,7 +16,7 @@ import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { Indicador } from "@/components/ui/Indicador";
 import { JanelaMotivo } from "@/components/ui/JanelaMotivo";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
-import { Cabecalho, EtiquetaBloqueado, useDadosLicencas } from "@/dominios/licencas/componentes/Base";
+import { Cabecalho, EtiquetaBloqueado, useDadosLicencas, AvisoLicencasNoLedgra, LICENCAS_NO_LEDGRA } from "@/dominios/licencas/componentes/Base";
 import { FAIXAS, inadimplentes } from "@/dominios/licencas/regras";
 import type { Faixa, Inadimplente } from "@/dominios/licencas/regras";
 import { mensagemCobranca } from "@/dominios/licencas/mensagem";
@@ -132,6 +132,7 @@ export default function PaginaInadimplentes() {
           })}
         />
       </Cabecalho>
+      <AvisoLicencasNoLedgra />
 
       <div className="cartao flex flex-wrap items-end gap-3 p-4">
         <label className="campo">
@@ -239,6 +240,7 @@ export default function PaginaInadimplentes() {
                             Copiar mensagem de cobrança
                           </button>
                           {podeGerir &&
+                            !LICENCAS_NO_LEDGRA &&
                             (x.bloqueado ? (
                               <button className="btn !min-h-8" onClick={() => setJanela({ tipo: "desbloquear", cliente: x.cliente_id })}>
                                 Desbloquear
@@ -272,7 +274,7 @@ export default function PaginaInadimplentes() {
                     <span className="mr-auto">
                       <b>{nomeDoCliente(b.cliente_id)}</b> · bloqueado em {fmtDataHora(b.bloqueado_em)} · {b.motivo}
                     </span>
-                    {podeGerir && (
+                    {podeGerir && !LICENCAS_NO_LEDGRA && (
                       <button className="btn !min-h-8" onClick={() => setJanela({ tipo: "desbloquear", cliente: b.cliente_id })}>
                         Desbloquear
                       </button>
