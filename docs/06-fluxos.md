@@ -203,6 +203,20 @@ filtros de busca/situação/assunto e PDF/Excel da lista. A lista e a conversa u
 do Portal (`dominios/atendimento/componentes/PainelConversas`): no computador ficam lado a lado; no celular aparece uma
 de cada vez, com o botão "Voltar". Nova conversa (equipe ou cliente) abre na janela `NovaConversa`.
 
+## 6.5.1 Caixa do cliente: documento publicado chega a todos do cliente (139, 10/12/2026)
+
+1. A equipe publica em Atendimento › Caixa dos clientes (`dominios/caixa/componentes/CaixaDosClientes.tsx`): arquivo em
+   `<org>/caixa/<cliente>/…`, `hub_arquivos.app = 'caixa'`, `caixa_area` e `competencia` escolhidas. Anexo de tarefa
+   marcado "Mostrar ao cliente" também publica (área pelo setor da tarefa, `app.caixa_area_padrao`).
+2. Gatilho `zz_caixa_publicar` grava `publicado_em`; `zz_caixa_avisar` põe na fila `portal_avisos` toda pessoa ativa do
+   Portal do cliente e manda o sino (`app.notificar`, link `/portal?empresa=&aba=documentos&arquivo=`).
+3. Agendador `portal-avisar` (5 min) → Função `portal-avisar`: espera 3 min para juntar, manda UM e-mail (Graph) e UM
+   WhatsApp (modelo `WHATSAPP_MODELO_PORTAL`, 4 campos) por pessoa e cliente, sem anexo, e marca a fila.
+4. No Portal, aba Documentos (`PortalDocumentos`, aberta a todos do cliente; quem não tem "documentos" vê só a caixa):
+   selo **Novo** até abrir; abrir grava `caixa_arquivo_visto` (a equipe vê "Visto por"). "Meus avisos" (`MeusAvisos`)
+   grava celular e canais por `portal_contato_salvar`.
+5. Retirar: `hub_arquivo_retirar` (administrador, com motivo); some do Portal.
+
 ## 6.6 Fatura dos contratos a receber
 
 Migração 043 (etapa 1, sem integrações). Cada contrato a receber diz **o documento** (NFS-e ou só nota fatura), **o que

@@ -97,6 +97,7 @@ export const NAV: Record<Modulo, { titulo: string; links: LinkModulo[]; grupos?:
     titulo: "Atendimento",
     links: [
       { href: "/atendimento", nome: "Caixa de entrada", icone: "chat" },
+      { href: "/atendimento/caixa", nome: "Caixa dos clientes", icone: "caixa" },
       { href: "/atendimento/portal", nome: "Acessos do portal", icone: "pessoas", minimo: "gerir" },
     ],
   },

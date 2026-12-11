@@ -398,6 +398,13 @@ function sessaoFalsa() {
 
 // ---------------------------------------------------------------- interações
 
+/** Esc fecha a janela; se a pessoa já digitou, a janela pergunta "Sair sem salvar?" (Modal, 10/12/2026) e o teste confirma. */
+async function fecharComEsc(pagina) {
+  await pagina.keyboard.press("Escape");
+  const sair = pagina.getByRole("button", { name: "Sair sem salvar", exact: true });
+  if (await sair.isVisible({ timeout: 300 }).catch(() => false)) await sair.click();
+}
+
 /** Abre a janela pelo botão, confere que é um diálogo acessível com o foco dentro e fecha com Esc. */
 async function abrirEFecharModal(pagina, botao, titulo) {
   await pagina.getByRole("button", { name: botao, exact: true }).click();
@@ -405,7 +412,7 @@ async function abrirEFecharModal(pagina, botao, titulo) {
   await dialogo.waitFor({ timeout: 3000 });
   const focoDentro = await dialogo.evaluate((d) => d.contains(document.activeElement));
   if (!focoDentro) throw new Error(`o foco não foi para dentro da janela "${titulo}"`);
-  await pagina.keyboard.press("Escape");
+  await fecharComEsc(pagina);
   await dialogo.waitFor({ state: "detached", timeout: 3000 });
 }
 
@@ -493,7 +500,7 @@ const INTERACOES = {
     await janela.getByText("Aviso 10 min antes e na hora, para o responsável.").waitFor({ timeout: 3000 });
     await hora.scrollIntoViewIfNeeded();
     await foto("horario", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     // sino: ativar avisos neste aparelho
     await p.getByRole("button", { name: /^Notificações/ }).click();
     await p
@@ -521,7 +528,7 @@ const INTERACOES = {
     await p.getByRole("button", { name: "Ajustar o resumo" }).click();
     await p.getByText("Este aparelho").waitFor({ timeout: 5000 });
     await foto("resumo-diario", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("button", { name: "Convidar alguém" }).first().click();
     await p.getByLabel("Nome de quem vai entrar").fill("Evelyn");
     await foto("convidar", { soTela: true });
@@ -550,7 +557,7 @@ const INTERACOES = {
       await entendi.waitFor({ timeout: 5000 });
       await entendi.getByRole("button", { name: /Salvar os 2/ }).waitFor({ timeout: 3000 });
       await foto("falar-entendi", { soTela: true });
-      await p.keyboard.press("Escape");
+      await fecharComEsc(p);
       await entendi.waitFor({ state: "detached", timeout: 3000 });
       await p.getByRole("button", { name: celular ? "Lançar gasto, entrada ou tarefa" : "Lançar" }).click();
       await folha.waitFor({ timeout: 3000 });
@@ -620,7 +627,7 @@ const INTERACOES = {
     await cat.getByRole("button", { name: "Voltar" }).click();
     await cat.waitFor({ state: "detached", timeout: 3000 });
     await conta.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await conta.waitFor({ state: "detached", timeout: 3000 });
     // "Ver caminho" da 2ª parcela do pedido de compra: sobe até o pedido e mostra a nota, o estorno e o que falta
     const linha = p.getByRole("row").filter({ hasText: "Pedido de compra nº 1 · Imobiliária Centro Ltda (2/2)" });
@@ -639,9 +646,9 @@ const INTERACOES = {
       .click();
     const hist = p.getByRole("dialog", { name: /Histórico|Pagamentos/ });
     await hist.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("dialog", { name: /^Caminho · Conta a pagar/ }).waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await arvore.waitFor({ state: "detached", timeout: 3000 });
   },
   "/financeiro/receber": (p) => abrirEFecharModal(p, "Nova conta a receber", "Nova conta a receber"),
@@ -676,7 +683,7 @@ const INTERACOES = {
     const janela = p.getByRole("dialog", { name: "Novo fornecedor ou cliente" });
     await janela.getByRole("button", { name: "Buscar dados" }).waitFor({ timeout: 3000 });
     await foto("janela-pessoas", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await janela.waitFor({ state: "detached", timeout: 3000 });
   },
   "/plano-contas/categorias": (p) => abrirEFecharModal(p, "Nova categoria", "Nova categoria"),
@@ -688,7 +695,7 @@ const INTERACOES = {
       await p.locator("header").getByRole("link", { name: "Transferências" }).waitFor({ timeout: 3000 });
       await p.waitForTimeout(250);
       await foto("menu-bancos");
-      await p.keyboard.press("Escape");
+      await fecharComEsc(p);
     } else {
       await p.getByRole("button", { name: /Telas/ }).click();
       await p.locator("header").getByRole("link", { name: "Transferências" }).waitFor({ timeout: 3000 });
@@ -714,7 +721,7 @@ const INTERACOES = {
     for (let k = 0; k < 3; k++) await assistente.getByRole("button", { name: "Continuar", exact: true }).click();
     await assistente.getByText("Lucro por unidade").or(assistente.getByLabel("Preço de venda (R$)")).first().waitFor({ timeout: 3000 });
     await foto("assistente");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await assistente.waitFor({ state: "detached", timeout: 3000 });
     // serviço (056): no passo 2 escolhe o tipo de serviço da LC 116 e o HUB monta o código da NFS-e
     await p.getByRole("button", { name: "Novo item", exact: true }).click();
@@ -727,7 +734,7 @@ const INTERACOES = {
     await assistente.getByRole("option").filter({ hasText: "17.19" }).getByRole("button").click();
     await assistente.getByText("17.19.01").waitFor({ timeout: 3000 });
     await foto("assistente-servico");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await assistente.waitFor({ state: "detached", timeout: 3000 });
     await abrirEFecharModal(p, "Cadastro rápido", "Cadastro rápido de item");
     await abrirEFecharModal(p, "Importar planilha", "Importar itens de uma planilha");
@@ -737,7 +744,7 @@ const INTERACOES = {
     const ficha = p.getByRole("dialog", { name: /Ficha de estoque/ });
     await ficha.waitFor({ timeout: 3000 });
     await ficha.getByText("Saldo anterior").waitFor({ timeout: 5000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("button", { name: "Cartões", exact: true }).click();
   },
   "/estoque/movimentos": (p) => abrirEFecharModal(p, "Lançar movimento", "Lançar movimento de estoque"),
@@ -748,7 +755,7 @@ const INTERACOES = {
   "/estoque/posicao": async (p) => {
     await p.getByRole("button", { name: "Tinta acrílica 18L", exact: true }).click();
     await p.getByRole("dialog", { name: "Ficha de estoque · Tinta acrílica 18L" }).waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
   },
   // Pedidos (033): novo pedido com item pela busca, ver o lançado, confirmar/receber
   "/saidas": async (p, foto) => {
@@ -759,16 +766,16 @@ const INTERACOES = {
     await editor.getByRole("listbox").getByRole("button").first().click();
     await editor.getByText("Total R$").waitFor({ timeout: 3000 });
     await foto("novo-pedido", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await editor.waitFor({ state: "detached", timeout: 3000 });
     await p.getByRole("button", { name: "Ver", exact: true }).first().click();
     const ver = p.getByRole("dialog", { name: "Pedido de venda nº 1" });
     await ver.waitFor({ timeout: 3000 });
     // "Ver caminho" de dentro do pedido: ao fechar a árvore, volta para o pedido
     await abrirCaminho(p, ver, "Pedido de venda nº 1", ["Conta a receber", "Recebimento"], foto, "pedido-venda");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await ver.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await ver.waitFor({ state: "detached", timeout: 3000 });
     await abrirEFecharModal(p, "Confirmar", "Confirmar a venda nº 2");
   },
@@ -786,7 +793,7 @@ const INTERACOES = {
       "pedido-compra",
       true,
     );
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await arvore.waitFor({ state: "detached", timeout: 3000 });
   },
   "/entradas": async (p, foto) => {
@@ -794,7 +801,7 @@ const INTERACOES = {
     await p.getByRole("button", { name: "Responder", exact: true }).first().click();
     const dialogo = p.getByRole("dialog", { name: "Responder à SEFAZ" });
     await dialogo.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await dialogo.waitFor({ state: "detached", timeout: 3000 });
     // "Ver a nota": o XML guardado (Storage "fiscal") vem de XML_EXEMPLO; a janela mostra o espelho e baixa o PDF
     await p.route(/\/storage\/v1\/object\/(authenticated\/)?fiscal\//, (r) => {
@@ -876,7 +883,7 @@ const INTERACOES = {
         throw new Error(`o PDF da nota saiu com nome estranho: ${baixado.suggestedFilename()}`);
       if (process.env.FOTOS)
         await baixado.saveAs(join(process.env.FOTOS, `entradas-ver-nota-${nome}${process.env.TELA === "celular" ? "-celular" : ""}.pdf`));
-      await p.keyboard.press("Escape");
+      await fecharComEsc(p);
       await janela.waitFor({ state: "detached", timeout: 3000 });
     }
     // "Ver caminho" da NF-e 1188: sobe até o pedido de compra que cita a nota; "Ver a nota" abre o espelho e volta
@@ -889,9 +896,9 @@ const INTERACOES = {
       .click();
     const espelho = p.getByRole("dialog", { name: /^NF-e 1188/ });
     await espelho.getByText("DANFE", { exact: true }).waitFor({ timeout: 5000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("dialog", { name: /^Caminho · NF-e nº 1188/ }).waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await arvore.waitFor({ state: "detached", timeout: 3000 });
   },
   "/entradas/lancar": async (p, foto) => {
@@ -936,7 +943,7 @@ const INTERACOES = {
       );
       if (cobreTopo) throw new Error("a linha de baixo cobre o primeiro item do menu Mais ações");
       await foto("menu-acoes");
-      await p.keyboard.press("Escape");
+      await fecharComEsc(p);
       await item.waitFor({ state: "hidden", timeout: 3000 });
     }
     // 03/12/2026 (137): contrato novo é no Ledgra — a faixa leva para lá e "Novo contrato" não aparece mais aqui
@@ -949,7 +956,7 @@ const INTERACOES = {
     await reaj.waitFor({ timeout: 3000 });
     await reaj.getByText("Novo valor").waitFor({ timeout: 5000 });
     await foto("reajuste");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await reaj.waitFor({ state: "detached", timeout: 3000 });
     await p.getByRole("button", { name: "Aluguel da sala", exact: true }).click();
     const ficha = p.getByRole("dialog", { name: "Aluguel da sala" });
@@ -962,9 +969,9 @@ const INTERACOES = {
     await foto("ficha");
     // "Ver caminho" da ficha: contrato → conta do mês; ao fechar, volta para a ficha
     await abrirCaminho(p, ficha, "Contrato fixo: Aluguel da sala", ["Contrato fixo a pagar", "Conta de"], foto, "contrato");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("dialog", { name: "Aluguel da sala" }).waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
   },
   // Faturas (043): aviso de "aguardando configuração", detalhe da fatura com a fila de envio, cancelar e gerar agora
   "/contratos/faturas": async (p, foto) => {
@@ -979,7 +986,7 @@ const INTERACOES = {
     await boleto.waitFor({ timeout: 3000 });
     await boleto.getByText("Linha digitável").waitFor({ timeout: 3000 });
     await foto("boleto");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await boleto.waitFor({ state: "detached", timeout: 3000 });
     await p
       .getByRole("button", { name: /^Ver a fatura / })
@@ -1000,7 +1007,7 @@ const INTERACOES = {
       await reenviar.getByRole("button", { name: "Voltar" }).click();
       await ver.waitFor({ timeout: 3000 });
     }
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await ver.waitFor({ state: "detached", timeout: 3000 });
     await p
       .getByRole("button", { name: /^Cancelar a fatura / })
@@ -1008,7 +1015,7 @@ const INTERACOES = {
       .click();
     const canc = p.getByRole("dialog", { name: /^Cancelar a fatura / });
     await canc.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await canc.waitFor({ state: "detached", timeout: 3000 });
     await abrirEFecharModal(p, "Gerar fatura agora", "Gerar fatura agora");
     // "Novo cliente" (09/11/2026): da janela Gerar fatura agora abre o Novo contrato; Voltar retorna à janela de origem
@@ -1021,7 +1028,7 @@ const INTERACOES = {
     await foto("fatura-novo-cliente");
     await novoK.getByRole("button", { name: "Voltar" }).click();
     await gerarJ.waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await gerarJ.waitFor({ state: "detached", timeout: 3000 });
     // NFS-e (046): aviso do ambiente de teste, situação da nota com o motivo da recusa, conferência e "Ver a nota"
     await p.getByText("Notas fiscais no ambiente de teste (sem valor fiscal).").waitFor({ timeout: 3000 });
@@ -1044,7 +1051,7 @@ const INTERACOES = {
     await espelho.waitFor({ timeout: 3000 });
     await espelho.getByText("1287", { exact: false }).first().waitFor({ timeout: 5000 });
     await foto("nfse-emitida");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await espelho.waitFor({ state: "detached", timeout: 3000 });
   },
   // Notas fiscais › Saída (065): lista das notas, abrir a nota, ajustar (aparece "Salvar ajustes") e emitir
@@ -1066,7 +1073,7 @@ const INTERACOES = {
     const larga = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     if (larga) throw new Error('a janela "Nota fiscal de saída" fez a página rolar na horizontal');
     await foto("nota-saida");
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await emitir.waitFor({ state: "detached", timeout: 3000 });
   },
   // Nota fiscal (NFS-e) (046): parâmetros da emissão; ir para a produção pede confirmação
@@ -1162,7 +1169,7 @@ const INTERACOES = {
     const dialogo = p.getByRole("dialog", { name: /^Reajuste · / });
     await dialogo.waitFor({ timeout: 3000 });
     await dialogo.getByRole("button", { name: "Confirmar reajuste" }).waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await dialogo.waitFor({ state: "detached", timeout: 3000 });
   },
   "/comercial": (p) => abrirEFecharModal(p, "Limpar funil", "Limpar funil"),
@@ -1225,7 +1232,7 @@ const INTERACOES = {
     const origem = p.getByRole("dialog", { name: "De onde vem este valor" });
     await origem.getByText("Folha de pagamento janeiro").first().waitFor({ timeout: 5000 });
     await foto?.("dre-origem", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     // 105: Resultado × caixa (alertas e saldos dos bancos) e Classificação (equipe MDC)
     await abas.getByRole("tab", { name: "Resultado × caixa" }).click();
     await p.getByText("Saldo dos bancos no fim").waitFor({ timeout: 8000 });
@@ -1243,7 +1250,7 @@ const INTERACOES = {
     await classificar.getByLabel("Conta do plano").selectOption("9.1.01");
     await classificar.getByText("Não entra na DRE").waitFor({ timeout: 5000 });
     await foto?.("classificar", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     // 117: centro de custo (pesquisa e escolha de um centro) e pedidos em carteira
     await abas.getByRole("tab", { name: "Centro de custo" }).click();
     await p.getByRole("button", { name: /Usinagem/ }).waitFor({ timeout: 8000 });
@@ -1270,7 +1277,7 @@ const INTERACOES = {
     await p.getByRole("button", { name: "Novo lançamento" }).click();
     await p.getByRole("dialog", { name: "Novo lançamento complementar" }).waitFor({ timeout: 5000 });
     await foto?.("novo-lancamento", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("tab", { name: "Orçamento" }).click();
     await p.getByLabel(/Receita bruta de vendas e serviços, jan/).waitFor({ timeout: 8000 });
     await foto?.("orcamento");
@@ -1338,7 +1345,7 @@ const INTERACOES = {
     if (!(await janela.getByLabel("O que muda / observações").inputValue()).includes("FULANO DE TAL"))
       throw new Error("os dados da Receita não foram anotados nas observações");
     await foto("novo-processo-cnpj", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
   },
   // Processo de abertura (112): ficha com conferência do regime, quadro societário e a janela da ficha com busca de CNAE
   "/societario/77777777-7777-4777-8777-777777777771": async (p, foto) => {
@@ -1362,11 +1369,11 @@ const INTERACOES = {
     await janela.getByLabel(/CNAE secundários/).fill("aluguel");
     await janela.getByText("Não permitido").waitFor({ timeout: 5000 });
     await foto("abertura-janela-cnae", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     await p.getByRole("button", { name: "Editar dados" }).click();
     await p.getByRole("dialog", { name: "Editar dados do processo" }).waitFor({ timeout: 3000 });
     await foto("editar-dados-processo", { soTela: true });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
   },
   // Cadastrar pessoa: o administrador escolhe os módulos um a um (ou um perfil pronto)
   "/hub/acessos": async (p, foto) => {
@@ -1385,7 +1392,7 @@ const INTERACOES = {
     await foto("cadastrar-pessoa", { soTela: true });
     await janela.getByRole("radio", { name: /Usar um perfil pronto/ }).click();
     await janela.getByLabel("Perfil de acesso").waitFor({ timeout: 3000 });
-    await p.keyboard.press("Escape");
+    await fecharComEsc(p);
     // convite cadastrado sem conta (e-mail não saiu) aparece em "Convites aguardando", com o link para WhatsApp
     const aguardando = p.getByRole("region", { name: /Convites aguardando/ });
     await aguardando.getByText("jean@exemplo.com").waitFor({ timeout: 3000 });

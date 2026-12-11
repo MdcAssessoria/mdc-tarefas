@@ -35,7 +35,8 @@ const ABAS: { id: Aba; nome: string; perm: string; icone: string }[] = [
   { id: "indices", nome: "Índices", perm: "demonstrativos", icone: "alvo" },
   { id: "parecer", nome: "Parecer técnico", perm: "demonstrativos", icone: "escudo" },
   { id: "processos", nome: "Societário", perm: "societario", icone: "pasta" },
-  { id: "documentos", nome: "Documentos", perm: "documentos", icone: "clipe" },
+  // Documentos = Caixa do cliente (139): toda pessoa ativa do Portal recebe e vê os documentos publicados pela MDC
+  { id: "documentos", nome: "Documentos", perm: "*", icone: "clipe" },
   { id: "faturas", nome: "Faturas da MDC", perm: "documentos", icone: "moeda" },
 ];
 const DEMONSTRATIVOS: Aba[] = ["inicio", "demonstracoes", "balancete", "indices", "parecer"];
@@ -46,6 +47,7 @@ export default function Portal() {
   const [atual, setAtual] = useState<string>("");
   const [abaEscolhida, setAba] = useState<Aba>("inicio");
   const [erro, setErro] = useState<string | null>(null);
+  const [arquivoFoco, setArquivoFoco] = useState<string | null>(null);
   const abaAtiva = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -65,13 +67,21 @@ export default function Portal() {
         if (error) return setErro(traduzirErro(error));
         const l = (data as EmpresaPortal[]) ?? [];
         setEmpresas(l);
-        const salva = lerLocal(CHAVES.empresaPortal) ?? "";
+        // link do aviso (e-mail, WhatsApp, sino): ?empresa=<cliente>&aba=documentos&arquivo=<id>
+        const url = new URLSearchParams(window.location.search);
+        const doLink = url.get("empresa") ?? "";
+        const salva = l.some((e) => e.cliente_id === doLink) ? doLink : (lerLocal(CHAVES.empresaPortal) ?? "");
         setAtual(l.find((e) => e.cliente_id === salva)?.cliente_id ?? l[0]?.cliente_id ?? "");
+        if (url.get("aba") === "documentos") {
+          setAba("documentos");
+          setArquivoFoco(url.get("arquivo"));
+        }
+        if (url.has("empresa")) window.history.replaceState(null, "", window.location.pathname);
       });
   }, [session]);
 
   const emp = empresas?.find((e) => e.cliente_id === atual);
-  const abas = useMemo(() => ABAS.filter((a) => emp?.permissoes.includes(a.perm)), [emp]);
+  const abas = useMemo(() => ABAS.filter((a) => emp && (a.perm === "*" || emp.permissoes.includes(a.perm))), [emp]);
   // a aba escolhida pode não existir na outra empresa: aí vale a primeira liberada
   const aba: Aba = abas.some((a) => a.id === abaEscolhida) ? abaEscolhida : (abas[0]?.id ?? "inicio");
   // no celular as abas rolam de lado: mantém a escolhida à vista
@@ -164,7 +174,7 @@ export default function Portal() {
         {aba === "rotinas" && <PortalRotinas emp={emp} />}
         {aba === "processos" && <PortalProcessos emp={emp} aoFalar={irAoChat} />}
         {aba === "chat" && <PortalChat emp={emp} />}
-        {aba === "documentos" && <PortalDocumentos emp={emp} />}
+        {aba === "documentos" && <PortalDocumentos emp={emp} arquivoFoco={arquivoFoco} />}
         {aba === "faturas" && <PortalFaturas emp={emp} />}
       </main>
       <footer className="mx-auto max-w-[1200px] px-4 pb-6 text-xs text-neutral-500 print:hidden">
