@@ -3,7 +3,8 @@
 
 import { useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { Icone } from "@/components/ui/Icone";
 
 /**
@@ -42,22 +43,15 @@ export function LigarCliente({
       </p>
       {podeOperar && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <select
-            className="entrada w-full flex-1 bg-white sm:min-w-64"
-            value={cli}
-            onChange={(e) => setCli(e.target.value)}
-            aria-label="Cliente cadastrado"
-          >
-            <option value="">{abertura ? "Já cadastrou à mão? Escolha o cliente…" : "Escolha o cliente já cadastrado…"}</option>
-            {clientes
-              .filter((c) => c.ativo)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                  {nomeCliente(c)}
-                </option>
-              ))}
-          </select>
+          <div className="w-full flex-1 bg-white sm:min-w-64">
+            <SelectComBusca
+              valor={cli}
+              aoMudar={setCli}
+              ariaLabel="Cliente cadastrado"
+              placeholder={abertura ? "Já cadastrou à mão? Digite o nome do cliente…" : "Digite o nome do cliente já cadastrado…"}
+              opcoes={opcoesDeClientes(clientes.filter((c) => c.ativo))}
+            />
+          </div>
           <button
             className="btn-primario justify-center"
             disabled={!cli || enviando}

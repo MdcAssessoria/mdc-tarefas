@@ -8,7 +8,8 @@ import { exigir } from "@/lib/exigir";
 import { traduzirErro } from "@/lib/erros";
 import { Modal } from "@/components/ui/Modal";
 import { Icone } from "@/components/ui/Icone";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { ASSUNTOS } from "../chat";
 
 export function NovaConversa({
@@ -58,15 +59,7 @@ export function NovaConversa({
         {clientes && (
           <label className="campo">
             <span>Cliente</span>
-            <select required value={cliente} onChange={(e) => setCliente(e.target.value)}>
-              <option value="">Escolha…</option>
-              {clientes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                  {nomeCliente(c)}
-                </option>
-              ))}
-            </select>
+            <SelectComBusca required valor={cliente} aoMudar={setCliente} placeholder="Digite o nome, código ou CNPJ…" opcoes={opcoesDeClientes(clientes)} />
           </label>
         )}
         <label className="campo">

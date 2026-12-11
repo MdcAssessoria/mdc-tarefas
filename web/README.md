@@ -69,7 +69,7 @@ web/
     │
     ├── components/
     │   ├── ui/                   peças de tela SEM regra de negócio: Modal, Abas, Aviso (+ useAviso), Carregando,
-    │   │                         EstadoVazio, Etiquetas, MultiSelecao, Icone
+    │   │                         EstadoVazio, Etiquetas, MultiSelecao, SelectComBusca, Icone
     │   └── shell/                a moldura do HUB: Moldura, MenuLateral, BarraSuperior, BuscaRapida (Ctrl+K),
     │                             Sino (notificações), Guarda (bloqueia ferramenta e nível da aba não liberados) e navegacao.ts
     │

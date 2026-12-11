@@ -4,7 +4,8 @@
 
 import { useId, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { supabase } from "@/lib/supabase";
 import { traduzirErro } from "@/lib/erros";
 import { Modal } from "@/components/ui/Modal";
@@ -121,18 +122,14 @@ export function NovoProcesso({ tipos, aoFechar, aoCriar }: { tipos: SocTipo[]; a
             {!abertura && (
               <label className="campo">
                 <span>Cliente</span>
-                <select required value={cliente} onChange={(e) => setCliente(e.target.value)}>
-                  <option value="">Escolha…</option>
-                  <option value={FORA_DO_CADASTRO}>➕ Empresa ainda não cadastrada no HUB</option>
-                  {clientes
-                    .filter((c) => c.ativo)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                        {nomeCliente(c)}
-                      </option>
-                    ))}
-                </select>
+                <SelectComBusca
+                  required
+                  valor={cliente}
+                  aoMudar={setCliente}
+                  placeholder="Digite o nome, código ou CNPJ…"
+                  fixas={[{ valor: FORA_DO_CADASTRO, rotulo: "+ Empresa ainda não cadastrada no HUB", extra: "nova abertura" }]}
+                  opcoes={opcoesDeClientes(clientes.filter((c) => c.ativo))}
+                />
               </label>
             )}
             {semCliente && (

@@ -4,7 +4,8 @@
 
 import { useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { supabase } from "@/lib/supabase";
 import { traduzirErro } from "@/lib/erros";
 import { fmtData } from "@/lib/formato/datas";
@@ -86,15 +87,12 @@ export function EditorVencimento({
         </label>
         <label className="campo">
           <span>Cliente (vazio = da própria MDC)</span>
-          <select value={f.cliente_id} onChange={(e) => setF({ ...f, cliente_id: e.target.value })}>
-            <option value="">MDC</option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                {nomeCliente(c)}
-              </option>
-            ))}
-          </select>
+          <SelectComBusca
+            valor={f.cliente_id}
+            aoMudar={(v) => setF({ ...f, cliente_id: v })}
+            placeholder="MDC (digite para escolher um cliente)"
+            opcoes={opcoesDeClientes(clientes)}
+          />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="campo">

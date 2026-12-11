@@ -22,7 +22,8 @@ import type { FiltroSituacao } from "@/dominios/tarefas/regras";
 import { traduzirErro } from "@/lib/erros";
 import { caminho } from "@/lib/caminho";
 import { fmtCompetencia, fmtData } from "@/lib/formato/datas";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { plural } from "@/lib/formato/numero";
 import { CHAVES, gravarLocal, lerLocal, useEstadoLembrado } from "@/lib/armazenamentoLocal";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
@@ -322,15 +323,12 @@ function Tarefas() {
               </div>
               <label className="campo campo-largo">
                 <span>Cliente</span>
-                <select value={cliente} onChange={(e) => setCliente(e.target.value)}>
-                  <option value="">Todos os clientes</option>
-                  {clientes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {nomeCliente(c)}
-                      {c.ativo ? "" : " (inativo)"}
-                    </option>
-                  ))}
-                </select>
+                <SelectComBusca
+                  valor={cliente}
+                  aoMudar={setCliente}
+                  placeholder="Todos os clientes"
+                  opcoes={opcoesDeClientes(clientes, { comCodigo: false, marcarInativo: true })}
+                />
               </label>
             </>
           )}

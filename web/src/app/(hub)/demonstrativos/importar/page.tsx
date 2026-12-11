@@ -15,7 +15,8 @@ import { analisar, carregarMapa, salvarBalancete } from "@/dominios/demonstrativ
 import { caminho } from "@/lib/caminho";
 import { brl } from "@/lib/formato/moeda";
 import { fmtData } from "@/lib/formato/datas";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { identificarEmpresa } from "@/dominios/demonstrativos/importacaoLote";
 import type { ItemLote } from "@/dominios/demonstrativos/importacaoLote";
 import { ImportacaoLote, lerLote } from "./_componentes/ImportacaoLote";
@@ -194,15 +195,13 @@ function Importar() {
             </div>
             <label className="campo">
               <span>Empresa no Hub</span>
-              <select value={cliente} onChange={(e) => trocarCliente(e.target.value)} className={!cliente ? "!border-amber-400" : ""}>
-                <option value="">Escolha…</option>
-                {ativos.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                    {nomeCliente(c)}
-                  </option>
-                ))}
-              </select>
+              <SelectComBusca
+                valor={cliente}
+                aoMudar={trocarCliente}
+                destacarVazio
+                placeholder="Digite o nome, código ou CNPJ…"
+                opcoes={opcoesDeClientes(ativos)}
+              />
             </label>
             <label className="campo">
               <span>Competência</span>
