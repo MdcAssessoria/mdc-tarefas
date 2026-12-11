@@ -42,6 +42,9 @@ interface Doc {
   competencia: string | null;
   publicado_em: string | null;
   enviado_em: string;
+  sharepoint_url: string | null;
+  sharepoint_erro: string | null;
+  sharepoint_tentativas: number;
 }
 interface Pessoa {
   user_id: string;
@@ -89,7 +92,9 @@ export function CaixaDosClientes() {
       const [d, p, v, a] = await Promise.all([
         sb
           .from("hub_arquivos")
-          .select("id,nome,caminho,tamanho,app,caixa_area,competencia,publicado_em,enviado_em")
+          .select(
+            "id,nome,caminho,tamanho,app,caixa_area,competencia,publicado_em,enviado_em,sharepoint_url,sharepoint_erro,sharepoint_tentativas",
+          )
           .eq("cliente_id", cliente)
           .eq("visivel_cliente", true)
           .is("retirado_em", null)
@@ -132,6 +137,13 @@ export function CaixaDosClientes() {
     if (l.some((a) => a.email_em || a.whatsapp_em)) return { tom: "verde" as const, texto: "Aviso enviado" };
     if (l.some((a) => !a.processado_em)) return { tom: "azul" as const, texto: "Aviso na fila" };
     return { tom: "ambar" as const, texto: "Aviso não saiu" };
+  }
+
+  async function reenviarCopia(d: Doc) {
+    const { error } = await supabase().rpc("caixa_sharepoint_reenviar", { p_arquivo: d.id });
+    if (error) return mostrar(traduzirErro(error), "erro");
+    mostrar("A cópia no SharePoint será feita de novo em até 10 minutos.");
+    consulta.recarregar();
   }
 
   const filtros: FiltroAtivo[] = [
@@ -278,6 +290,7 @@ export function CaixaDosClientes() {
                     <th>Publicado</th>
                     <th>Visto por</th>
                     <th>Aviso</th>
+                    <th>SharePoint</th>
                     <th />
                   </tr>
                 </thead>
@@ -318,6 +331,9 @@ export function CaixaDosClientes() {
                         </td>
                         <td data-rotulo="Aviso">
                           <Chip tom={s.tom}>{s.texto}</Chip>
+                        </td>
+                        <td data-rotulo="SharePoint">
+                          <CopiaSharepoint doc={d} aoReenviar={() => reenviarCopia(d)} />
                         </td>
                         <td className="text-right">
                           {papel === "admin" && (
@@ -372,6 +388,7 @@ export function CaixaDosClientes() {
               </ul>
             )}
           </section>
+          {papel === "admin" && <PastaSharepoint avisar={mostrar} />}
         </div>
       )}
 
@@ -593,5 +610,92 @@ function JanelaContato({
         Avisar por WhatsApp
       </label>
     </Modal>
+  );
+}
+
+/** Situação da cópia do documento no SharePoint (141): link quando copiado; motivo e "Tentar de novo" quando falhou. */
+function CopiaSharepoint({ doc, aoReenviar }: { doc: Doc; aoReenviar: () => void }) {
+  if (doc.sharepoint_url)
+    return (
+      <a className="btn-acao" href={doc.sharepoint_url} target="_blank" rel="noreferrer">
+        <Icone nome="externo" className="h-4 w-4" />
+        Abrir
+      </a>
+    );
+  if (doc.sharepoint_tentativas >= 5)
+    return (
+      <span className="block">
+        <span title={doc.sharepoint_erro ?? ""}>
+          <Chip tom="vermelho">Não copiou</Chip>
+        </span>
+        <button className="btn-acao mt-1" onClick={aoReenviar}>
+          <Icone nome="atualizar" className="h-4 w-4" />
+          Tentar de novo
+        </button>
+      </span>
+    );
+  return (
+    <span title={doc.sharepoint_erro ?? "A cópia sai em até 10 minutos"}>
+      <Chip tom={doc.sharepoint_erro ? "ambar" : "azul"}>{doc.sharepoint_erro ? "Tentando de novo" : "Na fila"}</Chip>
+    </span>
+  );
+}
+
+interface ConfigSharepoint {
+  org_id: string;
+  site: string;
+  biblioteca: string;
+  pasta: string;
+  subpasta: string;
+  ativo: boolean;
+  ultima_execucao: string | null;
+  ultimo_resultado: string | null;
+}
+
+/** Destino da cópia no SharePoint (só o administrador vê): onde grava e o teste de conexão. */
+function PastaSharepoint({ avisar }: { avisar: (m: string, tipo?: "erro") => void }) {
+  const consulta = useConsulta(
+    useCallback(async () => {
+      const r = await supabase().from("caixa_sharepoint").select("*").maybeSingle();
+      return exigir(r) as ConfigSharepoint | null;
+    }, []),
+  );
+  const [testando, setTestando] = useState(false);
+  const c = consulta.dados;
+  async function testar() {
+    setTestando(true);
+    const { data, error } = await supabase().functions.invoke("caixa-sharepoint", { body: { acao: "testar" } });
+    setTestando(false);
+    if (error) return avisar("Não foi possível testar agora. Tente de novo em instantes.", "erro");
+    const r = data as { ok?: boolean; mensagem?: string; erro?: string };
+    avisar(r.mensagem ?? r.erro ?? "Teste concluído.", r.ok ? undefined : "erro");
+    consulta.recarregar();
+  }
+  return (
+    <section className="cartao h-fit p-4 lg:col-start-2" aria-label="Cópia no SharePoint">
+      <h2 className="flex items-center gap-2 font-semibold text-[var(--marca)]">
+        <Icone nome="pasta" className="h-4 w-4" />
+        Cópia no SharePoint
+      </h2>
+      {!c ? (
+        <p className="mt-2 text-sm text-neutral-500">{consulta.erro ?? "Sem pasta configurada."}</p>
+      ) : (
+        <div className="mt-2 space-y-2 text-sm">
+          <p className="break-all text-xs text-neutral-600">
+            {c.site.replace(/^https:\/\//, "")} › {c.biblioteca} › {c.pasta} › CLIENTE - CNPJ › {c.subpasta} › área › mês
+          </p>
+          <Chip tom={c.ativo ? "verde" : "neutro"}>{c.ativo ? "Ligada" : "Desligada"}</Chip>
+          {c.ultimo_resultado && (
+            <p className="text-xs text-neutral-500">
+              Última rodada{c.ultima_execucao ? ` em ${fmtData(c.ultima_execucao.slice(0, 10))}` : ""}: {c.ultimo_resultado}
+            </p>
+          )}
+          <button className="btn" onClick={() => void testar()} disabled={testando}>
+            <Icone nome="atualizar" className="h-4 w-4" />
+            {testando ? "Testando…" : "Testar conexão"}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

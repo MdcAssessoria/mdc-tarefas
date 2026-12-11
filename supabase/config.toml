@@ -123,3 +123,7 @@ import_map = "./functions/omie-sincronizar/deno.json"
 [functions.portal-avisar]
 verify_jwt = false
 import_map = "./functions/portal-avisar/deno.json"
+
+[functions.caixa-sharepoint]
+verify_jwt = false
+import_map = "./functions/caixa-sharepoint/deno.json"
