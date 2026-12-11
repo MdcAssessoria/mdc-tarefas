@@ -29,7 +29,9 @@ function cors(req: Request) {
 const json = (req: Request, status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", ...cors(req) } });
 
-class ErroCaixa extends Error {}
+class ErroCaixa extends Error {
+  override name = "ErroCaixa";
+}
 
 // ----------------------------------------------------------------------------------------------- Microsoft Graph
 async function tokenGraph(): Promise<string> {
@@ -183,11 +185,19 @@ async function rodar(sb: Banco) {
   if (error) throw new Error("fila");
   const lista = (data ?? []) as Pendente[];
   if (!lista.length) return { copiados: 0, falhas: 0 };
-  const token = await tokenGraph();
-  let copiados = 0;
-  let falhas = 0;
   const porOrg = new Map<string, Pendente[]>();
   for (const p of lista) porOrg.set(p.org_id, [...(porOrg.get(p.org_id) ?? []), p]);
+  let token: string;
+  try {
+    token = await tokenGraph();
+  } catch (e) {
+    // sem acesso ao Microsoft 365 nada é copiado; registra o motivo para a tela e não gasta as tentativas dos arquivos
+    const msg = e instanceof ErroCaixa ? e.message : "Falha ao obter o acesso ao Microsoft 365.";
+    for (const org of porOrg.keys()) await sb.rpc("caixa_sharepoint_execucao", { p_org: org, p_resultado: msg });
+    return { copiados: 0, falhas: 0, aviso: msg };
+  }
+  let copiados = 0;
+  let falhas = 0;
   for (const [org, docs] of porOrg) {
     const c0 = docs[0];
     let destino: Destino;
