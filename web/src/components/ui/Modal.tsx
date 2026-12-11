@@ -3,10 +3,12 @@
 // aria-modal, fecha com Esc, põe o foco no primeiro campo, mantém o Tab dentro e devolve o foco ao sair. Clique fora só
 // fecha janela SEM campos de digitar e só se o clique começou e terminou fora (dois cliques sem querer na borda ou
 // arrastar de dentro para fora fechavam o formulário e perdiam o que foi digitado — relato do Edvaldo, 15/11/2026).
+// Depois de digitar, o Esc pergunta "Sair sem salvar?" em vez de fechar (10/12/2026, mesmo relato com o Alt+Tab).
 // A janela nunca passa da altura da tela: o título fica fixo em cima, só o corpo rola e, com `rodape`, os botões
 // ficam fixos embaixo (o botão principal sempre à vista). Formulário longo: largura "5xl"/"6xl"/"7xl"/"tela" e as colunas de
 // `ColunasFormulario` (duas no computador, uma no celular). Regra em docs/08-convencoes.md, seção 8.3.1.
-import { useEffect, useEffectEvent, useId, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { Icone } from "@/components/ui/Icone";
 
 const LARGURAS = {
   sm: "max-w-sm",
@@ -54,7 +56,13 @@ export function Modal({
 }) {
   const idTitulo = useId();
   const caixa = useRef<HTMLDivElement>(null);
-  const fechar = useEffectEvent(aoFechar);
+  const alterado = useRef(false);
+  const [perguntar, setPerguntar] = useState(false);
+  const fechar = useEffectEvent(() => {
+    if (perguntar) setPerguntar(false);
+    else if (alterado.current) setPerguntar(true);
+    else aoFechar();
+  });
   const comecouFora = useRef(false);
   const cliqueFora = (e: React.MouseEvent<HTMLDivElement>) => {
     const fora = e.target === e.currentTarget && comecouFora.current;
@@ -108,7 +116,10 @@ export function Modal({
         aria-labelledby={idTitulo}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`cartao flex w-full flex-col overflow-hidden ${LARGURAS[largura]} outline-none ${
+        onInput={() => {
+          alterado.current = true;
+        }}
+        className={`cartao relative flex w-full flex-col overflow-hidden ${LARGURAS[largura]} outline-none ${
           celularCheio
             ? "h-[100dvh] max-h-[100dvh] rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-[12px]"
             : "max-h-[calc(100dvh-2rem)]"
@@ -132,6 +143,25 @@ export function Modal({
           <div data-rodape-janela className="shrink-0 space-y-2 border-t border-[var(--borda)] bg-[var(--superficie)] px-4 py-3 sm:px-5">
             {avisoRodape}
             <div className="flex flex-wrap items-center justify-end gap-2">{rodape}</div>
+          </div>
+        )}
+        {perguntar && (
+          // pergunta por cima do formulário (sem fechar nada): o que foi digitado continua lá se a pessoa voltar
+          <div className="absolute inset-0 z-10 grid place-items-center bg-black/30 p-4" role="alertdialog" aria-label="Sair sem salvar?">
+            <div className="cartao w-full max-w-sm space-y-3 p-5 shadow-lg">
+              <p className="font-semibold text-[var(--marca)]">Sair sem salvar?</p>
+              <p className="text-sm text-neutral-700">O que você digitou nesta janela será perdido.</p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" className="btn" autoFocus onClick={() => setPerguntar(false)}>
+                  <Icone nome="editar" className="h-4 w-4" />
+                  Continuar editando
+                </button>
+                <button type="button" className="btn-perigo" onClick={aoFechar}>
+                  <Icone nome="sair" className="h-4 w-4" />
+                  Sair sem salvar
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

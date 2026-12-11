@@ -118,3 +118,8 @@ import_map = "./functions/hub-integracao/deno.json"
 [functions.omie-sincronizar]
 verify_jwt = false
 import_map = "./functions/omie-sincronizar/deno.json"
+
+# Caixa do cliente (139): o agendador portal-avisar chama com o token próprio (x-agente-token), conferido pelo banco.
+[functions.portal-avisar]
+verify_jwt = false
+import_map = "./functions/portal-avisar/deno.json"
