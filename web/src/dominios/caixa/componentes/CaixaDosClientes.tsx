@@ -15,7 +15,8 @@ import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { fmtData } from "@/lib/formato/datas";
 import { plural } from "@/lib/formato/numero";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { useAviso } from "@/components/ui/Aviso";
 import { BotoesExportar } from "@/components/ui/BotoesExportar";
 import { CabecalhoPagina } from "@/components/ui/CabecalhoPagina";
@@ -208,15 +209,7 @@ export function CaixaDosClientes() {
       <div className="cartao p-4">
         <label className="campo campo-largo">
           <span>Cliente</span>
-          <select value={cliente} onChange={(e) => setCliente(e.target.value)}>
-            <option value="">Escolha o cliente…</option>
-            {ativos.map((c) => (
-              <option key={c.id} value={c.id}>
-                {nomeCliente(c)}
-                {c.cnpj ? ` · ${c.cnpj}` : ""}
-              </option>
-            ))}
-          </select>
+          <SelectComBusca valor={cliente} aoMudar={setCliente} placeholder="Digite o nome, código ou CNPJ…" opcoes={opcoesDeClientes(ativos)} />
         </label>
       </div>
 

@@ -5,7 +5,8 @@
 
 import { useCallback, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeCliente, opcoesDeClientes } from "@/dominios/clientes/nome";
+import { SelectComBusca } from "@/components/ui/SelectComBusca";
 import { supabase } from "@/lib/supabase";
 import { exigir } from "@/lib/exigir";
 import { traduzirErro } from "@/lib/erros";
@@ -172,24 +173,16 @@ export function JanelaGuardarAcervo({
           ) : (
             <label className="campo">
               <span>Cliente</span>
-              <select
+              <SelectComBusca
                 required
-                value={cliente}
-                onChange={(e) => {
-                  setCliente(e.target.value);
+                valor={cliente}
+                aoMudar={(v) => {
+                  setCliente(v);
                   setSubstitui(null);
                 }}
-              >
-                <option value="">Escolha o cliente…</option>
-                {clientes
-                  .filter((c) => c.ativo)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.codigo_dominio ? `${c.codigo_dominio} · ` : ""}
-                      {nomeCliente(c)}
-                    </option>
-                  ))}
-              </select>
+                placeholder="Digite o nome, código ou CNPJ…"
+                opcoes={opcoesDeClientes(clientes.filter((c) => c.ativo))}
+              />
             </label>
           )}
           {anexo ? (
