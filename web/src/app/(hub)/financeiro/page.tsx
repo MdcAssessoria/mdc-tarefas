@@ -34,7 +34,6 @@ import {
 } from "@/dominios/financeiro/painel";
 import type { MesRealizado, SaldoMes, Soma } from "@/dominios/financeiro/painel";
 
-
 import { useConsulta } from "@/lib/useConsulta";
 import { hojeISO, horaNoFuso, saudacao, somarMeses } from "@/lib/datas";
 import { brl } from "@/lib/formato/moeda";
@@ -43,7 +42,9 @@ import { Icone } from "@/components/ui/Icone";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 
 const dataPorExtenso = (iso: string) =>
-  new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
+  new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(iso + "T12:00:00Z"),
+  );
 
 const nomeDoMes = (mes: string) =>
   new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" }).format(new Date(`${mes}-15T12:00:00Z`));
@@ -177,7 +178,13 @@ export default function PainelFinanceiro() {
           {!semMovimento && (
             <>
               <section className="grid gap-3 md:grid-cols-3" aria-label="Contas do dia">
-                <CartaoPrazo titulo="Hoje" icone="calendario" pagar={calc.prazos.hoje.pagar} receber={calc.prazos.hoje.receber} vazio="Nada vence hoje." />
+                <CartaoPrazo
+                  titulo="Hoje"
+                  icone="calendario"
+                  pagar={calc.prazos.hoje.pagar}
+                  receber={calc.prazos.hoje.receber}
+                  vazio="Nada vence hoje."
+                />
                 <CartaoPrazo
                   titulo="Vencidos"
                   icone="alerta"
@@ -243,7 +250,9 @@ export default function PainelFinanceiro() {
                 <section className="cartao space-y-3 p-4 sm:p-5">
                   <div>
                     <h2 className="font-semibold text-[var(--marca)]">Últimos 6 meses</h2>
-                    <p className="text-sm text-[var(--texto-suave)]">O dinheiro que entrou e saiu de verdade (pagamentos e recebimentos registrados).</p>
+                    <p className="text-sm text-[var(--texto-suave)]">
+                      O dinheiro que entrou e saiu de verdade (pagamentos e recebimentos registrados).
+                    </p>
                   </div>
                   <GraficoMeses meses={calc.meses} />
                 </section>
@@ -291,16 +300,19 @@ function EvolucaoFamilia({ meses, saldos }: { meses: MesRealizado[]; saldos: Sal
 
 /** Atalhos grandes para o que mais se faz no dia a dia. */
 function Atalhos() {
-  const { pessoal } = useOrg();
+  const { pessoal, pode } = useOrg();
   const todos = [
     { href: "/financeiro/pagar?nova=1", nome: "Nova conta a pagar", dica: "Boleto, aluguel, fornecedor", icone: "seta-saida" },
     { href: "/financeiro/receber?nova=1", nome: "Nova conta a receber", dica: "Venda, serviço, mensalidade", icone: "seta-entrada" },
     { href: "/financeiro/extratos", nome: "Importar extrato", dica: "Arquivo OFX ou planilha do banco", icone: "importar" },
     { href: "/contratos/faturas", nome: "Emitir nota fiscal", dica: "NFS-e das faturas dos contratos", icone: "documento" },
-  ];
+  ].filter((a) => !a.href.startsWith("/contratos") || pode("contratos")); // Contratos desligado desde a 138 (no Ledgra)
   // MDC · Pessoal: família não emite nota; no lugar, as contas (banco e carteira)
   const itens = pessoal
-    ? [...todos.slice(0, 3), { href: "/financeiro/bancos", nome: "Contas e carteira", dica: "Onde o dinheiro da família fica", icone: "banco" }]
+    ? [
+        ...todos.slice(0, 3),
+        { href: "/financeiro/bancos", nome: "Contas e carteira", dica: "Onde o dinheiro da família fica", icone: "banco" },
+      ]
     : todos;
   return (
     <nav aria-label="Atalhos" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

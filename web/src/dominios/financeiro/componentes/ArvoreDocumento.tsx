@@ -36,6 +36,8 @@ const ROTULO_ACAO: Record<AcaoNo["tipo"], string> = {
 };
 
 function No({ no, aoAbrir, raiz }: { no: NoArvore; aoAbrir: (a: AcaoNo) => void; raiz?: boolean }) {
+  // Contratos desligado no HUB desde a 138 (vive no Ledgra): sem o módulo, o atalho para o contrato some
+  const podeContratos = useOrg().pode("contratos");
   const tom = no.situacao?.tom ?? "neutro";
   return (
     <li className={raiz ? "" : "relative pl-4 sm:pl-6"}>
@@ -95,11 +97,13 @@ function No({ no, aoAbrir, raiz }: { no: NoArvore; aoAbrir: (a: AcaoNo) => void;
           </div>
           {no.acao &&
             (no.acao.tipo === "contrato" ? (
-              <Link className="btn !min-h-8 shrink-0 !px-2.5 text-sm" href="/contratos" title="Abrir o módulo Contratos">
-                <Icone nome="externo" className="h-4 w-4" />
-                <span className="hidden sm:inline">{ROTULO_ACAO.contrato}</span>
-                <span className="sr-only sm:hidden">{ROTULO_ACAO.contrato}</span>
-              </Link>
+              podeContratos && (
+                <Link className="btn !min-h-8 shrink-0 !px-2.5 text-sm" href="/contratos" title="Abrir o módulo Contratos">
+                  <Icone nome="externo" className="h-4 w-4" />
+                  <span className="hidden sm:inline">{ROTULO_ACAO.contrato}</span>
+                  <span className="sr-only sm:hidden">{ROTULO_ACAO.contrato}</span>
+                </Link>
+              )
             ) : (
               <button
                 className="btn !min-h-8 shrink-0 !px-2.5 text-sm"

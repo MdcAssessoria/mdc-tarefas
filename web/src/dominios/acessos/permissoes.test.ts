@@ -10,8 +10,12 @@ const apps = [
 ];
 
 describe("podeNoApp", () => {
-  it("administrador pode tudo, mesmo sem a ferramenta liberada", () => {
-    expect(podeNoApp("admin", [], "financeiro", "gerir")).toBe(true);
+  it("administrador pode tudo o que está ligado, mesmo sem a ferramenta liberada para ele", () => {
+    expect(podeNoApp("admin", apps, "comercial", "gerir")).toBe(true);
+  });
+  it("módulo desligado (fora de hub_meus_apps) fecha também para o administrador (138)", () => {
+    expect(podeNoApp("admin", apps, "licencas")).toBe(false);
+    expect(podeNoApp("admin", [], "financeiro", "gerir")).toBe(false);
   });
   it("respeita o nível: ver < operar < gerir", () => {
     expect(podeNoApp("membro", apps, "entradas")).toBe(true);
