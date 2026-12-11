@@ -4705,6 +4705,7 @@ export type Database = {
           rota: string;
           slug: string;
           status: string;
+          tipos_org: string[] | null;
         };
         ComputedFields: never;
         Insert: {
@@ -4716,6 +4717,7 @@ export type Database = {
           rota: string;
           slug: string;
           status?: string;
+          tipos_org?: string[] | null;
         };
         Update: {
           descricao?: string;
@@ -4726,6 +4728,7 @@ export type Database = {
           rota?: string;
           slug?: string;
           status?: string;
+          tipos_org?: string[] | null;
         };
         Relationships: [];
       };

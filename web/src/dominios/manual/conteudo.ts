@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.34", data: "10/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.35", data: "11/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -341,6 +341,10 @@ Quem usa o **Simulador** ou o **Valuation** do **Ledgra Prisma** (no site do Led
 
 **Para que serve:** links das ferramentas sem login (Simulador de Regime 2027) para divulgar; quem preenche entra no funil.
 
+## Financeiro, Notas fiscais, Centros de custo, Plano de contas e Relatórios
+
+**Desde 11/12/2026 esses módulos não aparecem mais no HUB da MDC**: o financeiro da MDC (contas a pagar e a receber, notas, centros de custo, plano de contas e relatórios) é lançado no **Ledgra**, empresa MDC Assessoria. Os lançamentos até 10/12/2026 continuam guardados. No app pessoal (finanças da família) nada muda.
+
 ## Contratos
 
 **Desde 10/12/2026 o módulo Contratos não aparece mais no HUB**: os contratos recorrentes, a cobrança de cada mês, o reajuste e a NFS-e ficam no **Ledgra** (Vendas › Contratos). Os contratos antigos ficaram encerrados aqui, guardados como histórico. As telas abaixo descrevem como era, para consulta.
@@ -434,6 +438,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.35 | 11/12/2026 | **Financeiro sai do HUB da MDC**: Financeiro, Notas fiscais, Centros de custo, Plano de contas e Relatórios não aparecem mais no menu; o financeiro da MDC vai para o Ledgra. O app pessoal (finanças da família) continua igual. |
 | 2.34 | 10/12/2026 | **Caixa dos clientes** (Atendimento → Caixa dos clientes): publique documentos por área e competência; o cliente recebe aviso no Portal, por e-mail e WhatsApp, e você vê quem já abriu. No Portal, a aba **Documentos** virou a caixa da empresa, com o selo **Novo**, filtro por área e **Meus avisos** (celular e canais). |
 | 2.33 | 10/12/2026 | **Nada digitado se perde**: numa janela em que você já digitou algo, o **Esc** pergunta "Sair sem salvar?" (clique fora já não fechava). Começo da **Caixa do cliente** no Portal: todo documento publicado avisa as pessoas do cliente. |
 | 2.32 | 10/12/2026 | **Sistemas e Contratos saem do menu do HUB**: os dois módulos ficam desligados (vivem no Ledgra: Administração › Licenças e Vendas › Contratos). Os atalhos para eles (Financeiro, Notas recebidas, Configurações › Clientes) somem junto. |
