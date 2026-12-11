@@ -58,10 +58,13 @@ export function TarefaEditor({
   tarefa,
   aoFechar,
   aoSalvar,
+  aoConcluir,
 }: {
   tarefa: Tarefa | null; // null = nova
   aoFechar: () => void;
   aoSalvar: (mensagem?: string) => void;
+  /** tarefa de cliente que acabou de virar "concluída" (a tela oferece entregar os anexos ao cliente) */
+  aoConcluir?: (t: Tarefa) => void;
 }) {
   const { org, eu, setores, clientes, membros, nomeMembro, podeEditarCadastros, papel, pessoal } = useOrg();
   // como o formulário abriu (o rascunho automático compara com isto)
@@ -198,6 +201,8 @@ export function TarefaEditor({
     if (!r.data?.length) return setErro("Você não tem permissão para alterar esta tarefa.");
     rascunho.limpar();
     aoSalvar();
+    if (tarefa && tarefa.status !== "concluida" && dados.status === "concluida" && dados.cliente_id)
+      aoConcluir?.({ ...tarefa, ...dados } as Tarefa);
     aoFechar();
   }
 

@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
         basePath: false,
         permanent: false,
       },
+      // Portal do Cliente com endereço próprio (11/12/2026): portal.mdcassessoria.com abre o Portal (mesma conta e mesmo
+      // banco do HUB; sem login cai na entrada com a capa do cliente). Vale quando o domínio apontar para a Vercel.
+      {
+        source: "/",
+        has: [{ type: "host", value: "portal.mdcassessoria.com" }],
+        destination: "/hub-mdc/portal",
+        basePath: false,
+        permanent: false,
+      },
       { source: "/", destination: "/hub-mdc", basePath: false, permanent: false },
       // o estoque saiu do Financeiro e virou módulo próprio (01/11/2026)
       { source: "/financeiro/estoque", destination: "/estoque", permanent: false },

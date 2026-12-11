@@ -3,10 +3,11 @@
 // quadro por situação, PDF e Excel do que está filtrado. A lista é viva (Supabase Realtime, useTarefas).
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { TarefaEditor } from "@/dominios/tarefas/componentes/TarefaEditor";
+import { EntregarAoCliente } from "@/dominios/caixa/componentes/EntregarAoCliente";
 import { ListaTarefas, QuadroTarefas } from "@/dominios/tarefas/componentes/VisoesTarefas";
 import { MultiSelecao } from "@/components/ui/MultiSelecao";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
@@ -22,6 +23,7 @@ import { traduzirErro } from "@/lib/erros";
 import { caminho } from "@/lib/caminho";
 import { fmtCompetencia, fmtData } from "@/lib/formato/datas";
 import { nomeCliente } from "@/dominios/clientes/nome";
+import { plural } from "@/lib/formato/numero";
 import { CHAVES, gravarLocal, lerLocal, useEstadoLembrado } from "@/lib/armazenamentoLocal";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { CabecalhoPagina } from "@/components/ui/CabecalhoPagina";
@@ -94,6 +96,9 @@ function Tarefas() {
   const [editando, setEditando] = useState<Tarefa | null | undefined>(params.get("nova") ? null : undefined);
   // ?tarefa=<id> (lembrete do compromisso no sino ou no celular, 089): abre a tarefa assim que a lista chegar
   const [abrirId, setAbrirId] = useState<string | null>(params.get("tarefa"));
+  // tarefa de cliente recém-concluída: oferece entregar os anexos no Portal
+  const [entrega, setEntrega] = useState<Tarefa | null>(null);
+  const fecharEntrega = useCallback(() => setEntrega(null), []);
   if (abrirId && !carregando) {
     const alvo = tarefas.find((t) => t.id === abrirId);
     setAbrirId(null);
@@ -158,7 +163,10 @@ function Tarefas() {
   async function mudarStatus(t: Tarefa, status: Status) {
     try {
       await atualizar(t.id, { status });
-      if (status === "concluida") mostrar(`Tarefa concluída: ${t.titulo}`);
+      if (status === "concluida") {
+        mostrar(`Tarefa concluída: ${t.titulo}`);
+        if (t.cliente_id) setEntrega(t);
+      }
     } catch (e) {
       mostrar(traduzirErro(e), "erro");
     }
@@ -431,6 +439,23 @@ function Tarefas() {
           aoSalvar={(m) => {
             recarregar();
             if (m) mostrar(m);
+          }}
+          aoConcluir={setEntrega}
+        />
+      )}
+      {entrega?.cliente_id && (
+        <EntregarAoCliente
+          tarefaId={entrega.id}
+          titulo={entrega.titulo}
+          clienteId={entrega.cliente_id}
+          nomeCliente={(() => {
+            const c = clientePorId(entrega.cliente_id);
+            return c ? nomeCliente(c) : "o cliente";
+          })()}
+          aoFechar={fecharEntrega}
+          aoEntregar={(n) => {
+            setEntrega(null);
+            mostrar(`${plural(n, "documento entregue", "documentos entregues")} ao cliente no Portal.`);
           }}
         />
       )}

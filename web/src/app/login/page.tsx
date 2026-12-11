@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { traduzirErro } from "@/lib/erros";
 import { caminho } from "@/lib/caminho";
@@ -21,7 +21,16 @@ const TITULO: Record<Modo, string> = {
   trocar: "Crie sua senha",
 };
 
+/** Entrada do Portal do Cliente (11/12/2026): veio de /portal ou pelo endereço portal.mdcassessoria.com — mesma
+ *  conta e mesmo banco do HUB, só a capa fala com o cliente. Lido no navegador (no servidor = HUB). */
+function ehEntradaDoPortal() {
+  const n = new URLSearchParams(window.location.search).get("next") ?? "";
+  return n.startsWith("/portal") || window.location.hostname.startsWith("portal.");
+}
+const nadaMuda = () => () => {};
+
 export default function Login() {
+  const doPortal = useSyncExternalStore(nadaMuda, ehEntradaDoPortal, () => false);
   const [modo, setModo] = useState<Modo>("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -159,7 +168,9 @@ export default function Login() {
           Contábil · Tributária · Gestão Financeira
         </p>
         <p className="relative mt-4 hidden max-w-md text-center text-lg font-light leading-relaxed text-white/90 lg:block">
-          Tarefas, societário, demonstrativos, atendimento e o Portal do Cliente em um só lugar.
+          {doPortal
+            ? "Rotinas do mês, guias, balancetes e documentos da sua empresa, entregues pela MDC num só lugar."
+            : "Tarefas, societário, demonstrativos, atendimento e o Portal do Cliente em um só lugar."}
         </p>
         <p className="relative mt-10 hidden text-xs text-[#C6D3CC]/70 lg:block">{LINHA_EMPRESA}</p>
         <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--destaque)]" />
@@ -169,7 +180,9 @@ export default function Login() {
       <div className="grid place-items-center bg-white p-6">
         <form onSubmit={enviar} className="w-full max-w-sm space-y-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--destaque-escuro)]">HUB-MDC</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--destaque-escuro)]">
+              {doPortal ? "Portal do Cliente" : "HUB-MDC"}
+            </span>
             <h1 className="mt-1 text-2xl font-semibold text-[var(--marca)]">{TITULO[modo]}</h1>
             {modo === "convite" && (
               <p className="mt-1 text-sm text-neutral-600">Você foi convidado pela MDC. Defina a senha que vai usar para entrar.</p>

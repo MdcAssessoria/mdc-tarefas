@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.35", data: "11/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.36", data: "11/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -311,7 +311,7 @@ Conversas com os clientes pelo Portal do Cliente.
 2. Clique em **Publicar documentos**, escolha a área e a competência e arraste os arquivos (pode ser vários de uma vez).
 3. Pronto: todas as pessoas do cliente com acesso ao Portal recebem o aviso no sino do Portal, por e-mail e por WhatsApp, com o link para abrir o documento. O arquivo não vai anexado na mensagem.
 
-Anexo de tarefa marcado como "Mostrar ao cliente" também entra na caixa, na área do setor da tarefa.
+**Pela tarefa (o caminho do dia a dia):** ao concluir uma tarefa de cliente que tem anexos, o HUB pergunta **Entregar ao cliente?** com os arquivos já marcados. Confirme e eles vão para a caixa do cliente, na área do setor da tarefa e na competência dela, com aviso a todas as pessoas do cliente. "Agora não" deixa os anexos só com a equipe (dá para entregar depois marcando "Mostrar ao cliente" no anexo).
 
 **Acompanhar:** a coluna **Visto por** mostra quem do cliente já abriu cada documento e quando; **Aviso** mostra se a mensagem saiu. Em **Quem recebe os avisos** você ajusta o celular e os canais de cada pessoa. Documento errado: **Retirar** (só o administrador, com motivo).
 
@@ -438,6 +438,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.36 | 11/12/2026 | **Portal ligado às tarefas**: ao concluir uma tarefa de cliente com anexos, o HUB pergunta **Entregar ao cliente?** e publica na caixa dele, com aviso. A entrada vinda do Portal mostra a capa **Portal do Cliente**; o endereço próprio portal.mdcassessoria.com já está preparado (falta o apontamento do domínio). |
 | 2.35 | 11/12/2026 | **Financeiro sai do HUB da MDC**: Financeiro, Notas fiscais, Centros de custo, Plano de contas e Relatórios não aparecem mais no menu; o financeiro da MDC vai para o Ledgra. O app pessoal (finanças da família) continua igual. |
 | 2.34 | 10/12/2026 | **Caixa dos clientes** (Atendimento → Caixa dos clientes): publique documentos por área e competência; o cliente recebe aviso no Portal, por e-mail e WhatsApp, e você vê quem já abriu. No Portal, a aba **Documentos** virou a caixa da empresa, com o selo **Novo**, filtro por área e **Meus avisos** (celular e canais). |
 | 2.33 | 10/12/2026 | **Nada digitado se perde**: numa janela em que você já digitou algo, o **Esc** pergunta "Sair sem salvar?" (clique fora já não fechava). Começo da **Caixa do cliente** no Portal: todo documento publicado avisa as pessoas do cliente. |

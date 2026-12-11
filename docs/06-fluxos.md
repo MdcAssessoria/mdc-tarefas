@@ -207,7 +207,9 @@ de cada vez, com o botão "Voltar". Nova conversa (equipe ou cliente) abre na ja
 
 1. A equipe publica em Atendimento › Caixa dos clientes (`dominios/caixa/componentes/CaixaDosClientes.tsx`): arquivo em
    `<org>/caixa/<cliente>/…`, `hub_arquivos.app = 'caixa'`, `caixa_area` e `competencia` escolhidas. Anexo de tarefa
-   marcado "Mostrar ao cliente" também publica (área pelo setor da tarefa, `app.caixa_area_padrao`).
+   marcado "Mostrar ao cliente" também publica (área pelo setor da tarefa, `app.caixa_area_padrao`). Desde 11/12/2026,
+   concluir tarefa de cliente com anexos abre `EntregarAoCliente` (tela Tarefas: botão rápido e editor, `aoConcluir`):
+   anexos já marcados, confirmar = `visivel_cliente = true` (nada publica sem confirmação).
 2. Gatilho `zz_caixa_publicar` grava `publicado_em`; `zz_caixa_avisar` põe na fila `portal_avisos` toda pessoa ativa do
    Portal do cliente e manda o sino (`app.notificar`, link `/portal?empresa=&aba=documentos&arquivo=`).
 3. Agendador `portal-avisar` (5 min) → Função `portal-avisar`: espera 3 min para juntar, manda UM e-mail (Graph) e UM
@@ -216,6 +218,9 @@ de cada vez, com o botão "Voltar". Nova conversa (equipe ou cliente) abre na ja
    selo **Novo** até abrir; abrir grava `caixa_arquivo_visto` (a equipe vê "Visto por"). "Meus avisos" (`MeusAvisos`)
    grava celular e canais por `portal_contato_salvar`.
 5. Retirar: `hub_arquivo_retirar` (administrador, com motivo); some do Portal.
+6. Endereço próprio: `portal.mdcassessoria.com` → `/hub-mdc/portal` (redirect por host em `next.config.ts`, como o
+   pessoal); sem login vai a `/login?next=/portal`, que mostra a capa "Portal do Cliente" (`ehEntradaDoPortal`). Falta o
+   CNAME do domínio para a Vercel, o domínio no projeto da Vercel e a URL nas "Redirect URLs" do Auth do Supabase.
 
 ## 6.6 Fatura dos contratos a receber
 
