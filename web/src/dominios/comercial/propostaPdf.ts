@@ -150,8 +150,9 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
     if (y - h < BASE) novaPagina();
   };
   let secao = 0;
+  // o título só começa se couber junto com o começo do bloco seguinte (nada de título sozinho no pé da página)
   const titulo = (rotulo: string, t: string, depois = 14) => {
-    garantir(70);
+    garantir(170);
     secao += 1;
     const num = String(secao).padStart(2, "0");
     texto(num, M, y - 9, 9, b, DOURADO_ESC);
@@ -206,7 +207,44 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
   }
   y -= 16;
 
-  // 03 Cultura e forma de trabalhar
+  // 03 Tecnologia: BI e Portal do Cliente em dois painéis lado a lado
+  titulo("Tecnologia a seu favor", "BI de Gestão e Portal do Cliente");
+  const lt = (LU - 14) / 2;
+  const tec = APRESENTACAO_MDC.tecnologia;
+  const altItens = (itens: string[]) => itens.reduce((a, it) => a + alturaParagrafo(it, lt - 44, 9, f, 13) + 4, 0);
+  const altTec = Math.max(...tec.map((t) => 52 + alturaParagrafo(t.texto, lt - 32, 9, f, 13.5) + 12 + altItens(t.itens))) + 8;
+  garantir(altTec);
+  tec.forEach((t, j) => {
+    const x = M + j * (lt + 14);
+    page.drawRectangle({ x, y: y - altTec, width: lt, height: altTec, color: CREME });
+    page.drawRectangle({ x, y: y - 40, width: lt, height: 40, color: VERDE });
+    page.drawRectangle({ x, y: y - 42.5, width: lt, height: 2.5, color: DOURADO });
+    texto(t.titulo, x + 16, y - 25, 12.5, b, BRANCO);
+    let yy = y - 54;
+    yy -= paragrafo(t.texto, x + 16, yy, lt - 32, { size: 9, lh: 13.5, cor: SUAVE }) + 12;
+    for (const it of t.itens) {
+      page.drawRectangle({ x: x + 16, y: yy - 9, width: 7, height: 7, color: DOURADO });
+      yy -= paragrafo(it, x + 30, yy + 1, lt - 44, { size: 9, lh: 13 }) + 4;
+    }
+  });
+  y -= altTec + 26;
+
+  // 04 Experiência: três cartões numa linha
+  titulo("Experiência", "Onde também atuamos");
+  const lx = (LU - 20) / 3;
+  const exp = APRESENTACAO_MDC.experiencia;
+  const altExp = Math.max(...exp.map((c) => alturaParagrafo(c.texto, lx - 28, 9, f, 13.5) + alturaParagrafo(c.titulo, lx - 28, 10.5, b, 13) + 34));
+  garantir(altExp);
+  exp.forEach((c, j) => {
+    const x = M + j * (lx + 10);
+    page.drawRectangle({ x, y: y - altExp, width: lx, height: altExp, borderColor: BORDA, borderWidth: 0.8, color: BRANCO });
+    page.drawRectangle({ x, y: y - 3, width: lx, height: 3, color: DOURADO });
+    const ht = paragrafo(c.titulo, x + 14, y - 12, lx - 28, { size: 10.5, font: b, cor: VERDE, lh: 13 });
+    paragrafo(c.texto, x + 14, y - 18 - ht, lx - 28, { size: 9, lh: 13.5, cor: SUAVE });
+  });
+  y -= altExp + 26;
+
+  // 05 Cultura e forma de trabalhar
   titulo("Cultura e política de trabalho", "Como trabalhamos");
   for (const c of APRESENTACAO_MDC.cultura) {
     const alt = alturaParagrafo(c.texto, LU - 22, 9.5, f, 14) + 22;

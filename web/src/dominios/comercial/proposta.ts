@@ -155,7 +155,7 @@ export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
 /** Textos institucionais da proposta (fonte: qualificações da MDC). */
 export const APRESENTACAO_MDC = {
   quemSomos: [
-    `A ${IDENTIDADE_MDC.nomeComercial}, de ${IDENTIDADE_MDC.cidadeUf}, presta assessoria contábil, tributária e de gestão financeira a indústrias, prestadores de serviço e grupos empresariais em São Paulo e Minas Gerais.`,
+    `A ${IDENTIDADE_MDC.nomeComercial}, de ${IDENTIDADE_MDC.cidadeUf}, presta assessoria contábil, tributária e de gestão financeira a indústrias, prestadores de serviço e grupos empresariais em São Paulo, Minas Gerais e outros estados.`,
     `Sob a direção do contador ${IDENTIDADE_MDC.responsavelTecnico.nome} (CRC ${IDENTIDADE_MDC.responsavelTecnico.crc}), combinamos planejamento tributário ativo, recuperação de créditos e tecnologia própria para que cada decisão da sua empresa seja tomada com cálculo e base legal.`,
   ],
   areas: [
@@ -170,7 +170,48 @@ export const APRESENTACAO_MDC = {
     { titulo: "Tecnologia própria", texto: "Sistemas e BI desenvolvidos pela MDC, com Portal do Cliente para acompanhar rotinas e documentos em tempo real." },
     { titulo: "Fundamentação", texto: "Todo número entregue vem com o cálculo de origem e a base legal. Sem tese solta." },
     { titulo: "Atendimento de perto", texto: "O sócio participa diretamente das decisões tributárias da sua empresa." },
-    { titulo: "Experiência em SP e MG", texto: "Indústria, serviços, logística e grupos com filiais, incluindo regimes especiais de ICMS em Minas Gerais." },
+    { titulo: "Experiência em vários estados", texto: "Indústria, serviços, logística e grupos com filiais em SP, MG, AM, RJ, PR, SC e RS, incluindo regimes especiais de ICMS." },
+  ],
+  // pedido do Edvaldo (14/12/2026): detalhar o BI, o Portal do Cliente e o acompanhamento das rotinas
+  tecnologia: [
+    {
+      titulo: "BI de Gestão",
+      texto: "Os números da sua empresa em painéis, atualizados a cada fechamento, para decidir com base no resultado e no caixa.",
+      itens: [
+        "DRE gerencial com a cascata da receita ao resultado",
+        "Fluxo de caixa (DFC) e resultado × caixa, mês a mês e acumulado",
+        "Indicadores de margem, endividamento e liquidez",
+        "Orçado × realizado e comparativo entre períodos",
+        "Consolidação de grupos, com as operações entre empresas eliminadas",
+        "Parecer técnico do mês, com exportação em PDF e Excel",
+      ],
+    },
+    {
+      titulo: "Portal do Cliente",
+      texto: "Um acesso para cada pessoa da sua empresa, no computador ou no celular, com tudo o que a MDC faz por vocês.",
+      itens: [
+        "Rotinas do mês a fazer, em andamento e entregues, por área",
+        "Documentos por área e competência: guias, folha, apurações, balancetes",
+        "Protocolo de cada entrega: quem entregou, quando e quem já viu",
+        "Aviso por e-mail e WhatsApp a cada documento novo",
+        "Demonstrativos mensais (balancete, balanço e DRE) com parecer",
+        "Histórico guardado para consulta a qualquer momento",
+      ],
+    },
+  ],
+  experiencia: [
+    {
+      titulo: "Importação e exportação",
+      texto: "Tributação das operações de comércio exterior, ICMS e créditos na importação, imunidades e créditos na exportação.",
+    },
+    {
+      titulo: "Legislação de vários estados",
+      texto: "ICMS de SP, MG, AM, RJ, PR, SC e RS: substituição tributária, DIFAL, benefícios fiscais e regimes especiais.",
+    },
+    {
+      titulo: "Auditoria e revisão",
+      texto: "Auditoria contábil e fiscal, revisão de apurações, obrigações e créditos, com parecer e plano de ação.",
+    },
   ],
   cultura: [
     { titulo: "Prazo é compromisso", texto: "Calendário de obrigações e guias enviado com antecedência. Nenhuma entrega fica para a última hora." },
