@@ -279,3 +279,16 @@ sequenceDiagram
     EF->>DB: Storage fiscal/nfse-emitidas + nfse_registrar_resultado
     DB-->>T: produção: fatura emitida → fin_fatura_processar (Portal)
 ```
+
+## 6.7 Comercial: proposta direta (14/12/2026, pedido do Edvaldo)
+
+1. **Nova oportunidade** começa pelo CNPJ: `CampoCnpj` → `consultarCnpj` (BrasilAPI/Receita) → `comDadosDaReceita`
+   preenche razão social, empresa (fantasia), cidade, UF, e-mail e telefone vazios; o `ResumoCnpj` mostra situação e sócios.
+2. **Proposta direta** (botão na tela Comercial) abre `MontarProposta` sem oportunidade: dados do cliente pelo CNPJ,
+   honorário, funcionários, implantação, 13º, início, validade, serviços e observações (`dominios/comercial/proposta.ts`,
+   `textoProposta`, com teste).
+3. **Gerar proposta**: `criarOportunidade(..., etapa: "proposta")` (insert direto: o gatilho `crm_op_etapa` só age no
+   update; só "novo" ou "proposta" são aceitos pelo tipo) → PDF por `gerarContratoPdf(..., semTestemunhas)` → anexo
+   `hub_arquivos` app `comercial` (= Propostas em PDF) → nota no histórico → download assinado (`proposta-pdf`).
+4. Na ficha, **Montar proposta** usa a mesma janela com a oportunidade: anexa e, se a etapa estava antes de Proposta,
+   move para Proposta (`moverEtapa`, que registra a mudança no histórico).

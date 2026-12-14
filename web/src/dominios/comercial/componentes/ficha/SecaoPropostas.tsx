@@ -5,7 +5,6 @@
 
 import { useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { chamarFuncaoBruta } from "@/lib/funcoesEdge";
 import { enviarArquivo, fmtTamanho } from "@/lib/arquivos/armazenamento";
 import type { Arquivo } from "@/lib/arquivos/armazenamento";
 import { supabase } from "@/lib/supabase";
@@ -17,20 +16,8 @@ import { Icone } from "@/components/ui/Icone";
 import { JanelaMotivo } from "@/components/ui/JanelaMotivo";
 import type { TomAviso } from "@/components/ui/Aviso";
 import type { Oportunidade } from "../../crm";
-
-/** Baixa a proposta já assinada pela Função Edge e entrega o arquivo ao navegador. */
-export async function baixarPropostaAssinada(arquivoId: string): Promise<void> {
-  const r = await chamarFuncaoBruta("proposta-pdf", { corpo: { arquivo_id: arquivoId } });
-  const blob = await r.blob();
-  const nome = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "proposta-MDC-assinada.pdf";
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = nome;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-}
+import { baixarPropostaAssinada } from "../../baixarProposta";
+import { MontarProposta } from "../MontarProposta";
 
 export function SecaoPropostas({
   o,
@@ -49,6 +36,7 @@ export function SecaoPropostas({
   const [enviando, setEnviando] = useState(false);
   const [baixando, setBaixando] = useState<string | null>(null);
   const [retirando, setRetirando] = useState<Arquivo | null>(null);
+  const [montando, setMontando] = useState(false);
   const ehAdmin = papel === "admin";
 
   async function anexar(arquivos: File[]) {
@@ -87,9 +75,15 @@ export function SecaoPropostas({
           <Icone nome="escudo" className="h-5 w-5" />
           Propostas em PDF (saem assinadas)
         </h2>
+        {podeOperar && o.etapa !== "ganho" && (
+          <button className="btn-primario" onClick={() => setMontando(true)}>
+            <Icone nome="documento" className="h-4 w-4" />
+            Montar proposta
+          </button>
+        )}
       </div>
       <p className="text-sm text-[var(--texto-suave)]">
-        Anexe a proposta montada em PDF. Ao baixar, ela sai com a assinatura digital do certificado da MDC (ICP-Brasil), que pode ser
+        Monte a proposta aqui (papel timbrado da MDC) ou anexe uma proposta feita fora, em PDF. Ao baixar, ela sai com a assinatura digital do certificado da MDC (ICP-Brasil), que pode ser
         conferida em validar.iti.gov.br. Cada download fica registrado no histórico.
       </p>
 
@@ -135,6 +129,18 @@ export function SecaoPropostas({
           ocupado={enviando}
           titulo={enviando ? "Anexando a proposta…" : "Arraste o PDF da proposta aqui ou clique para escolher"}
           dica="Só PDF. O arquivo anexado não muda; a assinatura é aplicada a cada download."
+        />
+      )}
+
+      {montando && (
+        <MontarProposta
+          oportunidade={o}
+          aoFechar={() => setMontando(false)}
+          aoConcluir={() => {
+            setMontando(false);
+            avisar("Proposta montada, anexada e baixada assinada pela MDC.");
+            aoMudar();
+          }}
         />
       )}
 

@@ -3,8 +3,8 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { useConsulta } from "@/lib/useConsulta";
 import { fmtData, fmtDataLocal } from "@/lib/formato/datas";
@@ -25,7 +25,12 @@ import { SecaoPropostas } from "@/dominios/comercial/componentes/ficha/SecaoProp
 import { hojeISO } from "@/lib/datas";
 
 export default function PaginaOportunidade() {
-  return <Ficha />;
+  // ?aba=contrato abre direto em "Proposta e contrato" (vindo da Proposta direta)
+  return (
+    <Suspense>
+      <Ficha />
+    </Suspense>
+  );
 }
 
 type Aba = "acompanhamento" | "contrato";
@@ -37,7 +42,7 @@ function Ficha() {
   const podeGerir = pode("comercial", "gerir");
   const { aviso, mostrar } = useAviso();
   const router = useRouter();
-  const [aba, setAba] = useState<Aba>("acompanhamento");
+  const [aba, setAba] = useState<Aba>(useSearchParams().get("aba") === "contrato" ? "contrato" : "acompanhamento");
   const consulta = useConsulta(useCallback(() => lerFicha(id, org.id), [id, org.id]));
   const acoes = useAcoesOportunidade(consulta.recarregar, mostrar);
   const hoje = hojeISO(org.fuso);

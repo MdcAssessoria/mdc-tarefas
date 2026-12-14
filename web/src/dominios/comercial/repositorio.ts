@@ -44,6 +44,9 @@ export interface NovaOportunidade {
   uf: string | null;
   origem: string;
   valor_mensal: number | null;
+  razao_social?: string | null;
+  /** Proposta direta (14/12/2026): já nasce em "Proposta", sem passar pelas etapas anteriores. */
+  etapa?: Extract<Etapa, "novo" | "proposta">;
 }
 
 export async function criarOportunidade(orgId: string, eu: string, d: NovaOportunidade): Promise<string> {

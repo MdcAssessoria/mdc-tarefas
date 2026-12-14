@@ -35,6 +35,7 @@ import { lerOportunidades } from "@/dominios/comercial/leituras";
 import { arquivarOportunidades } from "@/dominios/comercial/repositorio";
 import { TOM_ETAPA, diasDesde, estaAberta, nomeEtapa, nomeOrigem, retornoAtrasado, rotuloDias } from "@/dominios/comercial/rotulos";
 import { LimparFunil, NovaOportunidade } from "@/dominios/comercial/componentes/JanelasFunil";
+import { MontarProposta } from "@/dominios/comercial/componentes/MontarProposta";
 import { QuadroFunil } from "@/dominios/comercial/componentes/QuadroFunil";
 import { useAcoesOportunidade } from "@/dominios/comercial/componentes/useAcoesOportunidade";
 import { plural } from "@/lib/formato/numero";
@@ -71,7 +72,7 @@ function Funil() {
   const [resp, setResp] = useState("");
   const [origem, setOrigem] = useState("");
   const [atrasados, setAtrasados] = useState(false);
-  const [janela, setJanela] = useState<"novo" | "limpar" | null>(null);
+  const [janela, setJanela] = useState<"novo" | "proposta" | "limpar" | null>(null);
 
   const consulta = useConsulta(useCallback(() => lerOportunidades(org.id), [org.id]));
   const { recarregar } = consulta;
@@ -220,6 +221,12 @@ function Funil() {
               <button className="btn" onClick={() => setJanela("limpar")} title="Arquivar de uma vez as perdidas e as paradas">
                 <Icone nome="caixa" className="h-4 w-4" />
                 Limpar funil
+              </button>
+            )}
+            {podeOperar && (
+              <button className="btn" onClick={() => setJanela("proposta")} title="Montar a proposta sem passar pelas etapas do funil">
+                <Icone nome="documento" className="h-4 w-4" />
+                Proposta direta
               </button>
             )}
             {podeOperar && (
@@ -550,6 +557,9 @@ function Funil() {
             recarregar();
           }}
         />
+      )}
+      {janela === "proposta" && (
+        <MontarProposta aoFechar={() => setJanela(null)} aoConcluir={(id) => router.push(`/comercial/${id}?aba=contrato`)} />
       )}
       {janela === "novo" && <NovaOportunidade aoFechar={() => setJanela(null)} aoCriar={(id) => router.push(`/comercial/${id}`)} />}
     </div>

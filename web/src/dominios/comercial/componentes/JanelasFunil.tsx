@@ -1,21 +1,26 @@
 // Janelas do funil: cadastrar uma oportunidade e "Limpar funil" (arquivar de uma vez perdidas e paradas).
+// Nova oportunidade começa pelo CNPJ (14/12/2026): "Buscar dados" traz da Receita razão social, cidade, UF e situação.
 "use client";
 
 import Link from "next/link";
 import { useId, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { traduzirErro } from "@/lib/erros";
+import { CampoCnpj, ResumoCnpj } from "@/components/ui/CampoCnpj";
 import { Icone } from "@/components/ui/Icone";
+import type { DadosCnpj } from "@/lib/consultaCnpj";
 import { Modal } from "@/components/ui/Modal";
 import { ETAPAS, ORIGENS } from "../crm";
 import type { Etapa, Oportunidade } from "../crm";
 import { criarOportunidade } from "../repositorio";
+import { comDadosDaReceita } from "./MontarProposta";
 import { diasDesde, nomeEtapa, rotuloDias } from "../rotulos";
 
 export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (id: string) => void }) {
   const { org, eu } = useOrg();
   const [f, setF] = useState({
     empresa: "",
+    razao_social: "",
     contato_nome: "",
     whatsapp: "",
     email: "",
@@ -25,6 +30,7 @@ export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; 
     origem: "indicacao",
     valor_mensal: "",
   });
+  const [receita, setReceita] = useState<DadosCnpj | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const idForm = useId();
@@ -38,6 +44,7 @@ export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; 
     try {
       const id = await criarOportunidade(org.id, eu.user_id, {
         empresa: f.empresa.trim(),
+        razao_social: vazio(f.razao_social),
         contato_nome: vazio(f.contato_nome),
         whatsapp: vazio(f.whatsapp),
         email: vazio(f.email),
@@ -82,6 +89,17 @@ export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; 
       <form id={idForm} onSubmit={salvar} className="space-y-3">
         {/* computador: quatro campos por linha (a janela fica larga e baixa); celular: um embaixo do outro */}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2">
+            <CampoCnpj
+              valor={f.cnpj}
+              aoMudar={(v) => setF((x) => ({ ...x, cnpj: v }))}
+              aoCarregar={(r) => {
+                setReceita(r);
+                setF((x) => comDadosDaReceita(x, r));
+              }}
+              ajuda="Digite o CNPJ e clique em Buscar dados: a Receita preenche empresa, cidade e UF."
+            />
+          </div>
           <label className="campo sm:col-span-2">
             <span>Empresa *</span>
             <input required value={f.empresa} onChange={set("empresa")} placeholder="Nome pelo qual a empresa é conhecida" />
@@ -97,10 +115,6 @@ export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; 
           <label className="campo">
             <span>E-mail</span>
             <input type="email" value={f.email} onChange={set("email")} />
-          </label>
-          <label className="campo">
-            <span>CNPJ</span>
-            <input inputMode="numeric" value={f.cnpj} onChange={set("cnpj")} />
           </label>
           <label className="campo">
             <span>Cidade</span>
@@ -125,6 +139,7 @@ export function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; 
             <input inputMode="decimal" value={f.valor_mensal} onChange={set("valor_mensal")} placeholder="Ex.: 1.200,00" />
           </label>
         </div>
+        {receita && <ResumoCnpj d={receita} />}
         <p className="text-xs text-[var(--texto-suave)]">
           Quem preenche o Simulador de Regime entra no funil sozinho. O texto do contrato fica no{" "}
           <Link href="/comercial/modelo" className="underline">

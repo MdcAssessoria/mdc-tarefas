@@ -1172,7 +1172,24 @@ const INTERACOES = {
     await fecharComEsc(p);
     await dialogo.waitFor({ state: "detached", timeout: 3000 });
   },
-  "/comercial": (p) => abrirEFecharModal(p, "Limpar funil", "Limpar funil"),
+  "/comercial": async (p, foto) => {
+    await abrirEFecharModal(p, "Limpar funil", "Limpar funil");
+    // Proposta direta e Nova oportunidade (14/12/2026): abrem pelo CNPJ e não rolam de lado
+    for (const [botao, titulo] of [
+      ["Proposta direta", "Proposta direta"],
+      ["Nova oportunidade", "Nova oportunidade"],
+    ]) {
+      await p.getByRole("button", { name: botao, exact: true }).first().click();
+      const janela = p.getByRole("dialog", { name: titulo });
+      await janela.waitFor({ timeout: 3000 });
+      await janela.getByRole("button", { name: "Buscar dados" }).waitFor({ timeout: 3000 });
+      const lado = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      if (lado) throw new Error(`a janela "${titulo}" rola de lado`);
+      if (foto) await foto(titulo === "Proposta direta" ? "proposta-direta" : "nova-oportunidade");
+      await p.keyboard.press("Escape");
+      await janela.waitFor({ state: "detached", timeout: 3000 });
+    }
+  },
   "/licencas/contratos": async (p, foto) => {
     // 136: licenças só para consulta no HUB (o cadastro é no Ledgra); a faixa leva ao Ledgra e não há botão de criar
     await p.getByRole("link", { name: "Abrir no Ledgra" }).waitFor({ timeout: 5000 });
