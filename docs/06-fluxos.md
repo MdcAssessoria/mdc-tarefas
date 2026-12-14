@@ -292,3 +292,12 @@ sequenceDiagram
    `hub_arquivos` app `comercial` (= Propostas em PDF) → nota no histórico → download assinado (`proposta-pdf`).
 4. Na ficha, **Montar proposta** usa a mesma janela com a oportunidade: anexa e, se a etapa estava antes de Proposta,
    move para Proposta (`moverEtapa`, que registra a mudança no histórico).
+
+### 6.5.2 Caixa do cliente: balancete validado e lote pelo CNPJ (14/12/2026)
+
+- **Balancete validado (Fase B):** em Demonstrativos, publicar o mês (`portal_publicar_balancete`) chama em seguida a
+  Função `demonstrativo-pdf` (PDF oficial do mês) e `publicarNaCaixa` (`dominios/caixa/publicar.ts`) na área
+  `contabil` e competência do balancete; nome por `nomeDemonstrativoCaixa` ("(revisão N)" se o mês já estava na caixa).
+  Falha aqui não desfaz a publicação: a mensagem diz o motivo. Daí em diante segue a Caixa (aviso 139, SharePoint 141).
+- **Lote pelo CNPJ (Fase C):** `PublicarEmLote` lê o CNPJ do nome de cada arquivo (`cnpjNoNome`) e acha o cliente
+  (`clienteDoArquivo`: CNPJ igual, ou a raiz de um único cliente = "confira"); a equipe confere/troca e só então publica.

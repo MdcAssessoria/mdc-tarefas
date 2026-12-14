@@ -1172,6 +1172,16 @@ const INTERACOES = {
     await fecharComEsc(p);
     await dialogo.waitFor({ state: "detached", timeout: 3000 });
   },
+  // Caixa dos clientes › Enviar em lote pelo CNPJ (14/12/2026): a janela abre, tem área, competência e arquivos
+  "/atendimento/caixa": async (p, foto) => {
+    await p.getByRole("button", { name: "Enviar em lote pelo CNPJ" }).click();
+    const janela = p.getByRole("dialog", { name: "Enviar em lote pelo CNPJ" });
+    await janela.waitFor({ timeout: 3000 });
+    await janela.getByLabel("Competência").first().waitFor({ timeout: 3000 });
+    if (foto) await foto("lote");
+    await p.keyboard.press("Escape");
+    await janela.waitFor({ state: "detached", timeout: 3000 });
+  },
   "/comercial": async (p, foto) => {
     await abrirEFecharModal(p, "Limpar funil", "Limpar funil");
     // Proposta direta e Nova oportunidade (14/12/2026): abrem pelo CNPJ e não rolam de lado

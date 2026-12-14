@@ -73,3 +73,27 @@ export function pastas<T extends DocCaixa>(
 
 /** Documento da MDC ainda não aberto por esta pessoa. */
 export const ehNovo = (id: string, vistos: ReadonlySet<string>) => !vistos.has(id);
+
+// ---------------------------------------------------------------- lote pelo CNPJ (Fase C, 14/12/2026)
+
+/** CNPJ (14 dígitos) escrito no nome do arquivo, com ou sem pontuação; null se não houver. */
+export function cnpjNoNome(nome: string): string | null {
+  const m = /(\d{2})\.?(\d{3})\.?(\d{3})\/?(\d{4})-?(\d{2})/.exec(nome.replace(/_/g, " "));
+  return m ? m.slice(1).join("") : null;
+}
+
+export type Casamento<C> = { cliente: C | null; como: "cnpj" | "raiz" | "nenhum" };
+
+/**
+ * Cliente do arquivo pelo CNPJ do nome: igual = "cnpj"; sem igual, a mesma raiz (8 primeiros dígitos) de UM cliente só
+ * = "raiz" (filial sem cadastro próprio; a equipe confere); senão "nenhum". A equipe sempre confirma antes de publicar.
+ */
+export function clienteDoArquivo<C extends { cnpj?: string | null }>(nome: string, clientes: C[]): Casamento<C> {
+  const cnpj = cnpjNoNome(nome);
+  if (!cnpj) return { cliente: null, como: "nenhum" };
+  const dig = (c: C) => (c.cnpj ?? "").replace(/\D/g, "");
+  const igual = clientes.find((c) => dig(c) === cnpj);
+  if (igual) return { cliente: igual, como: "cnpj" };
+  const raiz = clientes.filter((c) => dig(c).slice(0, 8) === cnpj.slice(0, 8));
+  return raiz.length === 1 ? { cliente: raiz[0], como: "raiz" } : { cliente: null, como: "nenhum" };
+}

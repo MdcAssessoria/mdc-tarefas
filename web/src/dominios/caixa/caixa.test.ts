@@ -39,3 +39,33 @@ describe("caixa do cliente", () => {
     expect(ehNovo("b", new Set(["b"]))).toBe(false);
   });
 });
+
+describe("demonstrativos na caixa", () => {
+  it("nomeia o PDF do mês e numera as revisões", async () => {
+    const { nomeDemonstrativoCaixa } = await import("./publicar");
+    expect(nomeDemonstrativoCaixa("2026-11-01", [])).toBe("Demonstrativos contábeis 11-2026.pdf");
+    expect(nomeDemonstrativoCaixa("2026-11-01", ["Demonstrativos contábeis 11-2026.pdf", "DAS.pdf"])).toBe("Demonstrativos contábeis 11-2026 (revisão 1).pdf");
+  });
+});
+
+describe("lote pelo CNPJ", () => {
+  it("lê o CNPJ do nome do arquivo com ou sem pontuação", async () => {
+    const { cnpjNoNome } = await import("./caixa");
+    expect(cnpjNoNome("DAS 11-2026 26.255.288/0001-39.pdf")).toBe("26255288000139");
+    expect(cnpjNoNome("26255288000139_FGTS.pdf")).toBe("26255288000139");
+    expect(cnpjNoNome("folha novembro.pdf")).toBeNull();
+  });
+
+  it("casa pelo CNPJ, depois pela raiz de um cliente só", async () => {
+    const { clienteDoArquivo } = await import("./caixa");
+    const clientes = [
+      { id: "a", cnpj: "26.255.288/0001-39" },
+      { id: "b", cnpj: "07.591.430/0001-74" },
+      { id: "c", cnpj: "07.591.430/0003-36" },
+    ];
+    expect(clienteDoArquivo("26255288000139 DAS.pdf", clientes)).toEqual({ cliente: clientes[0], como: "cnpj" });
+    expect(clienteDoArquivo("26255288000200 DAS.pdf", clientes)).toEqual({ cliente: clientes[0], como: "raiz" });
+    expect(clienteDoArquivo("07591430000255 DAS.pdf", clientes).como).toBe("nenhum");
+    expect(clienteDoArquivo("DAS.pdf", clientes).como).toBe("nenhum");
+  });
+});

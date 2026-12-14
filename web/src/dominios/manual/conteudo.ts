@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.42", data: "14/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.43", data: "14/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -313,6 +313,10 @@ Conversas com os clientes pelo Portal do Cliente.
 
 **Pela tarefa (o caminho do dia a dia):** ao concluir uma tarefa de cliente que tem anexos, o HUB pergunta **Entregar ao cliente?** com os arquivos já marcados. Confirme e eles vão para a caixa do cliente, na área do setor da tarefa e na competência dela, com aviso a todas as pessoas do cliente. "Agora não" deixa os anexos só com a equipe (dá para entregar depois marcando "Mostrar ao cliente" no anexo).
 
+**Em lote pelo CNPJ:** com vários arquivos de clientes diferentes (ex.: as guias do mês), clique em **Enviar em lote pelo CNPJ**, escolha a área e a competência e arraste todos os arquivos. Cada arquivo precisa ter o CNPJ do cliente no nome (com ou sem pontuação). O HUB mostra a conferência: **Pelo CNPJ** (achou o cliente), **Pela raiz: confira** (achou só pela raiz do CNPJ, normalmente uma filial) ou **Sem cliente** (escolha o cliente na linha ou deixe de fora). Nada é publicado antes de você clicar em **Publicar**.
+
+**Balancete validado:** ao publicar um mês em **Demonstrativos**, o PDF oficial do mês (timbrado e assinado) entra sozinho na caixa do cliente, área **Contábil**, com o aviso e a cópia no SharePoint. Publicou de novo depois de corrigir? Entra como "(revisão 1)", "(revisão 2)"…
+
 **Cópia no SharePoint:** todo documento entregue ganha uma cópia no Arquivo do Ledgra (Clientes › RAZÃO - CNPJ › Portal › área › mês), em até 10 minutos. A coluna **SharePoint** abre a cópia; se não copiar, mostra o motivo e o botão **Tentar de novo**. O administrador confere a ligação em **Testar conexão**.
 
 **Acompanhar:** a coluna **Visto por** mostra quem do cliente já abriu cada documento e quando; **Aviso** mostra se a mensagem saiu. Em **Quem recebe os avisos** você ajusta o celular e os canais de cada pessoa. Documento errado: **Retirar** (só o administrador, com motivo).
@@ -444,6 +448,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.43 | 14/12/2026 | **Caixa do cliente**: **Enviar em lote pelo CNPJ** (vários arquivos de vários clientes, achados pelo CNPJ no nome, com conferência antes de publicar) e **balancete validado** em Demonstrativos vai sozinho para a caixa do cliente › Contábil. |
 | 2.42 | 14/12/2026 | **Proposta comercial — serviços adicionais**: consultoria de planejamento fiscal, contábil e gestão (mensal) e revisão tributária e auditoria com **honorários de êxito** (o que gera e o que não gera cobrança, glosa e prazo após o contrato). |
 | 2.41 | 14/12/2026 | **Proposta comercial**: seções novas **Tecnologia a seu favor** (o que o BI de Gestão mostra e como o Portal do Cliente acompanha as rotinas e entregas) e **Experiência** (importação e exportação, legislação de SP, MG, AM, RJ, PR, SC e RS, auditoria e revisão). |
 | 2.40 | 14/12/2026 | **Proposta comercial** com layout novo (capa, Quem somos, Diferenciais, Cultura e política de trabalho, Serviços, Investimento, Próximos passos e de acordo) e **Demais CNPJs da proposta**: várias empresas do grupo na mesma proposta, cada uma com o seu honorário e o total em destaque. |

@@ -29,6 +29,8 @@ import type { BalanceteReg, LinhaReg, ParecerReg } from "@/dominios/demonstrativ
 import { hojeISO, somarDias } from "@/lib/datas";
 import { fmtDataHora, mesExtenso } from "@/lib/formato/datas";
 import { nomeCliente } from "@/dominios/clientes/nome";
+import { nomeDemonstrativoCaixa, publicarNaCaixa } from "@/dominios/caixa/publicar";
+import { chamarFuncaoBruta } from "@/lib/funcoesEdge";
 import { Abas } from "@/components/ui/Abas";
 import { useAviso } from "@/components/ui/Aviso";
 import { CabecalhoPagina } from "@/components/ui/CabecalhoPagina";
@@ -135,11 +137,12 @@ function Detalhe() {
   if (!b) return <Esqueleto indicadores={4} linhas={6} />;
 
   /** Executa uma gravação com o botão ocupado, mostra o aviso e recarrega; erro vira mensagem em português. */
-  async function gravar(f: () => Promise<unknown>, ok?: string) {
+  /** Grava e mostra a mensagem; `ok` em função é lido depois de gravar (a mensagem depende do resultado). */
+  async function gravar(f: () => Promise<unknown>, ok?: string | (() => string)) {
     setOcupado(true);
     try {
       await f();
-      if (ok) mostrar(ok);
+      if (ok) mostrar(typeof ok === "function" ? ok() : ok);
       await carregar();
     } catch (e) {
       falhar(e);
@@ -167,10 +170,45 @@ function Detalhe() {
       });
       if (!segue) return;
     }
+    let caixa = "";
     await gravar(
-      async () => exigir(await supabase().rpc("portal_publicar_balancete", { p_balancete: b!.id, p_publicar: sim })),
-      sim ? "Publicado. Os usuários do cliente foram avisados no Portal." : "Voltou para rascunho; o cliente deixa de ver este mês.",
+      async () => {
+        exigir(await supabase().rpc("portal_publicar_balancete", { p_balancete: b!.id, p_publicar: sim }));
+        if (sim) caixa = await enviarParaCaixa();
+      },
+      sim ? () => `Publicado. Os usuários do cliente foram avisados no Portal.${caixa}` : "Voltou para rascunho; o cliente deixa de ver este mês.",
     );
+  }
+
+  /**
+   * Balancete validado vai também para a Caixa do cliente › Contábil (decisão do Edvaldo, 10/12/2026: "os dois"): o
+   * PDF oficial do mês (timbrado e assinado, Função demonstrativo-pdf) entra na caixa, com aviso ao cliente e cópia
+   * no SharePoint. Falhar aqui não desfaz a publicação: a mensagem diz o que faltou e a equipe publica à mão.
+   */
+  async function enviarParaCaixa(): Promise<string> {
+    try {
+      const r = await chamarFuncaoBruta("demonstrativo-pdf", { corpo: { balancete_id: b!.id, periodo: null } });
+      const pdf = await r.blob();
+      const { data } = await supabase()
+        .from("hub_arquivos")
+        .select("nome")
+        .eq("cliente_id", b!.cliente_id)
+        .eq("app", "caixa")
+        .eq("caixa_area", "contabil")
+        .eq("competencia", b!.competencia)
+        .is("retirado_em", null);
+      await publicarNaCaixa({
+        org: org.id,
+        cliente: b!.cliente_id,
+        area: "contabil",
+        competencia: b!.competencia,
+        arquivo: new Blob([pdf], { type: "application/pdf" }),
+        nome: nomeDemonstrativoCaixa(b!.competencia, (data ?? []).map((x) => x.nome)),
+      });
+      return " O PDF do mês foi para a Caixa do cliente › Contábil.";
+    } catch (e) {
+      return ` O PDF não foi para a Caixa do cliente (${traduzirErro(e)}); publique pela Caixa dos clientes.`;
+    }
   }
 
   /** Pergunta se a regra vale para todas as empresas ou só para esta; null = voltou sem escolher. */

@@ -30,8 +30,10 @@ import { Icone } from "@/components/ui/Icone";
 import { JanelaMotivo } from "@/components/ui/JanelaMotivo";
 import { Modal } from "@/components/ui/Modal";
 import { QuadroTabela } from "@/components/ui/QuadroTabela";
-import { AREAS_CAIXA, caminhoCaixa, competenciaBR, competenciaDoMes, mesAnterior, nomeArea } from "../caixa";
+import { AREAS_CAIXA, competenciaBR, competenciaDoMes, mesAnterior, nomeArea } from "../caixa";
 import type { AreaCaixa } from "../caixa";
+import { publicarNaCaixa } from "../publicar";
+import { PublicarEmLote } from "./PublicarEmLote";
 
 interface Doc {
   id: string;
@@ -70,8 +72,6 @@ interface AvisoFila {
   erro: string | null;
 }
 
-const BUCKET = "hub-arquivos";
-
 export function CaixaDosClientes() {
   const { org, clientes, pode, papel } = useOrg();
   const { aviso, mostrar } = useAviso();
@@ -79,6 +79,7 @@ export function CaixaDosClientes() {
   const [area, setArea] = useState<"" | AreaCaixa>("");
   const [busca, setBusca] = useState("");
   const [publicando, setPublicando] = useState(false);
+  const [lote, setLote] = useState(false);
   const [retirando, setRetirando] = useState<Doc | null>(null);
   const [contato, setContato] = useState<Pessoa | null>(null);
   const hoje = hojeISO();
@@ -162,54 +163,67 @@ export function CaixaDosClientes() {
         titulo="Caixa dos clientes"
         descricao="Documentos que a MDC deixa para cada cliente no Portal, por área e competência. Ao publicar, todas as pessoas do cliente recebem aviso no Portal, por e-mail e por WhatsApp."
         acoes={
-          cli && (
-            <>
-              <BotoesExportar
-                vazio={!lista.length}
-                avisar={mostrar}
-                montar={() => ({
-                  titulo: "Caixa do cliente",
-                  subtitulo: `${nomeCliente(cli)} · ${plural(lista.length, "documento")}`,
-                  arquivo: nomeArquivo("Caixa", nomeCliente(cli), hoje),
-                  paisagem: true,
-                  linhas: lista,
-                  colunas: [
-                    { titulo: "Documento", valor: (d: Doc) => d.nome, peso: 3, largura: 45 },
-                    { titulo: "Área", valor: (d: Doc) => nomeArea(d.caixa_area), peso: 1.2, largura: 18 },
-                    { titulo: "Competência", valor: (d: Doc) => competenciaBR(d.competencia), peso: 1, largura: 12 },
-                    {
-                      titulo: "Publicado",
-                      valor: (d: Doc) => fmtData((d.publicado_em ?? d.enviado_em).slice(0, 10)),
-                      peso: 1,
-                      largura: 12,
-                    },
-                    {
-                      titulo: "Visto por",
-                      valor: (d: Doc) =>
-                        vistosDe(d.id)
-                          .map((v) => nomePessoa(v.user_id))
-                          .join(", ") || "Ninguém ainda",
-                      peso: 2,
-                      largura: 30,
-                    },
-                  ],
-                })}
-              />
-              {podePublicar && (
-                <button className="btn-primario" onClick={() => setPublicando(true)}>
-                  <Icone nome="importar" className="h-4 w-4" />
-                  Publicar documentos
-                </button>
-              )}
-            </>
-          )
+          <>
+            {podePublicar && (
+              <button className="btn" onClick={() => setLote(true)} title="Vários arquivos, cada um com o CNPJ do cliente no nome">
+                <Icone nome="planilha" className="h-4 w-4" />
+                Enviar em lote pelo CNPJ
+              </button>
+            )}
+            {cli && (
+              <>
+                <BotoesExportar
+                  vazio={!lista.length}
+                  avisar={mostrar}
+                  montar={() => ({
+                    titulo: "Caixa do cliente",
+                    subtitulo: `${nomeCliente(cli)} · ${plural(lista.length, "documento")}`,
+                    arquivo: nomeArquivo("Caixa", nomeCliente(cli), hoje),
+                    paisagem: true,
+                    linhas: lista,
+                    colunas: [
+                      { titulo: "Documento", valor: (d: Doc) => d.nome, peso: 3, largura: 45 },
+                      { titulo: "Área", valor: (d: Doc) => nomeArea(d.caixa_area), peso: 1.2, largura: 18 },
+                      { titulo: "Competência", valor: (d: Doc) => competenciaBR(d.competencia), peso: 1, largura: 12 },
+                      {
+                        titulo: "Publicado",
+                        valor: (d: Doc) => fmtData((d.publicado_em ?? d.enviado_em).slice(0, 10)),
+                        peso: 1,
+                        largura: 12,
+                      },
+                      {
+                        titulo: "Visto por",
+                        valor: (d: Doc) =>
+                          vistosDe(d.id)
+                            .map((v) => nomePessoa(v.user_id))
+                            .join(", ") || "Ninguém ainda",
+                        peso: 2,
+                        largura: 30,
+                      },
+                    ],
+                  })}
+                />
+                {podePublicar && (
+                  <button className="btn-primario" onClick={() => setPublicando(true)}>
+                    <Icone nome="importar" className="h-4 w-4" />
+                    Publicar documentos
+                  </button>
+                )}
+              </>
+            )}
+          </>
         }
       />
       {aviso}
       <div className="cartao p-4">
         <label className="campo campo-largo">
           <span>Cliente</span>
-          <SelectComBusca valor={cliente} aoMudar={setCliente} placeholder="Digite o nome, código ou CNPJ…" opcoes={opcoesDeClientes(ativos)} />
+          <SelectComBusca
+            valor={cliente}
+            aoMudar={setCliente}
+            placeholder="Digite o nome, código ou CNPJ…"
+            opcoes={opcoesDeClientes(ativos)}
+          />
         </label>
       </div>
 
@@ -385,6 +399,21 @@ export function CaixaDosClientes() {
         </div>
       )}
 
+      {lote && (
+        <PublicarEmLote
+          org={org.id}
+          clientes={ativos}
+          hoje={hoje}
+          aoFechar={() => setLote(false)}
+          aoPublicar={(n, c) => {
+            setLote(false);
+            mostrar(
+              `${plural(n, "documento publicado", "documentos publicados")} em ${plural(c, "cliente", "clientes")}. Os avisos saem em alguns minutos.`,
+            );
+            consulta.recarregar();
+          }}
+        />
+      )}
       {publicando && cli && (
         <JanelaPublicar
           org={org.id}
@@ -458,29 +487,10 @@ function JanelaPublicar({
     if (!arquivos.length) return setErro("Escolha pelo menos um arquivo.");
     setOcupado(true);
     setErro("");
-    const sb = supabase();
     let feitos = 0;
     try {
       for (const f of arquivos) {
-        const caminho = caminhoCaixa(org, cliente, f.name, Date.now());
-        const up = await sb.storage.from(BUCKET).upload(caminho, f, { contentType: f.type || undefined });
-        if (up.error) throw up.error;
-        const { error } = await sb.from("hub_arquivos").insert({
-          org_id: org,
-          app: "caixa",
-          cliente_id: cliente,
-          nome: f.name,
-          caminho,
-          tamanho: f.size,
-          tipo: f.type || null,
-          visivel_cliente: true,
-          caixa_area: area,
-          competencia: competenciaDoMes(mes),
-        });
-        if (error) {
-          await sb.storage.from(BUCKET).remove([caminho]);
-          throw error;
-        }
+        await publicarNaCaixa({ org, cliente, area, competencia: competenciaDoMes(mes), arquivo: f, nome: f.name });
         feitos++;
       }
       aoPublicar(feitos);
