@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.39", data: "14/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.40", data: "14/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -333,7 +333,7 @@ Funil de vendas da MDC, leads e contratos com o cliente novo.
 
 **Nova oportunidade pelo CNPJ:** na janela **Nova oportunidade**, comece pelo CNPJ e clique em **Buscar dados**: a Receita preenche empresa, cidade e UF e mostra a situação cadastral e os sócios.
 
-**Proposta direta:** o botão **Proposta direta** (ao lado de Nova oportunidade) monta a proposta sem passar pelas etapas do funil. Busque o CNPJ, informe honorário, funcionários incluídos, implantação, início, validade e os serviços, e clique em **Gerar proposta**. A empresa entra no Comercial já na etapa **Proposta**, o PDF (papel timbrado da MDC, com o campo de de acordo do cliente) fica anexado à ficha e é baixado assinado pela MDC. **Ver prévia** baixa a minuta para conferir antes. Na ficha de uma oportunidade que já está no funil, **Montar proposta** (quadro Propostas em PDF) faz o mesmo e leva a oportunidade para Proposta.
+**Proposta direta:** o botão **Proposta direta** (ao lado de Nova oportunidade) monta a proposta sem passar pelas etapas do funil. Busque o CNPJ, inclua em **Demais CNPJs da proposta** as outras empresas ou filiais do grupo (cada uma com o seu honorário; a proposta mostra a tabela das empresas e o total), informe honorário, funcionários incluídos, implantação, início, validade e os serviços, e clique em **Gerar proposta**. A empresa entra no Comercial já na etapa **Proposta**, o PDF (capa da MDC, Quem somos, Diferenciais, Cultura e política de trabalho, Serviços incluídos, Investimento, Próximos passos e de acordo do cliente) fica anexado à ficha e é baixado assinado pela MDC. **Ver prévia** baixa a minuta para conferir antes. Na ficha de uma oportunidade que já está no funil, **Montar proposta** (quadro Propostas em PDF) faz o mesmo e leva a oportunidade para Proposta.
 
 **Propostas que saem assinadas:** na ficha da oportunidade, aba **Proposta e contrato**, o quadro **Propostas em PDF** recebe o PDF da proposta (arraste ou clique para escolher). O botão **Baixar assinada** entrega o PDF com a assinatura digital do certificado da MDC (ICP-Brasil) e um rodapé dizendo quem assinou e onde conferir (validar.iti.gov.br), igual ao PDF dos demonstrativos. O arquivo anexado não muda; cada download fica no histórico como "Proposta assinada". Sem certificado válido em Configurações, a proposta não sai. Só o administrador pode **Retirar** uma proposta (com motivo).
 
@@ -444,6 +444,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.40 | 14/12/2026 | **Proposta comercial** com layout novo (capa, Quem somos, Diferenciais, Cultura e política de trabalho, Serviços, Investimento, Próximos passos e de acordo) e **Demais CNPJs da proposta**: várias empresas do grupo na mesma proposta, cada uma com o seu honorário e o total em destaque. |
 | 2.39 | 14/12/2026 | **Comercial**: Nova oportunidade começa pelo **CNPJ** (Buscar dados na Receita); **Proposta direta** monta a proposta no papel timbrado da MDC sem passar pelo funil (entra já em Proposta, PDF anexado e assinado); **Montar proposta** na ficha da oportunidade. |
 | 2.38 | 11/12/2026 | **Escolher o cliente digitando**: nos campos de cliente/empresa (Novo processo societário, Ligar cliente, Acervo societário, Caixa dos clientes, Nova conversa, Vencimentos, Tarefas, Documentos societários, Auditoria fiscal e Importar demonstrativo) é só digitar parte do nome, o código do Domínio ou o CNPJ que a lista filtra na hora; setas e Enter escolhem e o X limpa. |
 | 2.37 | 11/12/2026 | **Caixa do cliente no SharePoint**: cada documento entregue ao cliente ganha uma cópia no Arquivo do Ledgra (pasta do cliente pelo CNPJ › Portal › área › mês). Coluna **SharePoint** na Caixa dos clientes e **Testar conexão** para o administrador. |

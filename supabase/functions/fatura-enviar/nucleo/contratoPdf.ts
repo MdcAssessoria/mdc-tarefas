@@ -122,8 +122,6 @@ export interface DadosContratoPdf {
   cabecalho?: string; // linha acima do texto (padrão "Contrato nº <número>")
   rotulos?: { parte: string; mdc: string }; // nomes das partes nas assinaturas (padrão CONTRATANTE / CONTRATADA)
   tituloArquivo?: string; // título nas propriedades do PDF
-  /** Proposta comercial: sem testemunhas nem rubricas, só o "de acordo" das duas partes. Padrão: contrato completo. */
-  semTestemunhas?: boolean;
 }
 
 export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array> {
@@ -315,7 +313,7 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
   const t1 = parte("TESTEMUNHA 1", "Nome:", ["CPF:"]);
   const t2 = parte("TESTEMUNHA 2", "Nome:", ["CPF:"]);
   const linhaPartes = Math.max(contratante.altura, contratada.altura);
-  const linhaTestemunhas = d.semTestemunhas ? -ACIMA : Math.max(t1.altura, t2.altura);
+  const linhaTestemunhas = Math.max(t1.altura, t2.altura);
 
   // o fecho ("E, por estarem de acordo…") e a linha de local e data vão para a mesma página das assinaturas
   const opFecho = (k: number): Opcoes => ({ antes: k === 0 ? 4 : 0 });
@@ -340,10 +338,8 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
   contratante.desenhar(ME);
   contratada.desenhar(ME + meia + 30);
   y -= linhaPartes + ACIMA;
-  if (!d.semTestemunhas) {
-    t1.desenhar(ME);
-    t2.desenhar(ME + meia + 30);
-  }
+  t1.desenhar(ME);
+  t2.desenhar(ME + meia + 30);
 
   const paginas = pdf.getPages();
   paginas.forEach((p, k) => {
@@ -362,7 +358,7 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
     text(linhaResponsavel("  ·  "), ME + w("Responsável técnico: ", 7.2, b), 39, 7.2, f, VERDE);
     const pg = `Página ${k + 1} de ${paginas.length}`;
     text(pg, W - MD - w(pg, 7.2, f), 50, 7.2, f, SUAVE);
-    if (k < paginas.length - 1 && !d.semTestemunhas) {
+    if (k < paginas.length - 1) {
       const rub = "Rubricas: ________  ________";
       text(rub, W - MD - w(rub, 7.2, f), 72, 7.2, f, SUAVE);
     }

@@ -286,9 +286,9 @@ sequenceDiagram
    preenche razão social, empresa (fantasia), cidade, UF, e-mail e telefone vazios; o `ResumoCnpj` mostra situação e sócios.
 2. **Proposta direta** (botão na tela Comercial) abre `MontarProposta` sem oportunidade: dados do cliente pelo CNPJ,
    honorário, funcionários, implantação, 13º, início, validade, serviços e observações (`dominios/comercial/proposta.ts`,
-   `textoProposta`, com teste).
+   `linhasInvestimento`, `honorarioTotal`, `outras_empresas` = demais CNPJs com o honorário de cada um, com teste).
 3. **Gerar proposta**: `criarOportunidade(..., etapa: "proposta")` (insert direto: o gatilho `crm_op_etapa` só age no
-   update; só "novo" ou "proposta" são aceitos pelo tipo) → PDF por `gerarContratoPdf(..., semTestemunhas)` → anexo
+   update; só "novo" ou "proposta" são aceitos pelo tipo) → PDF por `gerarPropostaPdf` (`propostaPdf.ts`: capa, quem somos, diferenciais, cultura e combinados, escopo, investimento com a tabela dos CNPJs, passos e de acordo; textos institucionais em `APRESENTACAO_MDC`) → anexo
    `hub_arquivos` app `comercial` (= Propostas em PDF) → nota no histórico → download assinado (`proposta-pdf`).
 4. Na ficha, **Montar proposta** usa a mesma janela com a oportunidade: anexa e, se a etapa estava antes de Proposta,
    move para Proposta (`moverEtapa`, que registra a mudança no histórico).

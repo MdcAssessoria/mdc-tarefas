@@ -3,7 +3,8 @@
 //    Receita, a oportunidade nasce já em "Proposta" e a proposta fica anexada a ela;
 //  - na ficha de uma oportunidade que já está no funil (Proposta e contrato › Montar proposta): anexa a proposta e
 //    leva a oportunidade para "Proposta" se ela ainda estava antes.
-// O PDF sai no papel timbrado da MDC (contratoPdf, sem testemunhas) e é baixado já assinado pela MDC (proposta-pdf).
+// O PDF tem layout próprio (propostaPdf: capa, quem somos, diferenciais, cultura, escopo, investimento e de acordo) e
+// é baixado já assinado pela MDC (proposta-pdf).
 "use client";
 
 import { useId, useState } from "react";
@@ -20,11 +21,11 @@ import { CampoCnpj, ResumoCnpj } from "@/components/ui/CampoCnpj";
 import { ColunaFormulario, ColunasFormulario } from "@/components/ui/ColunasFormulario";
 import { Icone } from "@/components/ui/Icone";
 import { Modal } from "@/components/ui/Modal";
-import { gerarContratoPdf } from "../contratoPdf";
 import { ORIGENS, SERVICOS_PADRAO } from "../crm";
 import type { Oportunidade } from "../crm";
-import { pendenciasProposta, propostaInicial, textoProposta, validadeAte } from "../proposta";
-import type { DadosProposta } from "../proposta";
+import { honorarioTotal, pendenciasProposta, propostaInicial, validadeAte } from "../proposta";
+import { gerarPropostaPdf } from "../propostaPdf";
+import type { DadosProposta, EmpresaProposta } from "../proposta";
 import { atualizarOportunidade, criarOportunidade, moverEtapa, registrarAtividade } from "../repositorio";
 import { baixarPropostaAssinada } from "../baixarProposta";
 
@@ -75,6 +76,59 @@ export function comDadosDaReceita<T extends { empresa: string; razao_social: str
   };
 }
 
+type LinhaEmpresa = EmpresaProposta & { chave: number };
+let proxChave = 1;
+
+/** Demais CNPJs da proposta (grupo, filiais): cada um com busca na Receita e o honorário dele. */
+function OutrasEmpresas({ lista, aoMudar }: { lista: LinhaEmpresa[]; aoMudar: (l: LinhaEmpresa[]) => void }) {
+  const mudar = (chave: number, campos: Partial<EmpresaProposta>) => aoMudar(lista.map((e) => (e.chave === chave ? { ...e, ...campos } : e)));
+  return (
+    <fieldset className="space-y-3 rounded-lg border border-[var(--borda)] p-3">
+      <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-[var(--marca)]">
+        <Icone nome="ramificacao" className="h-4 w-4" />
+        Demais CNPJs da proposta
+      </legend>
+      {lista.length === 0 && (
+        <p className="text-xs text-[var(--texto-suave)]">
+          Grupo com mais de uma empresa ou filial? Inclua cada CNPJ com o honorário dele. A proposta mostra a tabela das empresas e o total.
+        </p>
+      )}
+      {lista.map((e, k) => (
+        <div key={e.chave} className="space-y-2 rounded-md bg-[var(--fundo)] p-2">
+          <div className="flex items-center justify-between">
+            <b className="text-xs text-[var(--texto-suave)]">CNPJ adicional {k + 1}</b>
+            <button type="button" className="btn" onClick={() => aoMudar(lista.filter((x) => x.chave !== e.chave))}>
+              <Icone nome="lixeira" className="h-4 w-4" />
+              Tirar
+            </button>
+          </div>
+          <CampoCnpj
+            valor={e.cnpj}
+            aoMudar={(v) => mudar(e.chave, { cnpj: v })}
+            aoCarregar={(r) => mudar(e.chave, { razao_social: r.razaoSocial, cidade: r.municipio ?? e.cidade, uf: r.uf ?? e.uf })}
+            ajuda="Buscar dados traz a razão social, a cidade e a UF."
+          />
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <label className="campo">
+              <span>Razão social *</span>
+              <input value={e.razao_social} onChange={(ev) => mudar(e.chave, { razao_social: ev.target.value })} />
+            </label>
+            <CampoReais rotulo="Honorário (R$/mês)" valor={e.honorario_mensal} aoMudar={(n) => mudar(e.chave, { honorario_mensal: n })} />
+          </div>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn self-start"
+        onClick={() => aoMudar([...lista, { chave: proxChave++, cnpj: "", razao_social: "", cidade: "", uf: "", honorario_mensal: 0 }])}
+      >
+        <Icone nome="mais" className="h-4 w-4" />
+        Incluir CNPJ
+      </button>
+    </fieldset>
+  );
+}
+
 export function MontarProposta({
   oportunidade,
   aoFechar,
@@ -95,35 +149,25 @@ export function MontarProposta({
   const [ocupado, setOcupado] = useState<"previa" | "gerar" | null>(null);
   const idForm = useId();
   const direta = !oportunidade;
+  const [outras, setOutras] = useState<LinhaEmpresa[]>([]);
+  // a proposta leva os demais CNPJs sem a chave de tela
+  const dados = (): DadosProposta => ({ ...d, outras_empresas: outras.map(({ chave: _c, ...e }) => e) });
   const set = <K extends keyof DadosProposta>(k: K, v: DadosProposta[K]) => setD((x) => ({ ...x, [k]: v }));
   const txt = (k: keyof DadosProposta) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value as never);
   const inteiro = (k: keyof DadosProposta, min = 0) => (e: React.ChangeEvent<HTMLInputElement>) =>
     set(k, Math.max(min, Math.round(Number(e.target.value) || 0)) as never);
   const servicos = [...SERVICOS_PADRAO, ...d.servicos.filter((s) => !SERVICOS_PADRAO.includes(s))];
 
-  async function pdf(rascunho: boolean) {
-    const ate = validadeAte(d, hoje);
-    return gerarContratoPdf({
-      texto: textoProposta(d, hoje),
-      numero: "",
-      cabecalho: `Proposta comercial  ·  válida até ${ate.slice(8, 10)}/${ate.slice(5, 7)}/${ate.slice(0, 4)}`,
-      contratante: { nome: (d.razao_social || d.empresa).trim(), representante: d.contato.trim(), documento: d.cnpj },
-      logo: await carregarLogo(org.logo_url),
-      rascunho,
-      rotulos: { parte: "DE ACORDO DO CLIENTE", mdc: "MDC ASSESSORIA" },
-      tituloArquivo: `Proposta comercial — ${(d.razao_social || d.empresa).trim()}`,
-      semTestemunhas: true,
-    });
-  }
+  const pdf = async () => gerarPropostaPdf(dados(), hoje, await carregarLogo(org.logo_url));
   const nomePdf = () => `${nomeArquivo("Proposta", (d.empresa || d.razao_social).split(" ").slice(0, 3).join(" "), hoje)}.pdf`;
 
   async function previa() {
-    const p = pendenciasProposta(d);
+    const p = pendenciasProposta(dados());
     if (p.length) return setErro(p.join(" "));
     setOcupado("previa");
     setErro(null);
     try {
-      baixarBytes(await pdf(true), nomePdf());
+      baixarBytes(await pdf(), nomePdf());
     } catch (e) {
       setErro(traduzirErro(e));
     } finally {
@@ -133,7 +177,7 @@ export function MontarProposta({
 
   async function gerar(e: React.FormEvent) {
     e.preventDefault();
-    const p = pendenciasProposta(d);
+    const p = pendenciasProposta(dados());
     if (p.length) return setErro(p.join(" "));
     setOcupado("gerar");
     setErro(null);
@@ -151,14 +195,14 @@ export function MontarProposta({
           cidade: vazio(d.cidade),
           uf: vazio(d.uf.toUpperCase()),
           origem,
-          valor_mensal: d.honorario_mensal,
+          valor_mensal: honorarioTotal(dados()),
           etapa: "proposta",
         });
       } else {
         if (["novo", "contato", "reuniao"].includes(oportunidade!.etapa)) await moverEtapa(id, "proposta");
-        await atualizarOportunidade(id, { valor_mensal: d.honorario_mensal });
+        await atualizarOportunidade(id, { valor_mensal: honorarioTotal(dados()) });
       }
-      const bytes = await pdf(false);
+      const bytes = await pdf();
       const arq = await enviarArquivo(new File([bytes as BlobPart], nomePdf(), { type: "application/pdf" }), {
         org: org.id,
         app: "comercial",
@@ -166,7 +210,7 @@ export function MontarProposta({
       });
       await registrarAtividade({ id } as Oportunidade, {
         tipo: "nota",
-        texto: `Proposta montada no HUB${direta ? " (proposta direta)" : ""}: honorário ${brl(d.honorario_mensal)}/mês, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
+        texto: `Proposta montada no HUB${direta ? " (proposta direta)" : ""}: honorário ${brl(honorarioTotal(dados()))}/mês${outras.length ? ` (${outras.length + 1} CNPJs: ${[d.cnpj, ...outras.map((e) => e.cnpj)].filter(Boolean).join(", ")})` : ""}, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
         quando: "",
       });
       // baixa já assinada; se a assinatura falhar, a proposta continua anexada e pode ser baixada na ficha
@@ -266,10 +310,11 @@ export function MontarProposta({
                 </label>
               )}
             </div>
+            <OutrasEmpresas lista={outras} aoMudar={setOutras} />
           </ColunaFormulario>
           <ColunaFormulario>
             <div className="grid gap-2 sm:grid-cols-2">
-              <CampoReais rotulo="Honorário mensal (R$)" valor={d.honorario_mensal} aoMudar={(n) => set("honorario_mensal", n)} obrigatorio />
+              <CampoReais rotulo={outras.length ? "Honorário do CNPJ principal (R$/mês)" : "Honorário mensal (R$)"} valor={d.honorario_mensal} aoMudar={(n) => set("honorario_mensal", n)} obrigatorio />
               <label className="campo">
                 <span>Dia do vencimento</span>
                 <input type="number" min={1} max={28} value={d.vencimento_dia} onChange={inteiro("vencimento_dia", 1)} />
@@ -292,7 +337,16 @@ export function MontarProposta({
                 <span>Validade da proposta (dias)</span>
                 <input type="number" min={1} value={d.validade_dias} onChange={inteiro("validade_dias", 1)} />
               </label>
+              <label className="campo">
+                <span>Documentos do cliente até o dia</span>
+                <input type="number" min={1} max={28} value={d.prazo_documentos} onChange={inteiro("prazo_documentos", 1)} />
+              </label>
             </div>
+            {outras.length > 0 && (
+              <p className="rounded-md bg-[var(--fundo)] p-2 text-sm">
+                Honorário mensal total ({outras.length + 1} CNPJs): <b className="text-[var(--marca)]">{brl(honorarioTotal(dados()))}</b>
+              </p>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="h-4 w-4 accent-[var(--marca)]" checked={d.decimo_terceiro} onChange={(e) => set("decimo_terceiro", e.target.checked)} />
               Cobrar 13º honorário em dezembro

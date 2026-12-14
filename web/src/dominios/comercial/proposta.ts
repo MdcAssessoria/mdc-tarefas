@@ -1,13 +1,23 @@
-// Proposta comercial montada no HUB (pedido do Edvaldo, 14/12/2026): honorários, serviços, implantação, início e
-// validade viram um texto no papel timbrado da MDC (mesmo layout do contrato, contratoPdf.ts) e o PDF é anexado à
-// oportunidade como proposta; ao baixar, sai assinado pela MDC (Função proposta-pdf). Serve para a "Proposta direta"
-// (empresa nova, já entra no funil em Proposta) e para a oportunidade que já está no funil. Funções puras, testadas.
+// Proposta comercial montada no HUB (pedido do Edvaldo, 14/12/2026): dados da proposta, valores de partida,
+// pendências, linhas do investimento e os textos institucionais da MDC (quem somos, diferenciais, cultura e
+// combinados). O PDF é desenhado em propostaPdf.ts. Funções puras, testadas em proposta.test.ts.
+// Textos institucionais: revise aqui quando mudar algo da MDC (uma fonte só para todas as propostas).
 import { primeiroDiaDoProximoMes, somarDias } from "@/lib/datas";
 import { brl } from "@/lib/formato/moeda";
 import { plural } from "@/lib/formato/numero";
+import { cnpjValido, soDigitos } from "@/lib/documento";
 import { IDENTIDADE_MDC } from "@/lib/identidade";
 import { SERVICOS_PADRAO, valorExtenso } from "./crm";
 import type { Oportunidade } from "./crm";
+
+/** Outro CNPJ que entra na mesma proposta (grupo econômico, filial), com o honorário dele. */
+export interface EmpresaProposta {
+  cnpj: string;
+  razao_social: string;
+  cidade: string;
+  uf: string;
+  honorario_mensal: number;
+}
 
 export interface DadosProposta {
   empresa: string; // nome pelo qual a empresa é conhecida (funil)
@@ -25,10 +35,13 @@ export interface DadosProposta {
   taxa_implantacao: number;
   parcelas_implantacao: number;
   decimo_terceiro: boolean;
+  prazo_documentos: number; // dia do mês para o cliente enviar os documentos
   inicio: string; // AAAA-MM-DD
   validade_dias: number;
   servicos: string[];
   observacoes: string;
+  /** Demais CNPJs da proposta (14/12/2026); o principal é o dos campos acima. */
+  outras_empresas: EmpresaProposta[];
 }
 
 /** Valores de partida: os da oportunidade (quando já existe) e os padrões da MDC. */
@@ -49,16 +62,28 @@ export function propostaInicial(hoje: string, o?: Oportunidade | null): DadosPro
     taxa_implantacao: 0,
     parcelas_implantacao: 1,
     decimo_terceiro: true,
+    prazo_documentos: 5,
     inicio: primeiroDiaDoProximoMes(hoje),
     validade_dias: 15,
     servicos: SERVICOS_PADRAO.slice(0, 6),
     observacoes: "",
+    outras_empresas: [],
   };
 }
 
-const dataBr = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
-const dataExtenso = (iso: string) =>
-  new Date(iso + "T12:00:00Z").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** Soma do honorário de todos os CNPJs da proposta. */
+export const honorarioTotal = (d: DadosProposta) =>
+  Math.round((d.honorario_mensal + d.outras_empresas.reduce((a, e) => a + (e.honorario_mensal || 0), 0)) * 100) / 100;
+
+/** Todos os CNPJs da proposta, o principal primeiro (para a tabela "Empresas atendidas"). */
+export function empresasDaProposta(d: DadosProposta): EmpresaProposta[] {
+  return [
+    { cnpj: d.cnpj, razao_social: (d.razao_social || d.empresa).trim(), cidade: d.cidade, uf: d.uf, honorario_mensal: d.honorario_mensal },
+    ...d.outras_empresas,
+  ];
+}
+
+export const dataBr = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
 /** O que falta para gerar a proposta (vazio = pode gerar). */
 export function pendenciasProposta(d: DadosProposta): string[] {
@@ -69,55 +94,99 @@ export function pendenciasProposta(d: DadosProposta): string[] {
   if (!(d.validade_dias >= 1)) p.push("Informe a validade da proposta em dias.");
   if (!d.inicio) p.push("Informe o início previsto.");
   if (d.taxa_implantacao > 0 && !(d.parcelas_implantacao >= 1)) p.push("Informe em quantas parcelas sai a implantação.");
+  const vistos = new Set([soDigitos(d.cnpj)].filter(Boolean));
+  d.outras_empresas.forEach((e, k) => {
+    const n = `CNPJ adicional ${k + 1}`;
+    if (!cnpjValido(e.cnpj)) p.push(`${n}: CNPJ inválido.`);
+    else if (vistos.has(soDigitos(e.cnpj))) p.push(`${n}: CNPJ repetido na proposta.`);
+    else vistos.add(soDigitos(e.cnpj));
+    if (!e.razao_social.trim()) p.push(`${n}: informe a razão social.`);
+  });
   return p;
 }
 
 export const validadeAte = (d: DadosProposta, hoje: string) => somarDias(hoje, Math.max(1, Math.round(d.validade_dias)));
 
-/** Texto da proposta no markdown simples que o contratoPdf desenha (# título, ## seção, - item, **negrito**). */
-export function textoProposta(d: DadosProposta, hoje: string): string {
-  const nome = (d.razao_social || d.empresa).trim();
-  const doc = d.cnpj.trim() ? ` (CNPJ ${d.cnpj.trim()})` : "";
-  const contato = d.contato.trim() ? `, aos cuidados de **${d.contato.trim()}.**` : ".";
-  const v = (x: number) => `**${brl(x)}** (${valorExtenso(x)})`;
-  const l: string[] = [
-    "# Proposta de prestação de serviços contábeis",
-    "",
-    `Preparada para **${nome}**${doc}${contato} Abaixo, o escopo dos serviços e as condições comerciais da ${IDENTIDADE_MDC.nomeComercial}.`,
-    "",
-    "## 1. Serviços incluídos",
-    ...d.servicos.filter((s) => s.trim()).map((s) => `- ${s.trim()}`),
-    "",
-    "## 2. Investimento",
-    `- Honorário mensal de ${v(d.honorario_mensal)}, com vencimento todo dia ${d.vencimento_dia} do mês seguinte ao da prestação dos serviços e reajuste anual pelo IPCA (IBGE).`,
+export interface LinhaInvestimento {
+  rotulo: string;
+  valor: string;
+  detalhe: string;
+}
+
+/** Linhas da tabela de investimento; a primeira é sempre o honorário mensal (vai em destaque). */
+export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
+  const total = honorarioTotal(d);
+  const varias = d.outras_empresas.length > 0;
+  const l: LinhaInvestimento[] = [
+    {
+      rotulo: varias ? "Honorário mensal total" : "Honorário mensal",
+      valor: brl(total),
+      detalhe: `${valorExtenso(total)}; reajuste anual pelo IPCA (IBGE)`,
+    },
   ];
   if (d.funcionarios_incluidos > 0)
-    l.push(
-      `- O honorário inclui o departamento pessoal de até **${plural(d.funcionarios_incluidos, "funcionário", "funcionários")}**` +
-        (d.valor_funcionario_adicional > 0 ? ` e cada funcionário adicional acrescenta **${brl(d.valor_funcionario_adicional)}** por mês.` : " no mês."),
-    );
-  else if (d.valor_funcionario_adicional > 0)
-    l.push(`- Departamento pessoal: **${brl(d.valor_funcionario_adicional)}** por funcionário ao mês.`);
+    l.push({
+      rotulo: "Departamento pessoal",
+      valor: `até ${plural(d.funcionarios_incluidos, "funcionário", "funcionários")}`,
+      detalhe: "incluídos no honorário mensal",
+    });
+  if (d.valor_funcionario_adicional > 0)
+    l.push({
+      rotulo: d.funcionarios_incluidos > 0 ? "Funcionário adicional" : "Por funcionário",
+      valor: `${brl(d.valor_funcionario_adicional)}/mês`,
+      detalhe: d.funcionarios_incluidos > 0 ? "por funcionário acima do incluído" : "folha, eSocial e encargos de cada funcionário",
+    });
   if (d.taxa_implantacao > 0) {
     const n = Math.max(1, Math.round(d.parcelas_implantacao));
-    l.push(
-      `- Taxa de implantação de ${v(d.taxa_implantacao)}` +
-        (n > 1 ? `, em ${n} parcelas de **${brl(Math.round((d.taxa_implantacao / n) * 100) / 100)}** cada.` : ", em parcela única."),
-    );
+    l.push({
+      rotulo: "Implantação",
+      valor: brl(d.taxa_implantacao),
+      detalhe: n > 1 ? `em ${n} parcelas de ${brl(Math.round((d.taxa_implantacao / n) * 100) / 100)}` : "em parcela única",
+    });
   }
-  if (d.decimo_terceiro) l.push("- Em dezembro é cobrado o 13º honorário, no mesmo valor do honorário mensal.");
-  l.push("", "## 3. Início e validade");
-  l.push(`- Início previsto dos serviços em **${dataBr(d.inicio)}**`);
-  l.push(`- Esta proposta vale até **${dataBr(validadeAte(d, hoje))}**`);
-  if (d.observacoes.trim()) {
-    l.push("", "## 4. Observações");
-    for (const p of d.observacoes.split("\n").map((s) => s.trim()).filter(Boolean)) l.push(p, "");
-  }
-  l.push("", `## ${d.observacoes.trim() ? 5 : 4}. Próximos passos`);
-  l.push(
-    "Com o de acordo desta proposta, enviamos o contrato de prestação de serviços para assinatura e iniciamos a implantação, com a lista de documentos e acessos necessários.",
-    "",
-    `${IDENTIDADE_MDC.cidadeUf}, ${dataExtenso(hoje)}.`,
-  );
-  return l.join("\n");
+  l.push({
+    rotulo: "13º honorário",
+    valor: d.decimo_terceiro ? brl(total) : "não cobrado",
+    detalhe: d.decimo_terceiro ? "em dezembro, pelo fechamento anual e obrigações do exercício" : "sem cobrança adicional em dezembro",
+  });
+  return l;
 }
+
+/** Textos institucionais da proposta (fonte: qualificações da MDC). */
+export const APRESENTACAO_MDC = {
+  quemSomos: [
+    `A ${IDENTIDADE_MDC.nomeComercial}, de ${IDENTIDADE_MDC.cidadeUf}, presta assessoria contábil, tributária e de gestão financeira a indústrias, prestadores de serviço e grupos empresariais em São Paulo e Minas Gerais.`,
+    `Sob a direção do contador ${IDENTIDADE_MDC.responsavelTecnico.nome} (CRC ${IDENTIDADE_MDC.responsavelTecnico.crc}), combinamos planejamento tributário ativo, recuperação de créditos e tecnologia própria para que cada decisão da sua empresa seja tomada com cálculo e base legal.`,
+  ],
+  areas: [
+    { titulo: "Contábil", texto: "Escrituração, balancetes, demonstrações e controladoria" },
+    { titulo: "Fiscal e tributário", texto: "Apurações, obrigações, regimes e planejamento" },
+    { titulo: "Pessoal", texto: "Folha, eSocial, férias, rescisões e encargos" },
+    { titulo: "Gestão financeira", texto: "BI, fluxo de caixa e indicadores do negócio" },
+  ],
+  diferenciais: [
+    { titulo: "Planejamento tributário ativo", texto: "Comparamos regimes, simulamos os cenários da Reforma Tributária para 2027 e antecipamos as mudanças da lei antes que virem custo." },
+    { titulo: "Recuperação de créditos", texto: "Processo estruturado para revisar a apuração, retificar as declarações e compensar o que foi pago a mais." },
+    { titulo: "Tecnologia própria", texto: "Sistemas e BI desenvolvidos pela MDC, com Portal do Cliente para acompanhar rotinas e documentos em tempo real." },
+    { titulo: "Fundamentação", texto: "Todo número entregue vem com o cálculo de origem e a base legal. Sem tese solta." },
+    { titulo: "Atendimento de perto", texto: "O sócio participa diretamente das decisões tributárias da sua empresa." },
+    { titulo: "Experiência em SP e MG", texto: "Indústria, serviços, logística e grupos com filiais, incluindo regimes especiais de ICMS em Minas Gerais." },
+  ],
+  cultura: [
+    { titulo: "Prazo é compromisso", texto: "Calendário de obrigações e guias enviado com antecedência. Nenhuma entrega fica para a última hora." },
+    { titulo: "Transparência", texto: "No Portal do Cliente você vê o que está a fazer, em andamento e entregue, com protocolo de quem entregou e quando." },
+    { titulo: "Linguagem clara", texto: "Explicamos o impacto de cada obrigação e de cada mudança na sua empresa, de forma direta e sem jargão." },
+    { titulo: "Sigilo e proteção de dados", texto: "Informações tratadas com acesso restrito e registro, conforme a LGPD." },
+  ],
+  combinados: (d: DadosProposta) => [
+    `Documentos do mês enviados pela sua empresa até o dia ${d.prazo_documentos} do mês seguinte`,
+    "Guias e relatórios entregues pelo Portal do Cliente, com aviso por e-mail e WhatsApp",
+    "Atendimento por WhatsApp, e-mail e reuniões agendadas com o responsável de cada área",
+    "Mudanças de lei que afetam a sua empresa comunicadas por nós, sem você precisar perguntar",
+  ],
+  passos: (d: DadosProposta) => [
+    { titulo: "De acordo", texto: "Aprovação desta proposta" },
+    { titulo: "Contrato", texto: "Assinatura e envio dos documentos e acessos" },
+    { titulo: "Implantação", texto: `Início dos serviços em ${dataBr(d.inicio)}` },
+  ],
+};
