@@ -23,7 +23,7 @@ import { Icone } from "@/components/ui/Icone";
 import { Modal } from "@/components/ui/Modal";
 import { ORIGENS, SERVICOS_PADRAO } from "../crm";
 import type { Oportunidade } from "../crm";
-import { honorarioTotal, pendenciasProposta, propostaInicial, validadeAte } from "../proposta";
+import { honorarioTotal, investimentoMensal, pendenciasProposta, propostaInicial, validadeAte } from "../proposta";
 import { gerarPropostaPdf } from "../propostaPdf";
 import type { DadosProposta, EmpresaProposta } from "../proposta";
 import { atualizarOportunidade, criarOportunidade, moverEtapa, registrarAtividade } from "../repositorio";
@@ -195,12 +195,12 @@ export function MontarProposta({
           cidade: vazio(d.cidade),
           uf: vazio(d.uf.toUpperCase()),
           origem,
-          valor_mensal: honorarioTotal(dados()),
+          valor_mensal: investimentoMensal(dados()),
           etapa: "proposta",
         });
       } else {
         if (["novo", "contato", "reuniao"].includes(oportunidade!.etapa)) await moverEtapa(id, "proposta");
-        await atualizarOportunidade(id, { valor_mensal: honorarioTotal(dados()) });
+        await atualizarOportunidade(id, { valor_mensal: investimentoMensal(dados()) });
       }
       const bytes = await pdf();
       const arq = await enviarArquivo(new File([bytes as BlobPart], nomePdf(), { type: "application/pdf" }), {
@@ -210,7 +210,7 @@ export function MontarProposta({
       });
       await registrarAtividade({ id } as Oportunidade, {
         tipo: "nota",
-        texto: `Proposta montada no HUB${direta ? " (proposta direta)" : ""}: honorário ${brl(honorarioTotal(dados()))}/mês${outras.length ? ` (${outras.length + 1} CNPJs: ${[d.cnpj, ...outras.map((e) => e.cnpj)].filter(Boolean).join(", ")})` : ""}, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
+        texto: `Proposta montada no HUB${direta ? " (proposta direta)" : ""}: investimento ${brl(investimentoMensal(dados()))}/mês${d.revisao_ativa ? ` + revisão tributária com ${d.exito_percentual}% de êxito` : ""}${outras.length ? ` (${outras.length + 1} CNPJs: ${[d.cnpj, ...outras.map((e) => e.cnpj)].filter(Boolean).join(", ")})` : ""}, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
         quando: "",
       });
       // baixa já assinada; se a assinatura falhar, a proposta continua anexada e pode ser baixada na ficha
@@ -382,6 +382,45 @@ export function MontarProposta({
                   Incluir
                 </button>
               </div>
+            </fieldset>
+            <fieldset className="space-y-2 rounded-lg border border-[var(--borda)] p-3">
+              <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-[var(--marca)]">
+                <Icone nome="tendencia" className="h-4 w-4" />
+                Serviços adicionais
+              </legend>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" className="h-4 w-4 accent-[var(--marca)]" checked={d.consultoria_ativa} onChange={(e) => set("consultoria_ativa", e.target.checked)} />
+                Planejamento fiscal, contábil e gestão (consultoria mensal)
+              </label>
+              {d.consultoria_ativa && (
+                <div className="grid gap-2 pl-6 sm:grid-cols-2">
+                  <CampoReais rotulo="Valor da consultoria (R$/mês)" valor={d.consultoria_valor} aoMudar={(n) => set("consultoria_valor", n)} obrigatorio />
+                  <label className="campo">
+                    <span>Horas por semana</span>
+                    <input type="number" min={0} value={d.consultoria_horas} onChange={inteiro("consultoria_horas")} />
+                  </label>
+                </div>
+              )}
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" className="h-4 w-4 accent-[var(--marca)]" checked={d.revisao_ativa} onChange={(e) => set("revisao_ativa", e.target.checked)} />
+                Revisão tributária e auditoria (honorários de êxito)
+              </label>
+              {d.revisao_ativa && (
+                <div className="grid gap-2 pl-6 sm:grid-cols-3">
+                  <label className="campo">
+                    <span>Êxito (%)</span>
+                    <input type="number" min={1} max={50} value={d.exito_percentual} onChange={inteiro("exito_percentual", 1)} />
+                  </label>
+                  <label className="campo">
+                    <span>Redução de carga (meses)</span>
+                    <input type="number" min={1} value={d.exito_meses_reducao} onChange={inteiro("exito_meses_reducao", 1)} />
+                  </label>
+                  <label className="campo">
+                    <span>Após o contrato (meses)</span>
+                    <input type="number" min={0} value={d.exito_meses_cauda} onChange={inteiro("exito_meses_cauda")} />
+                  </label>
+                </div>
+              )}
             </fieldset>
             <label className="campo">
               <span>Observações (entram na proposta)</span>

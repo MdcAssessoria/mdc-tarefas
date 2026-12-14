@@ -42,6 +42,14 @@ export interface DadosProposta {
   observacoes: string;
   /** Demais CNPJs da proposta (14/12/2026); o principal é o dos campos acima. */
   outras_empresas: EmpresaProposta[];
+  // serviços adicionais (14/12/2026): consultoria de planejamento e gestão (mensal) e revisão tributária (êxito)
+  consultoria_ativa: boolean;
+  consultoria_valor: number;
+  consultoria_horas: number; // horas por semana
+  revisao_ativa: boolean;
+  exito_percentual: number;
+  exito_meses_reducao: number; // meses de redução de carga que entram no êxito
+  exito_meses_cauda: number; // meses após o fim do contrato em que o êxito continua devido
 }
 
 /** Valores de partida: os da oportunidade (quando já existe) e os padrões da MDC. */
@@ -68,8 +76,19 @@ export function propostaInicial(hoje: string, o?: Oportunidade | null): DadosPro
     servicos: SERVICOS_PADRAO.slice(0, 6),
     observacoes: "",
     outras_empresas: [],
+    consultoria_ativa: false,
+    consultoria_valor: 0,
+    consultoria_horas: 8,
+    revisao_ativa: false,
+    exito_percentual: 15,
+    exito_meses_reducao: 12,
+    exito_meses_cauda: 24,
   };
 }
+
+/** Investimento mensal: assessoria contábil de todos os CNPJs + consultoria, quando contratada. */
+export const investimentoMensal = (d: DadosProposta) =>
+  Math.round((honorarioTotal(d) + (d.consultoria_ativa ? d.consultoria_valor : 0)) * 100) / 100;
 
 /** Soma do honorário de todos os CNPJs da proposta. */
 export const honorarioTotal = (d: DadosProposta) =>
@@ -94,6 +113,8 @@ export function pendenciasProposta(d: DadosProposta): string[] {
   if (!(d.validade_dias >= 1)) p.push("Informe a validade da proposta em dias.");
   if (!d.inicio) p.push("Informe o início previsto.");
   if (d.taxa_implantacao > 0 && !(d.parcelas_implantacao >= 1)) p.push("Informe em quantas parcelas sai a implantação.");
+  if (d.consultoria_ativa && !(d.consultoria_valor > 0)) p.push("Informe o valor mensal da consultoria de planejamento e gestão.");
+  if (d.revisao_ativa && !(d.exito_percentual > 0 && d.exito_percentual <= 50)) p.push("Informe o percentual de êxito da revisão tributária (até 50%).");
   const vistos = new Set([soDigitos(d.cnpj)].filter(Boolean));
   d.outras_empresas.forEach((e, k) => {
     const n = `CNPJ adicional ${k + 1}`;
@@ -117,13 +138,22 @@ export interface LinhaInvestimento {
 export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
   const total = honorarioTotal(d);
   const varias = d.outras_empresas.length > 0;
+  const mensal = investimentoMensal(d);
   const l: LinhaInvestimento[] = [
     {
-      rotulo: varias ? "Honorário mensal total" : "Honorário mensal",
-      valor: brl(total),
-      detalhe: `${valorExtenso(total)}; reajuste anual pelo IPCA (IBGE)`,
+      rotulo: d.consultoria_ativa ? "Investimento mensal total" : varias ? "Honorário mensal total" : "Honorário mensal",
+      valor: brl(mensal),
+      detalhe: `${valorExtenso(mensal)}; reajuste anual pelo IPCA (IBGE)`,
     },
   ];
+  if (d.consultoria_ativa) {
+    l.push({ rotulo: "Assessoria contábil", valor: `${brl(total)}/mês`, detalhe: varias ? "todos os CNPJs relacionados" : "contábil, fiscal e pessoal" });
+    l.push({
+      rotulo: "Planejamento e gestão",
+      valor: `${brl(d.consultoria_valor)}/mês`,
+      detalhe: d.consultoria_horas > 0 ? `consultoria, cerca de ${plural(d.consultoria_horas, "hora", "horas")} por semana` : "consultoria mensal",
+    });
+  }
   if (d.funcionarios_incluidos > 0)
     l.push({
       rotulo: "Departamento pessoal",
@@ -144,10 +174,18 @@ export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
       detalhe: n > 1 ? `em ${n} parcelas de ${brl(Math.round((d.taxa_implantacao / n) * 100) / 100)}` : "em parcela única",
     });
   }
+  if (d.revisao_ativa)
+    l.push({
+      rotulo: "Revisão tributária",
+      valor: `${String(d.exito_percentual).replace(".", ",")}% de êxito`,
+      detalhe: "só sobre o que for efetivamente aproveitado; sem resultado, sem cobrança",
+    });
   l.push({
     rotulo: "13º honorário",
     valor: d.decimo_terceiro ? brl(total) : "não cobrado",
-    detalhe: d.decimo_terceiro ? "em dezembro, pelo fechamento anual e obrigações do exercício" : "sem cobrança adicional em dezembro",
+    detalhe: d.decimo_terceiro
+      ? `em dezembro, pelo fechamento anual e obrigações do exercício${d.consultoria_ativa ? " (só da assessoria contábil)" : ""}`
+      : "sem cobrança adicional em dezembro",
   });
   return l;
 }
@@ -225,6 +263,79 @@ export const APRESENTACAO_MDC = {
     "Atendimento por WhatsApp, e-mail e reuniões agendadas com o responsável de cada área",
     "Mudanças de lei que afetam a sua empresa comunicadas por nós, sem você precisar perguntar",
   ],
+  // serviços adicionais, em versão resumida (base: texto do Edvaldo de 14/12/2026)
+  consultoria: [
+    {
+      titulo: "Planejamento fiscal",
+      itens: [
+        "Simulação anual do regime por CNPJ, já com a transição para CBS e IBS a partir de 2027",
+        "Mapa de créditos de PIS/Cofins (STJ, Tema 779), ICMS e IPI, incluindo CIAP e energia",
+        "Remuneração dos sócios: pró-labore, lucros e JCP",
+        "Calendário tributário com a projeção dos desembolsos no caixa",
+      ],
+    },
+    {
+      titulo: "Planejamento contábil",
+      itens: [
+        "Plano de contas e centros de custo por estabelecimento",
+        "Custos integrados à escrituração e valorização do estoque",
+        "CPC 16, 25 e 27 aplicados, com conciliação mensal",
+        "Fechamento mensal com checklist e responsável por etapa",
+      ],
+    },
+    {
+      titulo: "Gestão da empresa",
+      itens: [
+        "Orçamento anual com o realizado × orçado mês a mês",
+        "DRE gerencial com margem de contribuição, ponto de equilíbrio e EBITDA",
+        "Fluxo de caixa projetado e capital de giro",
+        "Reunião mensal com a direção e plano de ação",
+      ],
+    },
+  ],
+  revisao: [
+    {
+      titulo: "1. Auditoria de conformidade",
+      itens: [
+        "Situação fiscal de todos os CNPJs (e-CAC, PGFN, SEFAZ e município)",
+        "Cruzamento XML × EFD ICMS/IPI × EFD-Contribuições × ECD/ECF × DCTFWeb × eSocial",
+        "Conferência de saldos, obrigações entregues e folha",
+      ],
+    },
+    {
+      titulo: "2. Revisão dos últimos 5 anos",
+      itens: [
+        "Tributos pagos a maior e créditos não aproveitados (CTN, art. 168; Lei 9.430/96, art. 74)",
+        "Classificação fiscal (NCM, CFOP, CST) e reflexos nas alíquotas",
+        "Teses controvertidas só com o grau de risco e a sua aprovação por escrito",
+      ],
+    },
+    {
+      titulo: "Entregas",
+      itens: [
+        "Relatório de achados por risco, com valor e base legal",
+        "Parecer com oportunidades e passivos",
+        "Plano de correção e de recuperação por prioridade",
+      ],
+    },
+  ],
+  exito: (d: DadosProposta) => ({
+    gera: [
+      "Crédito compensado (DCTFWeb ou PER/DCOMP) ou aproveitado na escrituração",
+      "Restituição ou ressarcimento efetivamente recebido",
+      `Redução do tributo corrente nos ${d.exito_meses_reducao} meses seguintes à implantação`,
+      "Cobrado à medida do aproveitamento, nunca antecipado sobre o valor identificado",
+    ],
+    naoGera: [
+      "Sem resultado, não há cobrança",
+      "Passivos encontrados não geram êxito: a regularização é orçada à parte, com denúncia espontânea quando couber (CTN, art. 138)",
+      "Teses judiciais só pelo jurídico parceiro, com êxito após o trânsito em julgado e a efetiva utilização",
+    ],
+    notas: [
+      "Glosa ou não homologação: a MDC faz a defesa administrativa sem custo adicional e devolve ou abate o honorário da parte glosada em definitivo (Lei 9.430/96, art. 74, §5º; a multa isolada de 50% foi afastada pelo STF, Tema 736).",
+      `Fim do contrato: o êxito continua devido sobre créditos identificados pela MDC e aproveitados em até ${d.exito_meses_cauda} meses.`,
+    ],
+  }),
   passos: (d: DadosProposta) => [
     { titulo: "De acordo", texto: "Aprovação desta proposta" },
     { titulo: "Contrato", texto: "Assinatura e envio dos documentos e acessos" },

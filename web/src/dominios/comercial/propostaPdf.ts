@@ -283,6 +283,49 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
   }
   y -= 20;
 
+  // Serviços adicionais (consultoria e revisão tributária), em colunas com faixa verde no topo
+  const blocoColunas = (nome: string, resumo: string, cols: { titulo: string; itens: string[] }[]) => {
+    const n = cols.length;
+    const lcol = (LU - 10 * (n - 1)) / n;
+    const altCol = (c: { titulo: string; itens: string[] }) =>
+      alturaParagrafo(c.titulo, lcol - 24, 9.5, b, 12.5) + c.itens.reduce((a, it) => a + alturaParagrafo(it, lcol - 34, 8.5, f, 12) + 5, 0) + 26;
+    const alt = Math.max(...cols.map(altCol));
+    const altResumo = alturaParagrafo(resumo, LU - 32, 9, f, 13.5);
+    garantir(34 + altResumo + 14 + alt);
+    page.drawRectangle({ x: M, y: y - 30, width: LU, height: 30, color: VERDE });
+    page.drawRectangle({ x: M, y: y - 32, width: LU, height: 2, color: DOURADO });
+    texto(nome, M + 16, y - 19.5, 11.5, b, BRANCO);
+    y -= 44;
+    y -= paragrafo(resumo, M + 16, y, LU - 32, { size: 9, lh: 13.5, cor: SUAVE }) + 10;
+    cols.forEach((c, k) => {
+      const x = M + k * (lcol + 10);
+      page.drawRectangle({ x, y: y - alt, width: lcol, height: alt, color: CREME });
+      page.drawRectangle({ x, y: y - 2.5, width: lcol, height: 2.5, color: DOURADO });
+      let yy = y - 10;
+      yy -= paragrafo(c.titulo, x + 12, yy, lcol - 24, { size: 9.5, font: b, cor: VERDE, lh: 12.5 }) + 6;
+      for (const it of c.itens) {
+        page.drawCircle({ x: x + 15, y: yy - 6, size: 1.8, color: DOURADO_ESC });
+        yy -= paragrafo(it, x + 22, yy, lcol - 34, { size: 8.5, lh: 12 }) + 5;
+      }
+    });
+    y -= alt + 22;
+  };
+  if (d.consultoria_ativa || d.revisao_ativa) {
+    titulo("Serviços adicionais", "Planejamento, gestão e revisão");
+    if (d.consultoria_ativa)
+      blocoColunas(
+        "Planejamento fiscal, contábil e gestão da empresa",
+        "Consultoria mensal para decidir com antecedência: regime e créditos, contabilidade que mostra o resultado de cada unidade e gestão com orçamento, indicadores e plano de ação.",
+        APRESENTACAO_MDC.consultoria,
+      );
+    if (d.revisao_ativa)
+      blocoColunas(
+        "Revisão tributária e auditoria",
+        "Primeiro conferimos se está tudo em dia; depois revisamos os últimos 5 anos em busca de pagamentos a maior e créditos não aproveitados. A remuneração é só sobre o resultado.",
+        APRESENTACAO_MDC.revisao,
+      );
+  }
+
   // 05 Investimento: valor em destaque + tabela
   const linhas = linhasInvestimento(d);
   // colunas da tabela: rótulo | valor | detalhe
@@ -349,6 +392,32 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
     y -= alt + 10;
   }
   y -= 16;
+
+  // Honorários de êxito (revisão tributária): o que gera e o que não gera cobrança
+  if (d.revisao_ativa) {
+    const ex = APRESENTACAO_MDC.exito(d);
+    const lcol = (LU - 12) / 2;
+    const altLista = (l: string[]) => l.reduce((a, it) => a + alturaParagrafo(it, lcol - 34, 8.5, f, 12) + 5, 0) + 36;
+    const altEx = Math.max(altLista(ex.gera), altLista(ex.naoGera));
+    const altNotas = ex.notas.reduce((a, n) => a + alturaParagrafo(n, LU - 16, 8.5, f, 12) + 6, 0);
+    garantir(70 + altEx + altNotas + 30);
+    titulo("Honorários de êxito", `${String(d.exito_percentual).replace(".", ",")}% sobre o resultado efetivo`);
+    const coluna = (x: number, cab: string, itens: string[], corCab: RGB, sinal: "+" | "-") => {
+      page.drawRectangle({ x, y: y - altEx, width: lcol, height: altEx, borderColor: BORDA, borderWidth: 0.8, color: BRANCO });
+      page.drawRectangle({ x, y: y - 24, width: lcol, height: 24, color: corCab });
+      texto(cab, x + 12, y - 16, 8.5, b, BRANCO);
+      let yy = y - 34;
+      for (const it of itens) {
+        texto(sinal, x + 12, yy - 9, 10, b, sinal === "+" ? DOURADO_ESC : SUAVE);
+        yy -= paragrafo(it, x + 22, yy, lcol - 34, { size: 8.5, lh: 12 }) + 5;
+      }
+    };
+    coluna(M, "GERA HONORÁRIO", ex.gera, VERDE, "+");
+    coluna(M + lcol + 12, "NÃO GERA HONORÁRIO", ex.naoGera, SUAVE, "-");
+    y -= altEx + 12;
+    for (const n of ex.notas) y -= paragrafo(n, M + 8, y, LU - 16, { size: 8.5, lh: 12, cor: SUAVE }) + 6;
+    y -= 20;
+  }
 
   // 06 Próximos passos (linha do tempo) + de acordo
   const passos = APRESENTACAO_MDC.passos(d);

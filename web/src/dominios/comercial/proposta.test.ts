@@ -1,6 +1,6 @@
 // Testes da proposta comercial montada no HUB (pendências, validade, investimento e PDF).
 import { describe, expect, it } from "vitest";
-import { APRESENTACAO_MDC, empresasDaProposta, honorarioTotal, linhasInvestimento, pendenciasProposta, propostaInicial, validadeAte } from "./proposta";
+import { APRESENTACAO_MDC, empresasDaProposta, honorarioTotal, investimentoMensal, linhasInvestimento, pendenciasProposta, propostaInicial, validadeAte } from "./proposta";
 import { gerarPropostaPdf } from "./propostaPdf";
 
 const HOJE = "2026-12-14";
@@ -61,6 +61,17 @@ describe("proposta comercial", () => {
     expect(empresasDaProposta(d).map((e) => e.honorario_mensal)).toEqual([1500, 800, 0, 0]);
   });
 
+  it("consultoria soma no investimento mensal; revisão entra como êxito e não soma", () => {
+    const d = { ...propostaInicial(HOJE), empresa: "Acme", honorario_mensal: 3000, consultoria_ativa: true, consultoria_valor: 5000, revisao_ativa: true };
+    expect(investimentoMensal(d)).toBe(8000);
+    const l = linhasInvestimento(d);
+    expect(l.map((x) => x.rotulo)).toEqual(["Investimento mensal total", "Assessoria contábil", "Planejamento e gestão", "Revisão tributária", "13º honorário"]);
+    expect(l[3].valor).toBe("15% de êxito");
+    expect(l[4].valor).toMatch(/3\.000,00/);
+    expect(pendenciasProposta({ ...d, consultoria_valor: 0 })).toContain("Informe o valor mensal da consultoria de planejamento e gestão.");
+    expect(APRESENTACAO_MDC.exito({ ...d, exito_meses_cauda: 18 }).notas[1]).toContain("18 meses");
+  });
+
   it("gera o PDF (capa + páginas internas)", async () => {
     const d = {
       ...propostaInicial(HOJE),
@@ -69,6 +80,9 @@ describe("proposta comercial", () => {
       honorario_mensal: 1500,
       observacoes: "Teste.",
       outras_empresas: [{ cnpj: "11.222.333/0002-62", razao_social: "ACME FILIAL", cidade: "Extrema", uf: "MG", honorario_mensal: 800 }],
+      consultoria_ativa: true,
+      consultoria_valor: 5000,
+      revisao_ativa: true,
     };
     const bytes = await gerarPropostaPdf(d, HOJE, null);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
