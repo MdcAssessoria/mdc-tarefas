@@ -1098,6 +1098,39 @@ export type Database = {
           },
         ];
       };
+      crm_propostas: {
+        Row: {
+          arquivo_id: string
+          criado_em: string
+          criado_por: string | null
+          dados: Json
+          id: string
+          oportunidade_id: string
+          org_id: string
+          versao: number
+        }
+        Insert: {
+          arquivo_id: string
+          criado_em?: string
+          criado_por?: string | null
+          dados: Json
+          id?: string
+          oportunidade_id: string
+          org_id: string
+          versao: number
+        }
+        Update: {
+          arquivo_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          dados?: Json
+          id?: string
+          oportunidade_id?: string
+          org_id?: string
+          versao?: number
+        }
+        Relationships: []
+      }
       crm_oportunidades: {
         Row: {
           arquivado_em: string | null;

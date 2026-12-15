@@ -23,7 +23,9 @@ import { Icone } from "@/components/ui/Icone";
 import { Modal } from "@/components/ui/Modal";
 import { ORIGENS, SERVICOS_PADRAO } from "../crm";
 import type { Oportunidade } from "../crm";
-import { honorarioTotal, investimentoMensal, pendenciasProposta, propostaInicial, validadeAte } from "../proposta";
+import { honorarioTotal, investimentoMensal, pendenciasProposta, propostaInicial, propostaSalva, validadeAte } from "../proposta";
+import { gravarPropostaMontada } from "../propostasMontadas";
+import type { PropostaMontada } from "../propostasMontadas";
 import { gerarPropostaPdf } from "../propostaPdf";
 import type { DadosProposta, EmpresaProposta } from "../proposta";
 import { atualizarOportunidade, criarOportunidade, moverEtapa, registrarAtividade } from "../repositorio";
@@ -131,17 +133,20 @@ function OutrasEmpresas({ lista, aoMudar }: { lista: LinhaEmpresa[]; aoMudar: (l
 
 export function MontarProposta({
   oportunidade,
+  revisando,
   aoFechar,
   aoConcluir,
 }: {
   /** Sem oportunidade = proposta direta (cria a oportunidade já em "Proposta"). */
   oportunidade?: Oportunidade | null;
+  /** Editar uma proposta já gerada (142): abre com os dados dela e grava como versão nova. */
+  revisando?: PropostaMontada | null;
   aoFechar: () => void;
   aoConcluir: (id: string) => void;
 }) {
   const { org, eu } = useOrg();
   const hoje = hojeISO();
-  const [d, setD] = useState<DadosProposta>(() => propostaInicial(hoje, oportunidade));
+  const [d, setD] = useState<DadosProposta>(() => (revisando ? propostaSalva(hoje, revisando.dados) : propostaInicial(hoje, oportunidade)));
   const [origem, setOrigem] = useState("indicacao");
   const [receita, setReceita] = useState<DadosCnpj | null>(null);
   const [extra, setExtra] = useState("");
@@ -149,7 +154,9 @@ export function MontarProposta({
   const [ocupado, setOcupado] = useState<"previa" | "gerar" | null>(null);
   const idForm = useId();
   const direta = !oportunidade;
-  const [outras, setOutras] = useState<LinhaEmpresa[]>([]);
+  const [outras, setOutras] = useState<LinhaEmpresa[]>(() =>
+    (revisando?.dados.outras_empresas ?? []).map((e) => ({ ...e, chave: proxChave++ })),
+  );
   // a proposta leva os demais CNPJs sem a chave de tela
   const dados = (): DadosProposta => ({ ...d, outras_empresas: outras.map(({ chave: _c, ...e }) => e) });
   const set = <K extends keyof DadosProposta>(k: K, v: DadosProposta[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -159,7 +166,9 @@ export function MontarProposta({
   const servicos = [...SERVICOS_PADRAO, ...d.servicos.filter((s) => !SERVICOS_PADRAO.includes(s))];
 
   const pdf = async () => gerarPropostaPdf(dados(), hoje, await carregarLogo(org.logo_url));
-  const nomePdf = () => `${nomeArquivo("Proposta", (d.empresa || d.razao_social).split(" ").slice(0, 3).join(" "), hoje)}.pdf`;
+  const versao = revisando ? revisando.versao + 1 : null;
+  const nomePdf = () =>
+    `${nomeArquivo("Proposta", (d.empresa || d.razao_social).split(" ").slice(0, 3).join(" "), hoje)}${versao ? ` v${versao}` : ""}.pdf`;
 
   async function previa() {
     const p = pendenciasProposta(dados());
@@ -208,9 +217,10 @@ export function MontarProposta({
         app: "comercial",
         ref: id,
       });
+      const v = await gravarPropostaMontada(org.id, id, arq.id, dados());
       await registrarAtividade({ id } as Oportunidade, {
         tipo: "nota",
-        texto: `Proposta montada no HUB${direta ? " (proposta direta)" : ""}: investimento ${brl(investimentoMensal(dados()))}/mês${d.revisao_ativa ? ` + revisão tributária com ${d.exito_percentual}% de êxito` : ""}${outras.length ? ` (${outras.length + 1} CNPJs: ${[d.cnpj, ...outras.map((e) => e.cnpj)].filter(Boolean).join(", ")})` : ""}, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
+        texto: `${revisando ? `Proposta revisada (versão ${v})` : `Proposta montada no HUB${direta ? " (proposta direta)" : ""}`}: investimento ${brl(investimentoMensal(dados()))}/mês${d.revisao_ativa ? ` + revisão tributária com ${d.exito_percentual}% de êxito` : ""}${outras.length ? ` (${outras.length + 1} CNPJs: ${[d.cnpj, ...outras.map((e) => e.cnpj)].filter(Boolean).join(", ")})` : ""}, válida até ${validadeAte(d, hoje).split("-").reverse().join("/")}.`,
         quando: "",
       });
       // baixa já assinada; se a assinatura falhar, a proposta continua anexada e pode ser baixada na ficha
@@ -224,11 +234,13 @@ export function MontarProposta({
 
   return (
     <Modal
-      titulo={direta ? "Proposta direta" : "Montar proposta"}
+      titulo={direta ? "Proposta direta" : revisando ? `Editar proposta (gera a versão ${versao})` : "Montar proposta"}
       descricao={
         direta
           ? "Monte a proposta sem passar pelas etapas do funil. A empresa entra no Comercial já em “Proposta”, com o PDF anexado e assinado pela MDC."
-          : "A proposta sai no papel timbrado da MDC, fica anexada à oportunidade e é baixada assinada digitalmente."
+          : revisando
+            ? `Abre com os dados da versão ${revisando.versao}. Ao gravar, sai um PDF novo assinado pela MDC; a versão anterior fica no histórico da ficha.`
+            : "A proposta sai no papel timbrado da MDC, fica anexada à oportunidade e é baixada assinada digitalmente."
       }
       aoFechar={aoFechar}
       largura="6xl"
@@ -250,7 +262,7 @@ export function MontarProposta({
           </button>
           <button type="submit" form={idForm} className="btn-primario" disabled={!!ocupado}>
             <Icone nome="documento" className="h-4 w-4" />
-            {ocupado === "gerar" ? "Gerando…" : "Gerar proposta"}
+            {ocupado === "gerar" ? "Gerando…" : revisando ? "Gravar e baixar assinada" : "Gerar proposta"}
           </button>
         </>
       }

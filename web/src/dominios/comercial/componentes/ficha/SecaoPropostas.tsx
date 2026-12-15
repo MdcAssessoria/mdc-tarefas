@@ -1,9 +1,12 @@
 // Ficha da oportunidade › Propostas em PDF (migração 115, 23/11/2026): a proposta montada fora do HUB é anexada aqui
 // e, ao baixar, sai assinada digitalmente com o certificado A1 da MDC (Função Edge proposta-pdf), como o PDF do
 // demonstrativo. O arquivo guardado não muda; cada download assinado fica no histórico da oportunidade.
+// Proposta montada no HUB (142) mostra a versão e, com a oportunidade aberta, "Editar" na última versão: abre com os
+// dados dela e grava uma versão nova (PDF novo, baixado assinado); as anteriores ficam como "substituída".
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useConsulta } from "@/lib/useConsulta";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { enviarArquivo, fmtTamanho } from "@/lib/arquivos/armazenamento";
 import type { Arquivo } from "@/lib/arquivos/armazenamento";
@@ -18,6 +21,8 @@ import type { TomAviso } from "@/components/ui/Aviso";
 import type { Oportunidade } from "../../crm";
 import { baixarPropostaAssinada } from "../../baixarProposta";
 import { MontarProposta } from "../MontarProposta";
+import { listarPropostasMontadas, propostaEditavel } from "../../propostasMontadas";
+import type { PropostaMontada } from "../../propostasMontadas";
 
 export function SecaoPropostas({
   o,
@@ -37,6 +42,16 @@ export function SecaoPropostas({
   const [baixando, setBaixando] = useState<string | null>(null);
   const [retirando, setRetirando] = useState<Arquivo | null>(null);
   const [montando, setMontando] = useState(false);
+  const [editando, setEditando] = useState<PropostaMontada | null>(null);
+  // as propostas montadas no HUB, por arquivo; recarrega quando a lista de PDFs muda
+  const chaveLista = propostas.map((p) => p.id).join(",");
+  const montadas = useConsulta(
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chaveLista força a releitura quando entra um PDF novo
+    useCallback(() => listarPropostasMontadas(o.id), [o.id, chaveLista]),
+  );
+  const porArquivo = new Map((montadas.dados ?? []).map((m) => [m.arquivo_id, m]));
+  const ultimaVersao = Math.max(0, ...(montadas.dados ?? []).map((m) => m.versao));
+  const aberta = propostaEditavel(o.etapa);
   const ehAdmin = papel === "admin";
 
   async function anexar(arquivos: File[]) {
@@ -75,7 +90,7 @@ export function SecaoPropostas({
           <Icone nome="escudo" className="h-5 w-5" />
           Propostas em PDF (saem assinadas)
         </h2>
-        {podeOperar && o.etapa !== "ganho" && (
+        {podeOperar && aberta && (
           <button className="btn-primario" onClick={() => setMontando(true)}>
             <Icone nome="documento" className="h-4 w-4" />
             Montar proposta
@@ -100,12 +115,24 @@ export function SecaoPropostas({
                 <p className="truncate text-sm font-medium" title={p.nome}>
                   {p.nome}
                 </p>
-                <p className="text-xs text-[var(--texto-suave)]">
-                  Anexada em {fmtDataHora(p.enviado_em)}
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--texto-suave)]">
+                  {porArquivo.has(p.id) ? "Montada" : "Anexada"} em {fmtDataHora(p.enviado_em)}
                   {p.tamanho ? ` · ${fmtTamanho(p.tamanho)}` : ""}
+                  {porArquivo.has(p.id) &&
+                    (porArquivo.get(p.id)!.versao === ultimaVersao ? (
+                      <span className="chip bg-emerald-50 text-emerald-800">Versão {porArquivo.get(p.id)!.versao} · atual</span>
+                    ) : (
+                      <span className="chip bg-neutral-100 text-neutral-700">Versão {porArquivo.get(p.id)!.versao} · substituída</span>
+                    ))}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                {podeOperar && aberta && porArquivo.get(p.id)?.versao === ultimaVersao && (
+                  <button className="btn" onClick={() => setEditando(porArquivo.get(p.id)!)} title="Abre com os dados desta proposta e grava uma versão nova">
+                    <Icone nome="editar" className="h-4 w-4" />
+                    Editar
+                  </button>
+                )}
                 <button className="btn-primario" onClick={() => baixar(p)} disabled={baixando === p.id}>
                   <Icone nome="baixar" className="h-4 w-4" />
                   {baixando === p.id ? "Assinando…" : "Baixar assinada"}
@@ -129,6 +156,19 @@ export function SecaoPropostas({
           ocupado={enviando}
           titulo={enviando ? "Anexando a proposta…" : "Arraste o PDF da proposta aqui ou clique para escolher"}
           dica="Só PDF. O arquivo anexado não muda; a assinatura é aplicada a cada download."
+        />
+      )}
+
+      {editando && (
+        <MontarProposta
+          oportunidade={o}
+          revisando={editando}
+          aoFechar={() => setEditando(null)}
+          aoConcluir={() => {
+            setEditando(null);
+            avisar(`Proposta gravada como versão ${editando.versao + 1} e baixada assinada pela MDC. A versão anterior ficou no histórico.`);
+            aoMudar();
+          }}
         />
       )}
 

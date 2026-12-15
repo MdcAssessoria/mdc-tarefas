@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.43", data: "14/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.44", data: "14/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -339,6 +339,8 @@ Funil de vendas da MDC, leads e contratos com o cliente novo.
 
 **Proposta direta:** o botão **Proposta direta** (ao lado de Nova oportunidade) monta a proposta sem passar pelas etapas do funil. Em **Serviços adicionais** dá para incluir a consultoria de **planejamento fiscal, contábil e gestão** (valor mensal e horas por semana, soma no investimento mensal) e a **revisão tributária e auditoria** (percentual de êxito, meses de redução de carga e meses após o contrato; a proposta mostra o que gera e o que não gera honorário). Busque o CNPJ, inclua em **Demais CNPJs da proposta** as outras empresas ou filiais do grupo (cada uma com o seu honorário; a proposta mostra a tabela das empresas e o total), informe honorário, funcionários incluídos, implantação, início, validade e os serviços, e clique em **Gerar proposta**. A empresa entra no Comercial já na etapa **Proposta**, o PDF (capa da MDC, Quem somos, Diferenciais, Tecnologia (BI de Gestão e Portal do Cliente), Experiência (importação e exportação, ICMS de SP, MG, AM, RJ, PR, SC e RS, auditoria e revisão), Cultura e política de trabalho, Serviços incluídos, Investimento, Próximos passos e de acordo do cliente) fica anexado à ficha e é baixado assinado pela MDC. **Ver prévia** baixa a minuta para conferir antes. Na ficha de uma oportunidade que já está no funil, **Montar proposta** (quadro Propostas em PDF) faz o mesmo e leva a oportunidade para Proposta.
 
+**Editar uma proposta já gerada:** enquanto a oportunidade não está ganha nem perdida, a última proposta montada no HUB tem o botão **Editar** (quadro Propostas em PDF). A janela abre com os dados dela; ajuste o que precisar e clique em **Gravar e baixar assinada**. Sai um PDF novo, já assinado pela MDC, como **versão 2, 3…**; a anterior fica na ficha como "substituída" e o histórico registra a revisão. Proposta anexada de fora (PDF) não tem Editar: monte uma nova.
+
 **Propostas que saem assinadas:** na ficha da oportunidade, aba **Proposta e contrato**, o quadro **Propostas em PDF** recebe o PDF da proposta (arraste ou clique para escolher). O botão **Baixar assinada** entrega o PDF com a assinatura digital do certificado da MDC (ICP-Brasil) e um rodapé dizendo quem assinou e onde conferir (validar.iti.gov.br), igual ao PDF dos demonstrativos. O arquivo anexado não muda; cada download fica no histórico como "Proposta assinada". Sem certificado válido em Configurações, a proposta não sai. Só o administrador pode **Retirar** uma proposta (com motivo).
 
 ### Leads (CRM Comercial → Leads)
@@ -448,6 +450,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.44 | 14/12/2026 | **Proposta comercial editável**: com a oportunidade aberta, **Editar** na última proposta montada reabre os dados e grava uma versão nova, baixada já assinada; as anteriores ficam como histórico. |
 | 2.43 | 14/12/2026 | **Caixa do cliente**: **Enviar em lote pelo CNPJ** (vários arquivos de vários clientes, achados pelo CNPJ no nome, com conferência antes de publicar) e **balancete validado** em Demonstrativos vai sozinho para a caixa do cliente › Contábil. |
 | 2.42 | 14/12/2026 | **Proposta comercial — serviços adicionais**: consultoria de planejamento fiscal, contábil e gestão (mensal) e revisão tributária e auditoria com **honorários de êxito** (o que gera e o que não gera cobrança, glosa e prazo após o contrato). |
 | 2.41 | 14/12/2026 | **Proposta comercial**: seções novas **Tecnologia a seu favor** (o que o BI de Gestão mostra e como o Portal do Cliente acompanha as rotinas e entregas) e **Experiência** (importação e exportação, legislação de SP, MG, AM, RJ, PR, SC e RS, auditoria e revisão). |

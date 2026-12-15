@@ -90,6 +90,17 @@ export function propostaInicial(hoje: string, o?: Oportunidade | null): DadosPro
 export const investimentoMensal = (d: DadosProposta) =>
   Math.round((honorarioTotal(d) + (d.consultoria_ativa ? d.consultoria_valor : 0)) * 100) / 100;
 
+/**
+ * Dados salvos de uma versão (142) com os padrões de hoje para o que não existia quando ela foi gravada; o início
+ * e a validade recomeçam a contar de hoje se o início já passou (proposta revisada é proposta nova para o cliente).
+ */
+export function propostaSalva(hoje: string, salvo: Partial<DadosProposta>): DadosProposta {
+  const base = propostaInicial(hoje);
+  const d = { ...base, ...salvo, outras_empresas: salvo.outras_empresas ?? [], servicos: salvo.servicos ?? base.servicos };
+  if (!d.inicio || d.inicio <= hoje) d.inicio = base.inicio;
+  return d;
+}
+
 /** Soma do honorário de todos os CNPJs da proposta. */
 export const honorarioTotal = (d: DadosProposta) =>
   Math.round((d.honorario_mensal + d.outras_empresas.reduce((a, e) => a + (e.honorario_mensal || 0), 0)) * 100) / 100;

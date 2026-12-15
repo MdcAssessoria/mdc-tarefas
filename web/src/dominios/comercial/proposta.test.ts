@@ -1,6 +1,6 @@
 // Testes da proposta comercial montada no HUB (pendências, validade, investimento e PDF).
 import { describe, expect, it } from "vitest";
-import { APRESENTACAO_MDC, empresasDaProposta, honorarioTotal, investimentoMensal, linhasInvestimento, pendenciasProposta, propostaInicial, validadeAte } from "./proposta";
+import { APRESENTACAO_MDC, propostaSalva, empresasDaProposta, honorarioTotal, investimentoMensal, linhasInvestimento, pendenciasProposta, propostaInicial, validadeAte } from "./proposta";
 import { gerarPropostaPdf } from "./propostaPdf";
 
 const HOJE = "2026-12-14";
@@ -70,6 +70,16 @@ describe("proposta comercial", () => {
     expect(l[4].valor).toMatch(/3\.000,00/);
     expect(pendenciasProposta({ ...d, consultoria_valor: 0 })).toContain("Informe o valor mensal da consultoria de planejamento e gestão.");
     expect(APRESENTACAO_MDC.exito({ ...d, exito_meses_cauda: 18 }).notas[1]).toContain("18 meses");
+  });
+
+  it("reabre a versão salva com os padrões novos e início recontado", () => {
+    const d = propostaSalva(HOJE, { empresa: "Acme", honorario_mensal: 900, inicio: "2026-12-01" });
+    expect(d.empresa).toBe("Acme");
+    expect(d.honorario_mensal).toBe(900);
+    expect(d.inicio).toBe("2027-01-01");
+    expect(d.exito_percentual).toBe(15);
+    expect(d.outras_empresas).toEqual([]);
+    expect(propostaSalva(HOJE, { inicio: "2027-03-01" }).inicio).toBe("2027-03-01");
   });
 
   it("gera o PDF (capa + páginas internas)", async () => {
