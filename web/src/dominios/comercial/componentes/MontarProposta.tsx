@@ -14,6 +14,8 @@ import { baixarBytes } from "@/lib/arquivos/baixar";
 import { nomeArquivo } from "@/lib/arquivos/exportarLista";
 import { hojeISO } from "@/lib/datas";
 import { traduzirErro } from "@/lib/erros";
+import { soDigitos } from "@/lib/documento";
+import { supabase } from "@/lib/supabase";
 import { brl } from "@/lib/formato/moeda";
 import { carregarLogo } from "@/lib/marca";
 import type { DadosCnpj } from "@/lib/consultaCnpj";
@@ -151,6 +153,8 @@ export function MontarProposta({
   const [receita, setReceita] = useState<DadosCnpj | null>(null);
   const [extra, setExtra] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  // proposta direta com CNPJ que já tem oportunidade aberta: avisa uma vez para não duplicar (15/12/2026)
+  const [duplicadaOk, setDuplicadaOk] = useState(false);
   const [ocupado, setOcupado] = useState<"previa" | "gerar" | null>(null);
   const idForm = useId();
   const direta = !oportunidade;
@@ -193,6 +197,22 @@ export function MontarProposta({
     try {
       const vazio = (s: string) => s.trim() || null;
       let id = oportunidade?.id;
+      if (!id && !duplicadaOk && soDigitos(d.cnpj).length === 14) {
+        const { data: iguais } = await supabase()
+          .from("crm_oportunidades")
+          .select("empresa, etapa, cnpj")
+          .eq("org_id", org.id)
+          .is("arquivado_em", null)
+          .not("etapa", "in", "(ganho,perdido)");
+        const igual = (iguais ?? []).find((x) => soDigitos(x.cnpj ?? "") === soDigitos(d.cnpj));
+        if (igual) {
+          setDuplicadaOk(true);
+          setOcupado(null);
+          return setErro(
+            `Já existe a oportunidade “${igual.empresa}” com este CNPJ no funil. Para não duplicar, feche esta janela, abra a ficha dela e use Montar proposta (ou Editar). Se for mesmo outra, clique em Gerar proposta de novo.`,
+          );
+        }
+      }
       if (!id) {
         id = await criarOportunidade(org.id, eu.user_id, {
           empresa: (d.empresa || d.razao_social).trim(),

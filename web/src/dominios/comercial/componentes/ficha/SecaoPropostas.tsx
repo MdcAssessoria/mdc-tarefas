@@ -149,6 +149,13 @@ export function SecaoPropostas({
         </ul>
       )}
 
+      {podeOperar && aberta && propostas.length > 0 && montadas.dados?.length === 0 && (
+        <p className="rounded-md bg-[var(--fundo)] p-2 text-xs text-[var(--texto-suave)]">
+          Estas propostas não guardaram os dados para edição (anexadas de fora ou geradas antes de 15/12/2026). Para alterar, use{" "}
+          <b>Montar proposta</b>: a nova versão passa a ter o botão Editar.
+        </p>
+      )}
+
       {podeOperar && (
         <CampoArquivo
           accept=".pdf"
