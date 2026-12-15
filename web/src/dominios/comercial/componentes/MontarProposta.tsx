@@ -348,7 +348,7 @@ export function MontarProposta({
           </ColunaFormulario>
           <ColunaFormulario>
             <div className="grid gap-2 sm:grid-cols-2">
-              <CampoReais rotulo={outras.length ? "Honorário do CNPJ principal (R$/mês)" : "Honorário mensal (R$)"} valor={d.honorario_mensal} aoMudar={(n) => set("honorario_mensal", n)} obrigatorio />
+              <CampoReais rotulo={outras.length ? "Honorário do CNPJ principal (R$/mês)" : "Honorário mensal (R$)"} valor={d.honorario_mensal} aoMudar={(n) => set("honorario_mensal", n)} />
               <label className="campo">
                 <span>Dia do vencimento</span>
                 <input type="number" min={1} max={28} value={d.vencimento_dia} onChange={inteiro("vencimento_dia", 1)} />

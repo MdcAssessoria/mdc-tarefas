@@ -116,16 +116,23 @@ export function empresasDaProposta(d: DadosProposta): EmpresaProposta[] {
 export const dataBr = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
 /** O que falta para gerar a proposta (vazio = pode gerar). */
+/** Há assessoria contábil na proposta (honorário em algum CNPJ)? Sem ela, a proposta é só de serviços adicionais. */
+export const temContabil = (d: DadosProposta) => honorarioTotal(d) > 0;
+
 export function pendenciasProposta(d: DadosProposta): string[] {
   const p: string[] = [];
   if (!d.empresa.trim() && !d.razao_social.trim()) p.push("Informe a empresa.");
-  if (!(d.honorario_mensal > 0)) p.push("Informe o honorário mensal.");
-  if (!d.servicos.some((s) => s.trim())) p.push("Marque pelo menos um serviço.");
+  // 15/12/2026: proposta só de serviço adicional (ex.: revisão tributária por êxito) não precisa de honorário contábil
+  if (temContabil(d)) {
+    if (!d.servicos.some((s) => s.trim())) p.push("Marque pelo menos um serviço.");
+  } else if (!d.consultoria_ativa && !d.revisao_ativa)
+    p.push("Informe o honorário mensal ou marque um serviço adicional (consultoria ou revisão tributária).");
   if (!(d.validade_dias >= 1)) p.push("Informe a validade da proposta em dias.");
   if (!d.inicio) p.push("Informe o início previsto.");
   if (d.taxa_implantacao > 0 && !(d.parcelas_implantacao >= 1)) p.push("Informe em quantas parcelas sai a implantação.");
   if (d.consultoria_ativa && !(d.consultoria_valor > 0)) p.push("Informe o valor mensal da consultoria de planejamento e gestão.");
-  if (d.revisao_ativa && !(d.exito_percentual > 0 && d.exito_percentual <= 50)) p.push("Informe o percentual de êxito da revisão tributária (até 50%).");
+  if (d.revisao_ativa && !(d.exito_percentual > 0 && d.exito_percentual <= 50))
+    p.push("Informe o percentual de êxito da revisão tributária (até 50%).");
   const vistos = new Set([soDigitos(d.cnpj)].filter(Boolean));
   d.outras_empresas.forEach((e, k) => {
     const n = `CNPJ adicional ${k + 1}`;
@@ -150,6 +157,12 @@ export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
   const total = honorarioTotal(d);
   const varias = d.outras_empresas.length > 0;
   const mensal = investimentoMensal(d);
+  const exito = `${String(d.exito_percentual).replace(".", ",")}%`;
+  // só revisão tributária: o destaque é o percentual de êxito, sem valor mensal
+  if (!(mensal > 0) && d.revisao_ativa)
+    return [
+      { rotulo: "Honorários de êxito", valor: exito, detalhe: "sobre o que for efetivamente aproveitado; sem resultado, sem cobrança" },
+    ];
   const l: LinhaInvestimento[] = [
     {
       rotulo: d.consultoria_ativa ? "Investimento mensal total" : varias ? "Honorário mensal total" : "Honorário mensal",
@@ -157,21 +170,27 @@ export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
       detalhe: `${valorExtenso(mensal)}; reajuste anual pelo IPCA (IBGE)`,
     },
   ];
-  if (d.consultoria_ativa) {
-    l.push({ rotulo: "Assessoria contábil", valor: `${brl(total)}/mês`, detalhe: varias ? "todos os CNPJs relacionados" : "contábil, fiscal e pessoal" });
+  if (d.consultoria_ativa && total > 0) {
+    l.push({
+      rotulo: "Assessoria contábil",
+      valor: `${brl(total)}/mês`,
+      detalhe: varias ? "todos os CNPJs relacionados" : "contábil, fiscal e pessoal",
+    });
+  }
+  if (d.consultoria_ativa)
     l.push({
       rotulo: "Planejamento e gestão",
       valor: `${brl(d.consultoria_valor)}/mês`,
-      detalhe: d.consultoria_horas > 0 ? `consultoria, cerca de ${plural(d.consultoria_horas, "hora", "horas")} por semana` : "consultoria mensal",
+      detalhe:
+        d.consultoria_horas > 0 ? `consultoria, cerca de ${plural(d.consultoria_horas, "hora", "horas")} por semana` : "consultoria mensal",
     });
-  }
-  if (d.funcionarios_incluidos > 0)
+  if (d.funcionarios_incluidos > 0 && total > 0)
     l.push({
       rotulo: "Departamento pessoal",
       valor: `até ${plural(d.funcionarios_incluidos, "funcionário", "funcionários")}`,
       detalhe: "incluídos no honorário mensal",
     });
-  if (d.valor_funcionario_adicional > 0)
+  if (d.valor_funcionario_adicional > 0 && total > 0)
     l.push({
       rotulo: d.funcionarios_incluidos > 0 ? "Funcionário adicional" : "Por funcionário",
       valor: `${brl(d.valor_funcionario_adicional)}/mês`,
@@ -188,16 +207,17 @@ export function linhasInvestimento(d: DadosProposta): LinhaInvestimento[] {
   if (d.revisao_ativa)
     l.push({
       rotulo: "Revisão tributária",
-      valor: `${String(d.exito_percentual).replace(".", ",")}% de êxito`,
+      valor: `${exito} de êxito`,
       detalhe: "só sobre o que for efetivamente aproveitado; sem resultado, sem cobrança",
     });
-  l.push({
-    rotulo: "13º honorário",
-    valor: d.decimo_terceiro ? brl(total) : "não cobrado",
-    detalhe: d.decimo_terceiro
-      ? `em dezembro, pelo fechamento anual e obrigações do exercício${d.consultoria_ativa ? " (só da assessoria contábil)" : ""}`
-      : "sem cobrança adicional em dezembro",
-  });
+  if (total > 0)
+    l.push({
+      rotulo: "13º honorário",
+      valor: d.decimo_terceiro ? brl(total) : "não cobrado",
+      detalhe: d.decimo_terceiro
+        ? `em dezembro, pelo fechamento anual e obrigações do exercício${d.consultoria_ativa ? " (só da assessoria contábil)" : ""}`
+        : "sem cobrança adicional em dezembro",
+    });
   return l;
 }
 
@@ -214,12 +234,25 @@ export const APRESENTACAO_MDC = {
     { titulo: "Gestão financeira", texto: "BI, fluxo de caixa e indicadores do negócio" },
   ],
   diferenciais: [
-    { titulo: "Planejamento tributário ativo", texto: "Comparamos regimes, simulamos os cenários da Reforma Tributária para 2027 e antecipamos as mudanças da lei antes que virem custo." },
-    { titulo: "Recuperação de créditos", texto: "Processo estruturado para revisar a apuração, retificar as declarações e compensar o que foi pago a mais." },
-    { titulo: "Tecnologia própria", texto: "Sistemas e BI desenvolvidos pela MDC, com Portal do Cliente para acompanhar rotinas e documentos em tempo real." },
+    {
+      titulo: "Planejamento tributário ativo",
+      texto:
+        "Comparamos regimes, simulamos os cenários da Reforma Tributária para 2027 e antecipamos as mudanças da lei antes que virem custo.",
+    },
+    {
+      titulo: "Recuperação de créditos",
+      texto: "Processo estruturado para revisar a apuração, retificar as declarações e compensar o que foi pago a mais.",
+    },
+    {
+      titulo: "Tecnologia própria",
+      texto: "Sistemas e BI desenvolvidos pela MDC, com Portal do Cliente para acompanhar rotinas e documentos em tempo real.",
+    },
     { titulo: "Fundamentação", texto: "Todo número entregue vem com o cálculo de origem e a base legal. Sem tese solta." },
     { titulo: "Atendimento de perto", texto: "O sócio participa diretamente das decisões tributárias da sua empresa." },
-    { titulo: "Experiência em vários estados", texto: "Indústria, serviços, logística e grupos com filiais em SP, MG, AM, RJ, PR, SC e RS, incluindo regimes especiais de ICMS." },
+    {
+      titulo: "Experiência em vários estados",
+      texto: "Indústria, serviços, logística e grupos com filiais em SP, MG, AM, RJ, PR, SC e RS, incluindo regimes especiais de ICMS.",
+    },
   ],
   // pedido do Edvaldo (14/12/2026): detalhar o BI, o Portal do Cliente e o acompanhamento das rotinas
   tecnologia: [
@@ -263,9 +296,18 @@ export const APRESENTACAO_MDC = {
     },
   ],
   cultura: [
-    { titulo: "Prazo é compromisso", texto: "Calendário de obrigações e guias enviado com antecedência. Nenhuma entrega fica para a última hora." },
-    { titulo: "Transparência", texto: "No Portal do Cliente você vê o que está a fazer, em andamento e entregue, com protocolo de quem entregou e quando." },
-    { titulo: "Linguagem clara", texto: "Explicamos o impacto de cada obrigação e de cada mudança na sua empresa, de forma direta e sem jargão." },
+    {
+      titulo: "Prazo é compromisso",
+      texto: "Calendário de obrigações e guias enviado com antecedência. Nenhuma entrega fica para a última hora.",
+    },
+    {
+      titulo: "Transparência",
+      texto: "No Portal do Cliente você vê o que está a fazer, em andamento e entregue, com protocolo de quem entregou e quando.",
+    },
+    {
+      titulo: "Linguagem clara",
+      texto: "Explicamos o impacto de cada obrigação e de cada mudança na sua empresa, de forma direta e sem jargão.",
+    },
     { titulo: "Sigilo e proteção de dados", texto: "Informações tratadas com acesso restrito e registro, conforme a LGPD." },
   ],
   combinados: (d: DadosProposta) => [

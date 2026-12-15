@@ -7,7 +7,7 @@ import type { RGB } from "pdf-lib";
 import { formatarDocumento } from "@/lib/documento";
 import { brl } from "@/lib/formato/moeda";
 import { IDENTIDADE_MDC, linhaResponsavel } from "@/lib/identidade";
-import { APRESENTACAO_MDC, dataBr, empresasDaProposta, linhasInvestimento, validadeAte } from "./proposta";
+import { APRESENTACAO_MDC, dataBr, empresasDaProposta, investimentoMensal, linhasInvestimento, temContabil, validadeAte } from "./proposta";
 import type { DadosProposta } from "./proposta";
 
 const cor = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
@@ -268,9 +268,9 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
   });
   y -= altComb + 26;
 
-  // 04 Escopo
-  titulo("Escopo", "Serviços incluídos");
-  const servicos = d.servicos.filter((s) => s.trim());
+  // 04 Escopo (proposta só de serviço adicional, sem assessoria contábil, não tem esta seção)
+  const servicos = temContabil(d) ? d.servicos.filter((s) => s.trim()) : [];
+  if (servicos.length) titulo("Escopo", "Serviços incluídos");
   for (const s of servicos) {
     const alt = alturaParagrafo(s, LU - 30, 10, f, 14.5);
     garantir(alt + 8);
@@ -281,7 +281,7 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
     paragrafo(s, M + 22, y + 1.5, LU - 30, { size: 10, lh: 14.5 });
     y -= alt + 5;
   }
-  y -= 20;
+  if (servicos.length) y -= 20;
 
   // Serviços adicionais (consultoria e revisão tributária), em colunas com faixa verde no topo
   const blocoColunas = (nome: string, resumo: string, cols: { titulo: string; itens: string[] }[]) => {
@@ -311,6 +311,7 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
     y -= alt + 22;
   };
   if (d.consultoria_ativa || d.revisao_ativa) {
+    garantir(70 + 330); // o título vai junto com o primeiro bloco (cabe inteiro numa página)
     titulo("Serviços adicionais", "Planejamento, gestão e revisão");
     if (d.consultoria_ativa)
       blocoColunas(
@@ -339,9 +340,10 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
   page.drawRectangle({ x: M, y: y - 86, width: 4, height: 86, color: DOURADO });
   texto(linhas[0].rotulo.toUpperCase(), M + 22, y - 24, 8, b, DOURADO);
   texto(linhas[0].valor, M + 22, y - 54, 26, b, BRANCO);
+  const soExito = !(investimentoMensal(d) > 0);
   const ext = quebrar(linhas[0].detalhe.split(";")[0], 8.5, f, LU * 0.6)[0];
-  texto(`(${ext})`, M + 22, y - 72, 8.5, f, CLARO);
-  const venc = [`vencimento todo dia ${d.vencimento_dia}`, "reajuste anual pelo IPCA (IBGE)"];
+  texto(soExito ? ext : `(${ext})`, M + 22, y - 72, 8.5, f, CLARO);
+  const venc = soExito ? [] : [`vencimento todo dia ${d.vencimento_dia}`, "reajuste anual pelo IPCA (IBGE)"];
   venc.forEach((v, k) => texto(v, W - M - 20 - larg(v, 9, f), y - 46 - k * 14, 9, f, CLARO));
   y -= 98;
   // vários CNPJs: tabela das empresas atendidas, com o honorário de cada uma
@@ -366,7 +368,7 @@ export async function gerarPropostaPdf(d: DadosProposta, hoje: string, logoBytes
       texto(formatarDocumento(e.cnpj) || "-", XC, y - 14.5, 8.5, f, TEXTO);
       texto(quebrar(e.razao_social.toUpperCase(), 8.5, b, XL - XR - 10)[0] ?? "", XR, y - 14.5, 8.5, b, VERDE);
       texto([e.cidade, e.uf].filter(Boolean).join("/") || "-", XL, y - 14.5, 8.5, f, SUAVE);
-      const v = e.honorario_mensal > 0 ? brl(e.honorario_mensal) : "incluído";
+      const v = e.honorario_mensal > 0 ? brl(e.honorario_mensal) : temContabil(d) ? "incluído" : "—";
       texto(v, W - M - 12 - larg(v, 8.5, b), y - 14.5, 8.5, b, TEXTO);
       y -= 22;
     });

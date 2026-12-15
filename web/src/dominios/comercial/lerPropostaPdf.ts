@@ -115,7 +115,7 @@ export function dadosDaPropostaPdf(tr: Trecho[]): Partial<DadosProposta> | null 
     else servicos.push(t.t);
     anterior = t;
   }
-  if (servicos.length) d.servicos = servicos;
+  d.servicos = servicos;
 
   // investimento: tabela rótulo (x M+12) × valor (x M + 34% da largura), mesma linha
   const inv = secao("Condições comerciais");
@@ -144,20 +144,21 @@ export function dadosDaPropostaPdf(tr: Trecho[]): Partial<DadosProposta> | null 
   d.taxa_implantacao = impl ? reais(impl) : 0;
   const parc = inv.find((t) => /^em (\d+) parcelas de/.test(t.t));
   d.parcelas_implantacao = parc ? Number(/^em (\d+)/.exec(parc.t)![1]) : 1;
-  const rev = linha("Revisão tributária");
-  d.revisao_ativa = rev !== null;
-  if (rev) d.exito_percentual = Number((/([\d,]+)%/.exec(rev)?.[1] ?? "15").replace(",", "."));
+  // êxito: pelo título da seção "N% sobre o resultado efetivo" (vale também para a proposta só de revisão)
+  const tituloExito = titulos.find((x) => /% sobre o resultado efetivo$/.test(x.t.t));
+  d.revisao_ativa = !!tituloExito;
+  if (tituloExito) d.exito_percentual = Number((/([\d,]+)%/.exec(tituloExito.t.t)?.[1] ?? "15").replace(",", "."));
   d.decimo_terceiro = linha("13º honorário") !== "não cobrado";
 
   // empresas atendidas: CNPJ (x M+12, 8,5 pt), razão (x M+132), cidade/UF (x M + 66%), honorário à direita
   const empresas: EmpresaProposta[] = [];
-  for (const c of inv.filter((t) => t.tam === 8.5 && perto(t.x, M + 12) && /\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/.test(t.t))) {
+  for (const c of inv.filter((t) => t.tam === 8.5 && perto(t.x, M + 12) && /\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|^-$/.test(t.t))) {
     const mesmos = inv.filter((t) => t.pag === c.pag && perto(t.y, c.y) && t.tam === 8.5);
     const razao = mesmos.find((t) => perto(t.x, M + 132))?.t ?? "";
     const local = mesmos.find((t) => perto(t.x, M + LU * 0.66))?.t ?? "";
     const hon = mesmos.find((t) => t.x > M + LU * 0.66 + 5)?.t ?? "";
     const [cidade, uf] = local === "-" ? ["", ""] : local.split("/");
-    empresas.push({ cnpj: c.t, razao_social: razao, cidade: cidade ?? "", uf: uf ?? "", honorario_mensal: reais(hon) });
+    empresas.push({ cnpj: c.t === "-" ? "" : c.t, razao_social: razao, cidade: cidade ?? "", uf: uf ?? "", honorario_mensal: reais(hon) });
   }
   if (empresas.length) {
     d.honorario_mensal = empresas[0].honorario_mensal;

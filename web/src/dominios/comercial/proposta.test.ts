@@ -17,7 +17,7 @@ describe("proposta comercial", () => {
 
   it("aponta o que falta antes de gerar", () => {
     const d = propostaInicial(HOJE);
-    expect(pendenciasProposta(d)).toEqual(["Informe a empresa.", "Informe o honorário mensal."]);
+    expect(pendenciasProposta(d)).toEqual(["Informe a empresa.", "Informe o honorário mensal ou marque um serviço adicional (consultoria ou revisão tributária)."]);
     expect(pendenciasProposta({ ...d, empresa: "Acme", honorario_mensal: 1500 })).toEqual([]);
   });
 

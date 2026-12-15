@@ -60,6 +60,29 @@ describe("ler a proposta do PDF", () => {
     expect(lido?.servicos).toEqual(d.servicos);
   });
 
+  it("proposta só de revisão tributária (sem honorário contábil) gera e volta", async () => {
+    const d = {
+      ...propostaInicial(HOJE),
+      empresa: "ACME LTDA",
+      razao_social: "ACME LTDA",
+      honorario_mensal: 0,
+      revisao_ativa: true,
+      exito_percentual: 20,
+      outras_empresas: [{ cnpj: "11.222.333/0002-62", razao_social: "ACME FILIAL", cidade: "", uf: "", honorario_mensal: 0 }],
+    };
+    const { linhasInvestimento, pendenciasProposta } = await import("./proposta");
+    expect(pendenciasProposta(d)).toEqual([]);
+    expect(linhasInvestimento(d)).toEqual([
+      { rotulo: "Honorários de êxito", valor: "20%", detalhe: "sobre o que for efetivamente aproveitado; sem resultado, sem cobrança" },
+    ]);
+    const lido = await idaEVolta(d);
+    expect(lido?.revisao_ativa).toBe(true);
+    expect(lido?.exito_percentual).toBe(20);
+    expect(lido?.honorario_mensal).toBe(0);
+    expect(lido?.servicos).toEqual([]);
+    expect(lido?.outras_empresas?.length).toBe(1);
+  });
+
   it("PDF que não é proposta do HUB devolve null", async () => {
     expect(dadosDaPropostaPdf([{ pag: 0, x: 0, y: 0, tam: 10, negrito: false, t: "Outro documento" }])).toBeNull();
   });
