@@ -61,6 +61,13 @@ export async function enviarArquivo(
   return data as Arquivo;
 }
 
+/** Baixa o conteúdo do arquivo para uso na tela (ex.: ler de volta uma proposta em PDF). */
+export async function lerArquivo(caminho: string): Promise<Uint8Array> {
+  const { data, error } = await supabase().storage.from(BUCKET).download(caminho);
+  if (error) throw error;
+  return new Uint8Array(await data.arrayBuffer());
+}
+
 /** Abre o arquivo com um link temporário (5 minutos). */
 export async function abrirArquivo(caminho: string, nome?: string) {
   const { data, error } = await supabase()

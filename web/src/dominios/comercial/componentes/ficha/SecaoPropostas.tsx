@@ -8,7 +8,7 @@
 import { useCallback, useState } from "react";
 import { useConsulta } from "@/lib/useConsulta";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
-import { enviarArquivo, fmtTamanho } from "@/lib/arquivos/armazenamento";
+import { enviarArquivo, fmtTamanho, lerArquivo } from "@/lib/arquivos/armazenamento";
 import type { Arquivo } from "@/lib/arquivos/armazenamento";
 import { supabase } from "@/lib/supabase";
 import { traduzirErro } from "@/lib/erros";
@@ -23,6 +23,7 @@ import { baixarPropostaAssinada } from "../../baixarProposta";
 import { MontarProposta } from "../MontarProposta";
 import { listarPropostasMontadas, propostaEditavel } from "../../propostasMontadas";
 import type { PropostaMontada } from "../../propostasMontadas";
+import { dadosDaPropostaPdf, trechosDoPdf } from "../../lerPropostaPdf";
 
 export function SecaoPropostas({
   o,
@@ -52,6 +53,31 @@ export function SecaoPropostas({
   const porArquivo = new Map((montadas.dados ?? []).map((m) => [m.arquivo_id, m]));
   const ultimaVersao = Math.max(0, ...(montadas.dados ?? []).map((m) => m.versao));
   const aberta = propostaEditavel(o.etapa);
+  // sem proposta com dados guardados (antes da 142): a mais recente pode ser editada lendo o próprio PDF
+  const semDados = montadas.dados?.length === 0;
+  const maisRecente = [...propostas].sort((a, b) => b.enviado_em.localeCompare(a.enviado_em))[0]?.id;
+  const [lendo, setLendo] = useState<string | null>(null);
+
+  async function editarPeloPdf(p: Arquivo) {
+    setLendo(p.id);
+    try {
+      const dados = dadosDaPropostaPdf(await trechosDoPdf(await lerArquivo(p.caminho)));
+      if (!dados)
+        return avisar("Este PDF não foi gerado pelo HUB, então não dá para reabrir os dados. Use Montar proposta.", "erro");
+      setEditando({
+        id: "",
+        arquivo_id: p.id,
+        versao: 0,
+        criado_em: p.enviado_em,
+        // o que o PDF não tem (e-mail, WhatsApp, cidade) e o nome do funil vêm da oportunidade
+        dados: { ...dados, empresa: o.empresa, email: o.email ?? "", whatsapp: o.whatsapp ?? "", cidade: o.cidade ?? "", uf: o.uf ?? "" },
+      });
+    } catch (e) {
+      avisar(traduzirErro(e), "erro");
+    } finally {
+      setLendo(null);
+    }
+  }
   const ehAdmin = papel === "admin";
 
   async function anexar(arquivos: File[]) {
@@ -127,6 +153,12 @@ export function SecaoPropostas({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                {podeOperar && aberta && semDados && p.id === maisRecente && (
+                  <button className="btn" onClick={() => editarPeloPdf(p)} disabled={lendo === p.id} title="Lê os dados deste PDF e grava uma versão nova">
+                    <Icone nome="editar" className="h-4 w-4" />
+                    {lendo === p.id ? "Lendo a proposta…" : "Editar"}
+                  </button>
+                )}
                 {podeOperar && aberta && porArquivo.get(p.id)?.versao === ultimaVersao && (
                   <button className="btn" onClick={() => setEditando(porArquivo.get(p.id)!)} title="Abre com os dados desta proposta e grava uma versão nova">
                     <Icone nome="editar" className="h-4 w-4" />
@@ -147,13 +179,6 @@ export function SecaoPropostas({
             </li>
           ))}
         </ul>
-      )}
-
-      {podeOperar && aberta && propostas.length > 0 && montadas.dados?.length === 0 && (
-        <p className="rounded-md bg-[var(--fundo)] p-2 text-xs text-[var(--texto-suave)]">
-          Estas propostas não guardaram os dados para edição (anexadas de fora ou geradas antes de 15/12/2026). Para alterar, use{" "}
-          <b>Montar proposta</b>: a nova versão passa a ter o botão Editar.
-        </p>
       )}
 
       {podeOperar && (

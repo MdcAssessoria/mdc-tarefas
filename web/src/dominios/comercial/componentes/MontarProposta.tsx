@@ -259,7 +259,9 @@ export function MontarProposta({
         direta
           ? "Monte a proposta sem passar pelas etapas do funil. A empresa entra no Comercial já em “Proposta”, com o PDF anexado e assinado pela MDC."
           : revisando
-            ? `Abre com os dados da versão ${revisando.versao}. Ao gravar, sai um PDF novo assinado pela MDC; a versão anterior fica no histórico da ficha.`
+            ? revisando.versao
+              ? `Abre com os dados da versão ${revisando.versao}. Ao gravar, sai um PDF novo assinado pela MDC; a versão anterior fica no histórico da ficha.`
+              : "Dados lidos do PDF da proposta. Confira (principalmente os serviços) e grave: sai um PDF novo assinado pela MDC e a proposta passa a ter versões."
             : "A proposta sai no papel timbrado da MDC, fica anexada à oportunidade e é baixada assinada digitalmente."
       }
       aoFechar={aoFechar}
