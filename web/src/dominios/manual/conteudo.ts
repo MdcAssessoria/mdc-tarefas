@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.47", data: "17/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.48", data: "17/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -455,6 +455,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.48 | 17/12/2026 | **Intranet**: botão "Intranet" no menu lateral abre o Ledgra Conecta (comunicados, leitura obrigatória e biblioteca por setor e função) já logado, sem senha. |
 | 2.47 | 17/12/2026 | **Demonstrativos aceita PDF**: o balancete do Domínio pode ser importado em PDF, além do Excel (um arquivo ou vários); sem a coluna Classificação, os níveis saem pelo recuo das contas, com aviso. |
 | 2.46 | 15/12/2026 | **Proposta só de serviço adicional**: sem honorário contábil, a proposta pode ser só de revisão tributária (êxito) ou de consultoria; o PDF tira a seção de serviços contábeis e destaca o percentual de êxito. |
 | 2.45 | 15/12/2026 | **Proposta comercial**: Editar também nas propostas geradas antes de 15/12 (o HUB lê os dados do PDF); Proposta direta avisa quando o CNPJ já tem oportunidade aberta. |

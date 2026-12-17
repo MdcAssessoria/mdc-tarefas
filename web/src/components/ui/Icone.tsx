@@ -52,6 +52,8 @@ const P = {
       <path d="M8 16v-5M12 16V8M16 16v-3" />
     </>
   ),
+  // Intranet (Ledgra Conecta): megafone
+  megafone: <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" />,
   chat: <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />,
   relogio: (
     <>

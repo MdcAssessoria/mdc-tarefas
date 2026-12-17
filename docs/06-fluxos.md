@@ -301,3 +301,26 @@ sequenceDiagram
   Falha aqui não desfaz a publicação: a mensagem diz o motivo. Daí em diante segue a Caixa (aviso 139, SharePoint 141).
 - **Lote pelo CNPJ (Fase C):** `PublicarEmLote` lê o CNPJ do nome de cada arquivo (`cnpjNoNome`) e acha o cliente
   (`clienteDoArquivo`: CNPJ igual, ou a raiz de um único cliente = "confira"); a equipe confere/troca e só então publica.
+
+
+## 6.9 Intranet (Ledgra Conecta)
+
+A intranet é um **sistema próprio**, com banco e Vercel próprios. O código fica em `conecta/` e a explicação completa em `conecta/README.md`.
+
+**Como a pessoa entra pelo HUB**
+
+1. A pessoa clica em **Intranet** no menu lateral (`BotaoIntranet`).
+2. A Função `conecta-entrar` monta o passe:
+   - lê nome, setor, perfil (que vai como cargo) e papel de quem está logado;
+   - assina com o segredo `CONECTA_CHAVE_PRIVADA`, com validade de 2 minutos e uso único;
+   - devolve `<CONECTA_URL>/entrar#passe=…`.
+3. A intranet confere a assinatura com a chave pública, cria a sessão e leva a pessoa ao setor e às funções dela.
+
+**Papéis do HUB na intranet**
+
+| HUB | Intranet |
+|---|---|
+| admin | admin |
+| gestor | gestor |
+| analista | leitor |
+| TV | não entra |

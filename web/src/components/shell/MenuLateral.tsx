@@ -3,6 +3,7 @@
 
 import { BotaoInstalarApp } from "./InstalarApp";
 import { TrocarSenha } from "./TrocarSenha";
+import { BotaoIntranet } from "./BotaoIntranet";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
@@ -264,6 +265,8 @@ export function MenuLateral({ modulo, recolhido, aoRecolher }: { modulo: Modulo;
         {item({ href: "/manual", nome: "Manual", icone: "documento", ativo: rota.startsWith("/manual") })}
         <BotaoInstalarApp variante="menu" recolhido={recolhido} />
         {/* famílias do MDC · Pessoal não aparecem no HUB (075): abrem pelo próprio app */}
+        {/* Intranet (Ledgra Conecta): entra sem senha pelo passe assinado na Função conecta-entrar */}
+        {org.tipo !== "pessoal" && <BotaoIntranet org={org.id} recolhido={recolhido} />}
         {orgs.some((o) => o.tipo === "pessoal") &&
           item({ href: caminho("/pessoal"), nome: "MDC · Pessoal", icone: "carteira", ativo: false, externo: true })}
         {!recolhido && orgs.filter((o) => o.tipo !== "pessoal").length > 1 && (

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ledgra Conecta">
+  <!-- Marca provisória do Ledgra Conecta: dois balões que se encaixam (comunicação) formando um "C" -->
+  <rect width="64" height="64" rx="14" fill="#0E3B5C"/>
+  <path d="M40 18a16 16 0 1 0 0 28" fill="none" stroke="#2BC4A8" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="44" cy="32" r="5.5" fill="#F2B84B"/>
+</svg>

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Ledgra Conecta — cores provisórias (marca da família Ledgra, a aprovar):
+   azul petróleo (marca), verde-água (destaque), âmbar (atenção). Contraste AA nos textos. */
+:root {
+  --marca: #0e3b5c;
+  --marca-clara: #e7f0f6;
+  --destaque: #1b9e86;
+  --destaque-claro: #e3f6f2;
+  --ambar: #b26a00;
+  --fundo: #f3f6f8;
+  --superficie: #ffffff;
+  --borda: #d9e2e8;
+  --texto: #14222c;
+  --suave: #55636d;
+  --perigo: #b42318;
+}
+
+@theme inline {
+  --color-marca: var(--marca);
+  --color-marca-clara: var(--marca-clara);
+  --color-destaque: var(--destaque);
+  --color-destaque-claro: var(--destaque-claro);
+  --color-fundo: var(--fundo);
+  --color-borda: var(--borda);
+  --color-suave: var(--suave);
+  --color-perigo: var(--perigo);
+  --color-ambar: var(--ambar);
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+html, body { background: var(--fundo); color: var(--texto); }
+
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-borda bg-white px-3 py-2 text-sm font-medium text-[var(--texto)] hover:bg-marca-clara disabled:opacity-50 disabled:cursor-not-allowed; }
+.btn-primario { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-marca px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed; }
+.btn-destaque { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-destaque px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed; }
+.btn-perigo { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-perigo bg-white px-3 py-2 text-sm font-medium text-perigo hover:bg-red-50 disabled:opacity-50; }
+.btn-acao { @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-marca hover:bg-marca-clara; }
+.cartao { @apply rounded-xl border border-borda bg-white p-4 shadow-sm; }
+.campo { @apply flex flex-col gap-1 text-sm; }
+.campo > span { @apply font-medium text-suave; }
+.campo:has([required]) > span::after { content: " *"; color: var(--perigo); }
+.entrada { @apply w-full rounded-lg border border-borda bg-white px-3 py-2 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca/20; }
+.tabela { @apply w-full text-sm; }
+.tabela th { @apply border-b border-borda bg-fundo px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-suave; }
+.tabela td { @apply border-b border-borda px-3 py-2 align-top; }
+.tabela tr:hover td { @apply bg-marca-clara/40; }
