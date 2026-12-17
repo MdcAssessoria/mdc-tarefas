@@ -8,7 +8,7 @@ import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { nomeCliente } from "@/dominios/clientes/nome";
 import type { Cliente } from "@/dominios/clientes/tipos";
 import { classificar } from "@/dominios/demonstrativos/balancete/classificacao";
-import { lerBalancete } from "@/dominios/demonstrativos/balancete/leitura";
+import { lerArquivoBalancete } from "@/dominios/demonstrativos/balancete/arquivo";
 import type { Grupo } from "@/dominios/demonstrativos/balancete/tipos";
 import {
   SITUACOES,
@@ -22,7 +22,6 @@ import type { Existente, ItemLote, ResultadoLote } from "@/dominios/demonstrativ
 import { carregarMapa, salvarBalancete } from "@/dominios/demonstrativos/repositorio";
 import { Aviso } from "@/components/ui/Aviso";
 import { traduzirErro } from "@/lib/erros";
-import { lerPlanilha } from "@/lib/arquivos/planilha";
 import { supabase } from "@/lib/supabase";
 import { lerTudo } from "@/lib/lerTudo";
 import { useConsulta } from "@/lib/useConsulta";
@@ -34,8 +33,7 @@ export async function lerLote(arquivos: File[], clientes: Cliente[]): Promise<It
   for (const [k, arq] of arquivos.entries()) {
     const base = { chave: `${k}-${arq.name}`, arquivo: arq.name, substituir: false };
     try {
-      const { abas, dados } = await lerPlanilha(arq, true);
-      const leitura = lerBalancete(dados[abas[0]]);
+      const leitura = await lerArquivoBalancete(arq);
       const c = identificarEmpresa(leitura.cabecalho, clientes);
       itens.push({
         ...base,

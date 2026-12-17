@@ -6,9 +6,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { traduzirErro } from "@/lib/erros";
-import { lerPlanilha } from "@/lib/arquivos/planilha";
+import { TIPOS_BALANCETE, ehArquivoBalancete, lerArquivoBalancete } from "@/dominios/demonstrativos/balancete/arquivo";
 import { GRUPOS, classificar, nomeGrupo } from "@/dominios/demonstrativos/balancete/classificacao";
-import { lerBalancete } from "@/dominios/demonstrativos/balancete/leitura";
 import type { Grupo } from "@/dominios/demonstrativos/balancete/tipos";
 import type { Leitura } from "@/dominios/demonstrativos/balancete/leitura";
 import { analisar, carregarMapa, salvarBalancete } from "@/dominios/demonstrativos/repositorio";
@@ -47,8 +46,7 @@ function Importar() {
     setLeitura(null);
     setProcessando(true);
     try {
-      const { abas, dados } = await lerPlanilha(arq, true);
-      const l = lerBalancete(dados[abas[0]]);
+      const l = await lerArquivoBalancete(arq);
       // empresa: pelo CNPJ do cabeçalho, senão pelo código do Domínio
       const c = identificarEmpresa(l.cabecalho, ativos);
       if (c) setCliente(c.id);
@@ -69,8 +67,8 @@ function Importar() {
 
   /** Um arquivo: revisão detalhada de sempre. Vários: lista do lote. */
   async function escolher(lista: FileList | File[] | null | undefined) {
-    const arquivos = [...(lista ?? [])].filter((f) => /\.(xlsx?|csv|txt)$/i.test(f.name));
-    if (!arquivos.length) return setErro(lista?.length ? "Escolha arquivos Excel (.xls ou .xlsx) exportados do Domínio." : null);
+    const arquivos = [...(lista ?? [])].filter((f) => ehArquivoBalancete(f.name));
+    if (!arquivos.length) return setErro(lista?.length ? "Escolha o balancete do Domínio em PDF ou Excel (.pdf, .xls ou .xlsx)." : null);
     if (arquivos.length === 1) {
       setLote(null);
       return abrir(arquivos[0]);
@@ -144,7 +142,7 @@ function Importar() {
       {!lote && !leitura && (
         <ol className="cartao grid gap-3 p-4 text-sm sm:grid-cols-3">
           {[
-            ["1", "No Domínio", "Relatórios › Contabilidade › Balancete: escolha a empresa e o mês e exporte em Excel (.xls ou .xlsx)."],
+            ["1", "No Domínio", "Relatórios › Contabilidade › Balancete: escolha a empresa e o mês e gere em PDF (do jeito que costuma ser enviado) ou exporte em Excel. Com a coluna Classificação fica melhor."],
             ["2", "Aqui no HUB", "Arraste os arquivos abaixo. O HUB reconhece a empresa pelo CNPJ ou código e o mês pelo período."],
             ["3", "Revise e publique", "Confira os grupos das contas e as conferências. Só depois de publicar o cliente vê no Portal."],
           ].map(([n, t, d]) => (
@@ -164,11 +162,11 @@ function Importar() {
       {!lote && (
         <CampoArquivo
           multiplo
-          accept=".xls,.xlsx,.csv,.txt"
+          accept={TIPOS_BALANCETE}
           ocupado={processando}
           escolhido={arquivo || null}
           titulo="Arraste aqui os arquivos do balancete ou clique para escolher"
-          dica="Excel (.xls, .xlsx) ou CSV · um arquivo só ou vários de uma vez, de várias empresas e meses"
+          dica="PDF do Domínio, Excel (.xls, .xlsx) ou CSV · um arquivo só ou vários de uma vez, de várias empresas e meses"
           aoEscolher={(a) => void escolher(a)}
         />
       )}

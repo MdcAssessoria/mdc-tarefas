@@ -4,7 +4,7 @@
 > as tarefas recorrentes do mês, o Societário (que cria tarefas e mexe em clientes) e o Atendimento.
 > Muitas coisas acontecem **sozinhas no banco** (gatilhos e agendador); o mapa da seção 6.4 mostra todas.
 
-## 6.1 Balancete: do Excel do Domínio ao Portal do cliente
+## 6.1 Balancete: do PDF ou Excel do Domínio ao Portal do cliente
 
 ```mermaid
 sequenceDiagram
@@ -14,8 +14,8 @@ sequenceDiagram
     participant DB as Banco
     participant EF as Função demonstrativo-pdf
     actor C as Cliente
-    A->>T: um ou vários Excel do Domínio (várias empresas e meses)
-    T->>L: lerBalancete → empresa (CNPJ/código) e competência → classificar (mapa de contas) → analisar
+    A->>T: um ou vários PDF/Excel do Domínio (várias empresas e meses)
+    T->>L: lerArquivoBalancete (PDF: pdf.ts monta a matriz pela posição das colunas) → lerBalancete → empresa (CNPJ/código) e competência → classificar (mapa de contas) → analisar
     L-->>T: resumo, índices, alertas, conferências, BP/DRE/DFC
     T->>DB: grava portal_balancetes (rascunho) + linhas (lote: um arquivo por vez, mesmo salvarBalancete)
     A->>T: revisa painel, escreve parecer

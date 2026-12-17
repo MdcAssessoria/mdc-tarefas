@@ -113,7 +113,7 @@ export function lerBalancete(matriz: unknown[][]): Leitura {
   }
   if (hdr < 0)
     throw new Error(
-      "Não encontrei os títulos das colunas (Classificação, Descrição, Saldo atual). Exporte o Balancete do Domínio em Excel.",
+      "Não encontrei os títulos das colunas (Classificação, Descrição, Saldo atual). Use o Balancete do Domínio em PDF ou Excel.",
     );
   if (mapa.descricao === undefined) {
     // Domínio às vezes deixa a descrição sem título, ao lado da classificação
