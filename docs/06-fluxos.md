@@ -37,6 +37,13 @@ falta o fim sai parcial e sem assinatura, e mês faltando no meio bloqueia o PDF
 Balancete publicado e suas linhas não mudam (gatilhos `publicacao_protegida` e
 `linhas_balancete_protegidas`); para corrigir, despublique, ajuste e publique de novo.
 
+**Leitura do PDF (18/12/2026).** Além do layout do Domínio, `pdf.ts` aceita o balancete salvo do Excel em PDF
+(títulos CODIGO | CONTA | NOME: CONTA vira Classificação e NOME vira Descrição). A classificação sem pontos é
+pontuada pelo prefixo em `pontuarPeloPrefixo` (a mãe é a conta anterior cujo número é o começo do número da filha:
+11101000001 abaixo de 11101 vira 1.1.1.01.000001). CNPJ quebrado em duas linhas no cabeçalho é juntado.
+`conferirFechamento` gera avisos (sem bloquear) quando débitos ≠ créditos no 1º nível ou quando a conta-mãe não
+bate com a soma das filhas diretas. Sem D/C, as contas redutoras "(-)" dentro de receita/PL mantêm o débito.
+
 ## 6.2 Tarefas recorrentes do mês
 
 ```mermaid

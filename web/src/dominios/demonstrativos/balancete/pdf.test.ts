@@ -121,4 +121,49 @@ describe("balancete em PDF", () => {
   it("PDF sem texto (digitalizado) dá erro claro", () => {
     expect(() => matrizDoBalancetePdf([])).toThrow(/digitalizado/);
   });
+  it("lê o balancete salvo do Excel: CODIGO | CONTA | NOME, CNPJ quebrado e classificação sem pontos", () => {
+    const linha = (y: number, cod: string, clas: string, desc: string, xDesc: number, vals: string[]) => [
+      v(cod, 25, y),
+      t(clas, 30, y),
+      t(desc, xDesc, y),
+      v(vals[0], 349, y),
+      v(vals[1], 420, y),
+      v(vals[2], 491.5, y),
+      v(vals[3], 562.5, y),
+    ];
+    const trechos = [
+      t("Empresa:", 0, 834, 7),
+      t("GREEN TESTE LTDA", 44, 834, 7),
+      t("Folha:", 448, 834, 7),
+      t("1,00D", 540, 834, 7),
+      t("C.N.P.J.:", 0, 825, 7),
+      t("11.222.333/000", 44, 825, 7),
+      t("1-81", 44, 816, 7),
+      t("Número livro:", 448, 825, 7),
+      t("Período:", 0, 807, 7),
+      t("01/01/2026 - 30/06/2026", 44, 807, 7),
+      t("CODIGO", 1, 790, 7),
+      t("CONTA", 30, 790, 7),
+      t("NOME", 150, 790, 7),
+      t("BALANCETE SALDO ANTERIOR", 265, 790, 7),
+      t("DÉBITO", 399, 790, 7),
+      t("CRÉDITO", 467, 790, 7),
+      t("SALDO ATUAL", 524, 790, 7),
+      ...linha(770, "1", "1", "ATIVO", 75, ["0,00", "800,00D", "0,00", "800,00D"]),
+      ...linha(761, "4", "11101", "CAIXA", 80, ["0,00", "800,00D", "0,00", "800,00D"]),
+      ...linha(752, "5", "11101000001", "CAIXA GERAL", 85, ["0,00", "500,00D", "0,00", "500,00D"]),
+      ...linha(743, "8", "11101000002", "CAIXA FILIAL", 85, ["0,00", "300,00D", "0,00", "300,00D"]),
+      ...linha(734, "149", "2", "PASSIVO", 75, ["0,00", "0,00", "800,00D", "800,00C"]),
+    ];
+    const l = lerBalancete(matrizDoBalancetePdf(trechos).matriz);
+    expect(l.cabecalho).toMatchObject({ empresa: "GREEN TESTE LTDA", cnpj: "11.222.333/0001-81", inicio: "2026-01-01" });
+    expect(l.linhas.map((x) => [x.codigo, x.classificacao, x.descricao, x.nivel, x.analitica, x.creditos, x.saldo_atual])).toEqual([
+      [null, "1", "ATIVO", 1, false, 0, 800],
+      ["4", "1.1101", "CAIXA", 2, false, 0, 800],
+      ["5", "1.1101.000001", "CAIXA GERAL", 3, true, 0, 500],
+      ["8", "1.1101.000002", "CAIXA FILIAL", 3, true, 0, 300],
+      ["149", "2", "PASSIVO", 1, true, 800, -800],
+    ]);
+    expect(l.avisos).toEqual([expect.stringMatching(/sem pontos/)]);
+  });
 });

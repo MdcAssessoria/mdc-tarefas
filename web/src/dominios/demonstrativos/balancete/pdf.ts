@@ -89,8 +89,7 @@ function separarNumeros(t: TrechoPdf): TrechoPdf[] {
   const partes: TrechoPdf[] = [];
   const re = /\S+/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(t.texto)))
-    partes.push({ ...t, texto: m[0], x: t.x + m.index * porLetra, largura: m[0].length * porLetra });
+  while ((m = re.exec(t.texto))) partes.push({ ...t, texto: m[0], x: t.x + m.index * porLetra, largura: m[0].length * porLetra });
   return partes;
 }
 
@@ -130,6 +129,15 @@ function lerTitulos(linha: Linha): Partial<Record<Coluna, Faixa>> | null {
     if (!s) continue;
     if (/^(CODIGO|COD\.?|CONTA|REDUZIDO)$/.test(s) && !cols.codigo) {
       cols.codigo = { ini: t.x, fim: t.x + t.largura };
+      continue;
+    }
+    // balancete salvo do Excel: CODIGO | CONTA | NOME → CONTA é a classificação e NOME a descrição
+    if (s === "CONTA" && cols.codigo && !cols.classificacao) {
+      cols.classificacao = { ini: t.x, fim: t.x + t.largura };
+      continue;
+    }
+    if (s === "NOME" && !cols.descricao) {
+      cols.descricao = { ini: t.x, fim: t.x + t.largura };
       continue;
     }
     const porLetra = t.largura / Math.max(1, t.texto.length);
@@ -177,9 +185,7 @@ function classificarPeloRecuo(contas: Conta[]): void {
  */
 export function matrizDoBalancetePdf(trechos: TrechoPdf[]): { matriz: string[][]; avisos: string[] } {
   if (!trechos.length)
-    throw new Error(
-      "O PDF não tem texto para ler (parece digitalizado ou é uma imagem). Use o PDF gerado pelo Domínio ou o Excel.",
-    );
+    throw new Error("O PDF não tem texto para ler (parece digitalizado ou é uma imagem). Use o PDF gerado pelo Domínio ou o Excel.");
   const avisos: string[] = [];
   const corpo = fonteDoCorpo(trechos);
   const folga = Math.max(1.2, corpo * 0.35);
@@ -299,12 +305,7 @@ export function matrizDoBalancetePdf(trechos: TrechoPdf[]): { matriz: string[][]
   const matriz: string[][] = [
     ...cabecalho.slice(0, 14),
     ordem.map((k) => TITULOS[k]),
-    ...contas.map((c) => [
-      c.codigo,
-      c.classificacao,
-      c.descricao,
-      ...VALORES.map((k) => c.valores[k] ?? ""),
-    ]),
+    ...contas.map((c) => [c.codigo, c.classificacao, c.descricao, ...VALORES.map((k) => c.valores[k] ?? "")]),
   ];
   return { matriz, avisos };
 }

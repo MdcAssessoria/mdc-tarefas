@@ -4,7 +4,7 @@ import { MATRIZ_BALANCETE, MATRIZ_SEM_DC } from "@/dominios/demonstrativos/__tes
 import { calcularIndices } from "./indices";
 import { classificar } from "./classificacao";
 import { conferir, fragilidades } from "./fragilidades";
-import { lerBalancete, lerValor, sem } from "./leitura";
+import { conferirFechamento, lerBalancete, lerValor, pontuarPeloPrefixo, sem } from "./leitura";
 import { resumir } from "./resumo";
 
 describe("lerValor", () => {
@@ -288,5 +288,42 @@ describe("resumir e calcularIndices", () => {
       ]
     `);
     expect(fragilidades(r, i, linhas).map((a) => a.texto)).toMatchInlineSnapshot(`[]`);
+  });
+});
+
+describe("fechamento do balancete", () => {
+  const l = (classificacao: string, debitos: number, creditos: number, saldo_atual: number, analitica = true) => ({
+    codigo: null,
+    classificacao,
+    descricao: `CONTA ${classificacao}`,
+    nivel: classificacao.split(".").length,
+    analitica,
+    saldo_anterior: 0,
+    debitos,
+    creditos,
+    saldo_atual,
+    grupo: null,
+  });
+  it("não avisa quando fecha", () => {
+    expect(conferirFechamento([l("1", 100, 0, 100, false), l("1.1", 100, 0, 100), l("2", 0, 100, -100)])).toEqual([]);
+  });
+  it("avisa débitos × créditos e conta-mãe que não bate com as filhas", () => {
+    const a = conferirFechamento([l("1", 150, 0, 150, false), l("1.1", 100, 0, 100), l("2", 0, 100, -100)]);
+    expect(a).toHaveLength(2);
+    expect(a[0]).toMatch(/não fecha.*diferença de R\$\s50,00/);
+    expect(a[1]).toMatch(/Uma conta não bate.*1 CONTA 1/);
+  });
+  it("monta os níveis pelo começo do número quando a classificação vem sem pontos", () => {
+    const ls = [l("1", 0, 0, 0), l("11", 0, 0, 0), l("11101", 0, 0, 0), l("11101000001", 0, 0, 0), l("112", 0, 0, 0), l("2", 0, 0, 0)];
+    expect(pontuarPeloPrefixo(ls)).toBe(true);
+    expect(ls.map((x) => [x.classificacao, x.nivel])).toEqual([
+      ["1", 1],
+      ["1.1", 2],
+      ["1.1.101", 3],
+      ["1.1.101.000001", 4],
+      ["1.1.2", 3],
+      ["2", 1],
+    ]);
+    expect(pontuarPeloPrefixo([l("1.1", 0, 0, 0), l("1.1.01", 0, 0, 0)])).toBe(false);
   });
 });

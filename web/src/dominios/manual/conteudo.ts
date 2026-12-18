@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.48", data: "17/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.49", data: "18/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -199,6 +199,8 @@ Balancetes do Domínio transformados em Balanço, DRE, DFC, índices, fragilidad
 - Pode escolher vários arquivos de uma vez, misturando PDF e Excel, de várias empresas e meses.
 - No PDF, o HUB lê a empresa, o CNPJ, o período e as contas pela posição das colunas. Descrição quebrada em duas linhas é juntada.
 - Se o PDF não tiver a coluna **Classificação**, o HUB monta os níveis pelo recuo das contas e avisa. Para guardar a classificação igual à do Domínio, emita o balancete com a classificação.
+- Também lê o balancete **salvo do Excel em PDF** (colunas CODIGO, CONTA e NOME): a classificação sem pontos (11101000001) vira níveis pelo começo de cada número.
+- Na conferência, o HUB avisa quando o balancete **não fecha** (débitos diferentes dos créditos) e quando uma conta não bate com a soma das contas abaixo dela, sinal de linha escondida ou apagada no arquivo. Ele não impede a importação: reemita o balancete pelo Domínio e importe de novo.
 - PDF digitalizado (foto ou imagem) não tem texto para ler: use o PDF gerado pelo Domínio ou o Excel.
 
 ### Histórico de importações (Demonstrativos → Histórico de importações)
@@ -455,6 +457,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.49 | 18/12/2026 | **Demonstrativos**: lê o balancete salvo do Excel em PDF (CODIGO, CONTA, NOME; classificação sem pontos; CNPJ quebrado em duas linhas) e avisa quando o balancete não fecha ou quando uma conta não bate com a soma das filhas. |
 | 2.48 | 17/12/2026 | **Intranet**: botão "Intranet" no menu lateral abre o Ledgra Conecta (comunicados, leitura obrigatória e biblioteca por setor e função) já logado, sem senha. |
 | 2.47 | 17/12/2026 | **Demonstrativos aceita PDF**: o balancete do Domínio pode ser importado em PDF, além do Excel (um arquivo ou vários); sem a coluna Classificação, os níveis saem pelo recuo das contas, com aviso. |
 | 2.46 | 15/12/2026 | **Proposta só de serviço adicional**: sem honorário contábil, a proposta pode ser só de revisão tributária (êxito) ou de consultoria; o PDF tira a seção de serviços contábeis e destaca o percentual de êxito. |
