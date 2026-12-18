@@ -48,6 +48,14 @@ perfil). Convite com módulos escolhidos não ganha o Tarefas padrão. O banco t
 tabelas que só olhavam o papel: `tarefas` (ver para ler, operar para criar e mudar) e `hub_arquivos` (anexo só para
 quem tem o módulo dele, por `app.arquivo_pode`). Testes: `supabase/testes/93_base_039.sql` e `94_acesso_039.sql`.
 
+**Módulo desligado (143, 18/12/2026):** `app.validar_apps_equipe` ignora módulo com `hub_apps.status = 'desligado'`
+(não grava e não trava o resto) e só recusa slug que não existe no catálogo. Antes, quem tinha um módulo desligado
+depois de liberado (Licenças, Vencimentos...) não podia ser editado: a tela devolvia a lista e o banco barrava tudo.
+A 143 limpou esses módulos de `hub_acessos` e `hub_perfis` (cópia em `app.bkp_20261218_hub_acessos` e
+`app.bkp_20261218_hub_perfis`). Na tela, `semModulosDesligados` (`web/src/dominios/acessos/modulos.ts`) tira os
+desligados ao abrir **Editar pessoa** e o **perfil**. Religar um módulo não devolve as liberações antigas: restaurar
+pela cópia ou liberar de novo pela tela.
+
 ## 5.3 Como uma tela lê um dado (o caminho da segurança)
 
 ```mermaid

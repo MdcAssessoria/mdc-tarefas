@@ -8,6 +8,7 @@ import type { Membro, Papel } from "@/dominios/organizacao/tipos";
 import type { Acesso, HubApp, Perfil } from "@/dominios/acessos/tipos";
 import { Modal } from "@/components/ui/Modal";
 import { Icone } from "@/components/ui/Icone";
+import { semModulosDesligados } from "@/dominios/acessos/modulos";
 import { EscolhaModulos } from "./EscolhaModulos";
 import type { Modulos } from "./EscolhaModulos";
 
@@ -46,7 +47,10 @@ export function EditarPessoa({
   const [setor, setSetor] = useState(m.setor_id ?? "");
   const [modo, setModo] = useState<"modulos" | "perfil">(m.perfil_id ? "perfil" : "modulos");
   const [perfil, setPerfil] = useState(m.perfil_id ?? perfis[0]?.id ?? "");
-  const [modulos, setModulos] = useState<Modulos>(() => Object.fromEntries(acessos.map((a) => [a.app, a.papel])));
+  // módulo desligado depois de liberado não entra na janela nem volta para o banco ao salvar (migração 143)
+  const [modulos, setModulos] = useState<Modulos>(() =>
+    semModulosDesligados(Object.fromEntries(acessos.map((a) => [a.app, a.papel])), ferramentas),
+  );
   const [erro, setErro] = useState<string | null>(null);
   const reativando = !m.ativo;
   const admin = papel === "admin";

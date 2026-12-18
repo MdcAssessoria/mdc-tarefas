@@ -5,6 +5,7 @@ import { useState } from "react";
 import { PAPEIS_APP } from "@/dominios/acessos/tipos";
 import type { PapelApp } from "@/dominios/acessos/tipos";
 import type { Perfil } from "@/dominios/acessos/tipos";
+import { semModulosDesligados } from "@/dominios/acessos/modulos";
 
 export function EditorPerfil({
   perfil,
@@ -17,7 +18,8 @@ export function EditorPerfil({
   aoFechar: () => void;
   aoSalvar: (p: Perfil) => void;
 }) {
-  const [p, setP] = useState(perfil);
+  // módulo desligado no catálogo sai do perfil ao abrir, para não ser gravado de novo (migração 143)
+  const [p, setP] = useState<Perfil>(() => ({ ...perfil, apps: semModulosDesligados(perfil.apps, ferramentas) }));
   const definir = (slug: string, v: string) =>
     setP((x) => {
       const apps = { ...x.apps };
