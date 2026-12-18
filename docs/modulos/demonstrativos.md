@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `/demonstrativos` | Equipe | Lista de balancetes no molde 8.3.1: indicadores que filtram (a revisar, publicados, conferência pendente), filtros de empresa/competência/situação (+ fragilidades em "Mais filtros"), PDF e Excel do que está na tela; reprocessar rascunhos |
 | `/demonstrativos/importar` | Equipe (operar) | Importa **um** arquivo (revisão conta a conta antes de gravar) ou **vários** de uma vez (lote) |
-| `/demonstrativos/[id]` | Equipe | Análise do cliente: Painel, Balanço/DRE/DFC, Balancete, Índices, Fragilidades, Parecer; publicar (pede confirmação se há conferência pendente) e despublicar (confirma). Ajuste de grupo ou de linha da DFC abre a janela "Só para esta empresa" / "Para todas as empresas" (`JanelaEscolha`) |
+| `/demonstrativos/[id]` | Equipe | Análise do cliente: Painel, Balanço/DRE/DFC, Balancete, Índices, Fragilidades, Parecer; publicar (pede confirmação se há conferência pendente), despublicar (confirma) e **Excluir** em rascunho (`JanelaMotivo` → `portal_balancete_excluir`, 145). Ajuste de grupo ou de linha da DFC abre a janela "Só para esta empresa" / "Para todas as empresas" (`JanelaEscolha`) |
 | `/demonstrativos/importacoes` | Equipe | Histórico de importações: indicadores por resultado, período em um clique, PDF/Excel |
 | `/demonstrativos/riscos` | Equipe | Riscos da carteira (último balancete de cada cliente), indicadores que filtram, PDF/Excel |
 | `/auditoria-fiscal` (módulo próprio desde a 125) | Ferramenta Auditoria fiscal (enviar: operar) | Auditoria fiscal do relatório do SAP pelo Ledgra Auditor (122): envio (empresa, CNPJ da filial, regime de PIS/COFINS, arquivo .txt/.xlsx/.csv), histórico com período e busca, resultado com indicadores que filtram, contagem por regra (clique filtra), achados com PDF/Excel e link **Abrir no Ledgra**. Ver seção 3c |
@@ -209,6 +209,13 @@ Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo 
   (parcelamento e os juros dele) → `pc_obrigacoes`/`pnc_outros` antes da regra de empréstimos; receitas financeiras
   passam a pegar `JUROS RECEBIDOS/RECIBOS`, `JUROS … ATRASO` e `RENDIMENTOS … APLICAC`.
 - Margens dos índices continuam sobre a receita líquida; o texto de cada uma agora diz isso (a DRE mostra % da bruta).
+
+## 4c. Excluir balancete importado (145, 18/12/2026)
+
+- `portal_balancete_excluir(p_balancete, p_motivo)`: quem gere Demonstrativos, só `rascunho` (publicado: despublicar
+  antes), motivo com 5+ letras. Grava `excluir_balancete` em `hub_auditoria` (cliente, competência, arquivo, quem e quando
+  importou, motivo) e apaga; contas (`portal_balancete_linhas`) e parecer saem pela chave estrangeira em cascata.
+- A política `bal_equipe_delete` passou a exigir `status = 'rascunho'`: nem pela API um publicado é apagado.
 
 ## 5. Limitações conhecidas
 

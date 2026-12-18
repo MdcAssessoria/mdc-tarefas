@@ -3,7 +3,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOrg } from "@/dominios/organizacao/OrgProvider";
 import { supabase } from "@/lib/supabase";
@@ -40,6 +40,7 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Icone } from "@/components/ui/Icone";
 import { useConfirmar } from "@/components/ui/JanelaConfirmar";
+import { JanelaMotivo } from "@/components/ui/JanelaMotivo";
 import { useEscolha } from "@/components/ui/JanelaEscolha";
 
 export default function PaginaBalancete() {
@@ -67,6 +68,9 @@ function Detalhe() {
   const [janelaEscolha, escolher] = useEscolha();
   const podeOperar = pode("demonstrativos", "operar");
   const podeGerir = pode("demonstrativos", "gerir");
+  const router = useRouter();
+  // excluir o balancete importado (só rascunho) para importar de novo (145)
+  const [excluindo, setExcluindo] = useState(false);
   const falhar = useCallback((e: unknown) => mostrar(traduzirErro(e), "erro"), [mostrar]);
 
   const carregar = useCallback(async () => {
@@ -380,6 +384,23 @@ function Detalhe() {
   return (
     <div className="space-y-5">
       {janelaConfirmar}
+      {excluindo && b && (
+        <JanelaMotivo
+          titulo="Excluir este balancete?"
+          descricao={
+            <>
+              Apaga a importação de {mesExtenso(b.competencia)} ({b.arquivo_nome}), com as contas e o parecer. Depois é só
+              importar o arquivo certo de novo em Demonstrativos › Importar.
+            </>
+          }
+          botao="Excluir balancete"
+          aoFechar={() => setExcluindo(false)}
+          aoConfirmar={async (motivo) => {
+            exigir(await supabase().rpc("portal_balancete_excluir", { p_balancete: b.id, p_motivo: motivo }));
+            router.replace("/demonstrativos");
+          }}
+        />
+      )}
       {janelaEscolha}
       <div className="space-y-2 print:hidden">
         <Link href="/demonstrativos" className="alvo-toque inline-flex items-center gap-1 text-sm text-neutral-600 hover:underline">
@@ -412,10 +433,16 @@ function Detalhe() {
                     </button>
                   )
                 : podeGerir && (
-                    <button className="btn-primario" onClick={() => publicar(true)} disabled={ocupado}>
-                      <Icone nome="enviar" className="h-4 w-4" />
-                      Publicar para o cliente
-                    </button>
+                    <>
+                      <button className="btn-primario" onClick={() => publicar(true)} disabled={ocupado}>
+                        <Icone nome="enviar" className="h-4 w-4" />
+                        Publicar para o cliente
+                      </button>
+                      <button className="btn-perigo" onClick={() => setExcluindo(true)} disabled={ocupado}>
+                        <Icone nome="lixeira" className="h-4 w-4" />
+                        Excluir
+                      </button>
+                    </>
                   )}
             </>
           }
