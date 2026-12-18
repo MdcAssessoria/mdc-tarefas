@@ -205,7 +205,20 @@ export function conferirFechamento(linhas: Linha[]): string[] {
     avisos.push(
       `O balancete não fecha: os débitos somam ${brl(topo.reduce((a, l) => a + l.debitos, 0))} e os créditos ${brl(topo.reduce((a, l) => a + l.creditos, 0))} (diferença de ${brl(dif)}). Confira se o arquivo veio completo do Domínio.`,
     );
-  // soma de cada conta pelas filhas diretas (a mãe é a conta mais próxima acima, mesmo pulando nível)
+  const erradas = contasMaeQueNaoBatem(linhas);
+  if (erradas.length)
+    avisos.push(
+      `${erradas.length === 1 ? "Uma conta não bate" : `${erradas.length} contas não batem`} com a soma das contas abaixo dela (falta linha no arquivo?): ${erradas.slice(0, 5).join("; ")}${erradas.length > 5 ? "…" : ""}.`,
+    );
+  return avisos;
+}
+
+/**
+ * Contas-mãe cujo saldo atual não bate com a soma das filhas diretas (a mãe é a conta mais próxima acima, mesmo
+ * pulando nível). No balancete do Domínio isso nunca acontece; quando acontece, falta linha no arquivo e os
+ * índices saem errados (Greencore 11/2026, 18/12/2026). Devolve "classificação descrição (conta X, filhas Y)".
+ */
+export function contasMaeQueNaoBatem(linhas: Linha[]): string[] {
   const classes = new Set(linhas.map((l) => l.classificacao));
   const somaFilhas = new Map<string, number>();
   for (const l of linhas) {
@@ -224,11 +237,7 @@ export function conferirFechamento(linhas: Linha[]): string[] {
     if (soma !== undefined && Math.abs(soma - mae.saldo_atual) >= 0.05)
       erradas.push(`${mae.classificacao} ${mae.descricao} (conta ${brl(mae.saldo_atual)}, filhas ${brl(soma)})`);
   }
-  if (erradas.length)
-    avisos.push(
-      `${erradas.length === 1 ? "Uma conta não bate" : `${erradas.length} contas não batem`} com a soma das contas abaixo dela (falta linha no arquivo?): ${erradas.slice(0, 5).join("; ")}${erradas.length > 5 ? "…" : ""}.`,
-    );
-  return avisos;
+  return erradas;
 }
 
 /**

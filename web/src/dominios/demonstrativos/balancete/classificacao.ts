@@ -46,6 +46,15 @@ const REGRAS: { re: RegExp; grupo: Grupo; bloco: Bloco; dentro?: RegExp }[] = [
     grupo: "anc_permanente",
     dentro: /NAO CIRCULANTE|PERMANENTE/,
   },
+  // cotas de cooperativa (Sicoob, Sicredi) e participações: investimento, mesmo com "BANCO" no nome (18/12/2026)
+  {
+    bloco: "ativo",
+    re: /PARTICIPAC|COOPERATIVA|COTAS? (DE |PARTE )?CAPITAL|QUOTAS? (DE |PARTE )?CAPITAL|CAPITAL BANCO/,
+    grupo: "anc_permanente",
+    dentro: /NAO CIRCULANTE|PERMANENTE/,
+  },
+  // adiantamento pago (a fornecedor, de importação, a sócio) não é cliente nem estoque, mesmo dentro de "CLIENTES"
+  { bloco: "ativo", re: /ADIANTAMENTOS?\b/, grupo: "ac_outros" },
   { bloco: "ativo", re: /DISPONI|^CAIXA|BANCOS?\b|APLICAC.*(FINANC|LIQUIDEZ)|NUMERARIO|CARTOES PRE PAGOS/, grupo: "ac_disponivel" },
   { bloco: "ativo", re: /INVESTIMENTOS|APLIC/, grupo: "ac_disponivel", dentro: /^DISPONIVEL|^ATIVO CIRCULANTE/ },
   {
@@ -57,6 +66,9 @@ const REGRAS: { re: RegExp; grupo: Grupo; bloco: Bloco; dentro?: RegExp }[] = [
   // passivo e PL
   { bloco: "passivo", re: /^CONTAS DE COMPENSACAO/, grupo: "ignorar" },
   { bloco: "passivo", re: /PATRIMONIO LIQUIDO/, grupo: "pl" },
+  // parcelamento de tributo e os juros dele ficam juntos em obrigações (curto) / outros passivos (longo prazo),
+  // mesmo quando a conta diz "JUROS A TRANSCORRER" (18/12/2026)
+  { bloco: "passivo", re: /\bPARC(ELAMENTO|ELAMENTOS)?\b/, grupo: "pc_obrigacoes" },
   {
     bloco: "passivo",
     re: /EMPRESTIMOS|FINANCIAMENTOS|JUROS A TRANSCORRER|CAPITAL DE GIRO|LEASING|ARRENDAMENTO MERCANTIL/,
@@ -90,7 +102,7 @@ const REGRAS: { re: RegExp; grupo: Grupo; bloco: Bloco; dentro?: RegExp }[] = [
   },
   {
     bloco: "resultado",
-    re: /RECEITAS? FINANCEIRAS|RENDIMENTOS DE APLICAC|JUROS ATIVOS|DESCONTOS OBTIDOS|JUROS E DESCONTOS|VARIAC.*ATIVA/,
+    re: /RECEITAS? FINANCEIRAS|RENDIMENTOS?\b.*APLICAC|JUROS ATIVOS|JUROS (RECEBIDOS|RECIBOS)|JUROS.*ATRASO|DESCONTOS (FINANCEIROS )?OBTIDOS|JUROS E DESCONTOS|VARIAC.*ATIVA/,
     grupo: "receitas_financeiras",
   },
   {
@@ -155,6 +167,10 @@ export function classificar(linhas: Linha[], mapa: { classificacao: string; grup
       else if (bloco === "passivo") g = /NAO CIRCULANTE|LONGO PRAZO|EXIGIVEL A LONGO/.test(tudo) ? "pnc_outros" : "pc_outros";
       else g = /RECEITA/.test(tudo) ? "receita_bruta" : /CUSTO/.test(tudo) ? "custos" : "despesas_operacionais";
     }
+    // conta de curto prazo (caixa, cliente, estoque, outros) dentro do ativo não circulante vira longo prazo:
+    // investimento quando o caminho fala em participação/investimento, senão realizável a longo prazo
+    if (bloco === "ativo" && g.startsWith("ac_") && /NAO CIRCULANTE|LONGO PRAZO/.test(tudo))
+      g = /PARTICIPAC|INVESTIMENTO|COOPERATIVA/.test(tudo) ? "anc_permanente" : "anc_rlp";
     // dívida de longo prazo que não é empréstimo
     if (g === "pc_obrigacoes" && /NAO CIRCULANTE|LONGO PRAZO/.test(tudo)) g = "pnc_outros";
     if ((g === "pc_fornecedores" || g === "pc_outros") && /NAO CIRCULANTE|LONGO PRAZO/.test(tudo)) g = "pnc_outros";

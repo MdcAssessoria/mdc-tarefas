@@ -6,12 +6,21 @@ import { brl } from "../../../lib/formato/moeda.ts";
 import { fmtIndice } from "../../../lib/formato/numero.ts";
 import { fmtCompetencia } from "../../../lib/formato/datas.ts";
 import type { Indices } from "./indices.ts";
-import { sem } from "./leitura.ts";
+import { contasMaeQueNaoBatem, sem } from "./leitura.ts";
 import type { Resumo } from "./resumo.ts";
 import type { Linha } from "./tipos.ts";
 
 /** Valores dos textos de análise em reais inteiros, sem centavos. */
 const reais = (v: number | null | undefined) => brl(v, { centavos: false });
+
+/**
+ * Conferências que TRAVAM a publicação (migração 144): sem elas o balancete está incompleto e todos os índices,
+ * a DFC e o balanço saem errados. As demais só avisam. O banco confere os mesmos nomes em portal_publicar_balancete.
+ */
+export const CONFERENCIA_FECHADO = "Balancete fechado (débitos = créditos)";
+export const CONFERENCIA_EQUACAO = "Ativo = passivo + PL + resultado do ano";
+export const CONFERENCIA_CONTAS_MAE = "Contas-mãe = soma das contas abaixo";
+export const CONFERENCIAS_QUE_TRAVAM = [CONFERENCIA_FECHADO, CONFERENCIA_EQUACAO, CONFERENCIA_CONTAS_MAE];
 
 export interface Conferencia {
   nome: string;
@@ -31,15 +40,23 @@ export function conferir(r: Resumo, linhas: Linha[], competencia: string | null)
   // com sinal (devedor +, credor −), a soma de todas as contas analíticas é zero quando ativo = passivo + PL + resultado
   const difBal = Math.abs(linhas.filter((l) => l.analitica).reduce((a, l) => a + l.saldo_atual, 0));
   const semGrupo = linhas.filter((l) => l.analitica && !l.grupo).length;
+  const maes = contasMaeQueNaoBatem(linhas);
   return [
-    { nome: "Balancete fechado (débitos = créditos)", ok: dif < 1, detalhe: dif < 1 ? "ok" : `diferença de ${reais(dif)}` },
-    { nome: "Ativo = passivo + PL + resultado do ano", ok: difBal < 1, detalhe: difBal < 1 ? "ok" : `diferença de ${reais(difBal)}` },
+    { nome: CONFERENCIA_FECHADO, ok: dif < 1, detalhe: dif < 1 ? "ok" : `diferença de ${reais(dif)}` },
+    { nome: CONFERENCIA_EQUACAO, ok: difBal < 1, detalhe: difBal < 1 ? "ok" : `diferença de ${reais(difBal)}` },
     {
       nome: "Competência identificada",
       ok: !!competencia,
       detalhe: competencia ? fmtCompetencia(competencia) : "informe o mês",
     },
     { nome: "Todas as contas com grupo gerencial", ok: semGrupo === 0, detalhe: semGrupo ? `${semGrupo} conta(s) sem grupo` : "ok" },
+    {
+      nome: CONFERENCIA_CONTAS_MAE,
+      ok: maes.length === 0,
+      detalhe: maes.length
+        ? `${maes.length} conta(s) com linha faltando no arquivo: ${maes.slice(0, 3).join("; ")}${maes.length > 3 ? "…" : ""}`
+        : "ok",
+    },
   ];
 }
 

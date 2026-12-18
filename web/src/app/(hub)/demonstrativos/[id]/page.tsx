@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { exigir } from "@/lib/exigir";
 import { traduzirErro } from "@/lib/erros";
 import { GRUPOS } from "@/dominios/demonstrativos/balancete/classificacao";
+import { CONFERENCIAS_QUE_TRAVAM } from "@/dominios/demonstrativos/balancete/fragilidades";
 import { rascunhoParecer } from "@/dominios/demonstrativos/parecer";
 import { AbaDemonstracoes } from "@/dominios/demonstrativos/componentes/Demonstracoes";
 import { BotaoPdf, estadoPdf } from "@/dominios/demonstrativos/componentes/BotaoPdf";
@@ -153,6 +154,22 @@ function Detalhe() {
 
   async function publicar(sim: boolean) {
     const pend = b!.conferencias.filter((c) => !c.ok);
+    // balancete que não fecha (ou com linha faltando) não vai para o cliente: os índices sairiam errados (144)
+    const travam = pend.filter((c) => CONFERENCIAS_QUE_TRAVAM.includes(c.nome));
+    if (sim && travam.length) {
+      await confirmar({
+        titulo: "Este balancete não pode ser publicado",
+        descricao: (
+          <>
+            O arquivo veio incompleto e os números sairiam errados para o cliente:{" "}
+            {travam.map((c) => `${c.nome} (${c.detalhe})`).join("; ")}. Tire o balancete de novo no Domínio (sem esconder
+            nem apagar linhas no Excel) e importe outra vez.
+          </>
+        ),
+        botao: "Entendi",
+      });
+      return;
+    }
     if (sim && pend.length) {
       const segue = await confirmar({
         titulo: "Publicar com conferências pendentes?",

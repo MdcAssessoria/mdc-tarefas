@@ -132,15 +132,15 @@ export const INDICES_INFO: {
     leitura: "quanto da dívida vence em até 12 meses",
     alerta: (v) => v > 0.8,
   },
-  { id: "margem_bruta", nome: "Margem bruta", formato: "%", leitura: "quanto sobra de cada R$ 100 vendidos depois dos custos" },
+  { id: "margem_bruta", nome: "Margem bruta", formato: "%", leitura: "quanto sobra de cada R$ 100 de receita líquida (já sem os impostos da venda) depois dos custos" },
   {
     id: "margem_operacional",
     nome: "Margem operacional",
     formato: "%",
-    leitura: "quanto sobra depois das despesas da operação",
+    leitura: "quanto sobra de cada R$ 100 de receita líquida depois das despesas da operação",
     alerta: (v) => v < 0,
   },
-  { id: "margem_liquida", nome: "Margem líquida", formato: "%", leitura: "lucro final de cada R$ 100 vendidos", alerta: (v) => v < 0 },
+  { id: "margem_liquida", nome: "Margem líquida", formato: "%", leitura: "lucro final de cada R$ 100 de receita líquida (a DRE mostra o % sobre a receita bruta)", alerta: (v) => v < 0 },
   { id: "roe", nome: "Retorno sobre o patrimônio", formato: "%", leitura: "quanto o capital dos sócios rendeu no ano" },
   {
     id: "pmr",

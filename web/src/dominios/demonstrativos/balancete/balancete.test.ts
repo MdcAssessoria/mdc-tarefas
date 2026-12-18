@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MATRIZ_BALANCETE, MATRIZ_SEM_DC } from "@/dominios/demonstrativos/__testes__/balanceteExemplo";
 import { calcularIndices } from "./indices";
 import { classificar } from "./classificacao";
-import { conferir, fragilidades } from "./fragilidades";
+import { CONFERENCIA_CONTAS_MAE, CONFERENCIAS_QUE_TRAVAM, conferir, fragilidades } from "./fragilidades";
 import { conferirFechamento, lerBalancete, lerValor, pontuarPeloPrefixo, sem } from "./leitura";
 import { resumir } from "./resumo";
 
@@ -285,6 +285,11 @@ describe("resumir e calcularIndices", () => {
           "nome": "Todas as contas com grupo gerencial",
           "ok": true,
         },
+        {
+          "detalhe": "ok",
+          "nome": "Contas-mãe = soma das contas abaixo",
+          "ok": true,
+        },
       ]
     `);
     expect(fragilidades(r, i, linhas).map((a) => a.texto)).toMatchInlineSnapshot(`[]`);
@@ -325,5 +330,103 @@ describe("fechamento do balancete", () => {
       ["2", 1],
     ]);
     expect(pontuarPeloPrefixo([l("1.1", 0, 0, 0), l("1.1.01", 0, 0, 0)])).toBe(false);
+  });
+});
+
+// Plano de contas da Greencore (balancete 11/2026): contas que as regras punham no grupo errado (18/12/2026).
+describe("classificar — casos da Greencore", () => {
+  const c = (classificacao: string, descricao: string, analitica = false) => ({
+    codigo: null,
+    classificacao,
+    descricao,
+    nivel: classificacao.split(".").length,
+    analitica,
+    saldo_anterior: 0,
+    debitos: 0,
+    creditos: 0,
+    saldo_atual: 0,
+    grupo: null,
+  });
+  const plano = () =>
+    classificar([
+      c("1", "ATIVO"),
+      c("1.1", "ATIVO CIRCULANTE"),
+      c("1.1.2", "CLIENTES - FILIAL"),
+      c("1.1.2.01", "DUPLICATAS A RECEBER"),
+      c("1.1.2.01.00001", "CLIENTES NACIONAIS", true),
+      c("1.1.2.09", "OUTROS ADIANTAMENTOS"),
+      c("1.1.2.09.0002", "ADIANTAMENTO A FORNECEDORES", true),
+      c("1.2", "ATIVO NÃO-CIRCULANTE"),
+      c("1.2.2", "OUTROS CRÉDITOS"),
+      c("1.2.2.05", "PARTICIPAÇÃO DE CAPITAL DE COOPERATIVA"),
+      c("1.2.2.05.00001", "CAPITAL BANCO SICREDI", true),
+      c("1.2.2.05.00002", "BANCO SICOOB", true),
+      c("1.2.7", "REMESSA DE MERCADORIA"),
+      c("1.2.7.01.000001", "REMESSA DE MERCADORIAS", true),
+      c("2", "PASSIVO"),
+      c("2.1", "PASSIVO CIRCULANTE"),
+      c("2.1.3", "EMPRÉSTIMOS E FINANCIAMENTOS"),
+      c("2.1.3.04", "ENCARGOS S/ PARCELAMENTO TRIBUTÁRIO"),
+      c("2.1.3.04.000001", "(-) JUROS A TRANSCORRER S/ PARC TRIBUTÁRIO", true),
+      c("2.1.3.04.000004", "(-) JUROS A TRANSC S/ PARC IPI Nº. 17702501", true),
+      c("2.2", "PASSIVO NÃO-CIRCULANTE"),
+      c("2.2.1", "PASSIVO EXIGÍVEL A LONGO PRAZO"),
+      c("2.2.1.05.000001", "PARCELAMENTO TRIBUTÁRIO FEDERAL - L.P.", true),
+      c("2.2.1.06.000001", "(-) JUROS A TRANSCORRER S/ PARC TRIBUT FEDERAL", true),
+      c("2.2.1.01.000001", "CAPITAL DE GIRO BCO SICOOB Nº. 871787", true),
+      c("3", "CONTAS DE RESULTADO - RECEITAS"),
+      c("3.1.2", "(-) DEDUÇÕES DA RECEITA BRUTA"),
+      c("3.1.2.02", "DESCONTOS INCONDICIONAIS"),
+      c("3.1.2.02.0005", "JUROS RECIBOS S/ATRASO", true),
+      c("3.1.2.02.0006", "RECEITAS FINANCEIRAS", true),
+      c("3.1.2.02.0008", "RENDIMENTOS S/APLICACAO", true),
+    ]);
+  const grupo = (cl: string) => plano().find((l) => l.classificacao === cl)?.grupo;
+
+  it("cliente continua cliente e adiantamento a fornecedor vai para outros ativos", () => {
+    expect(grupo("1.1.2.01.00001")).toBe("ac_clientes");
+    expect(grupo("1.1.2.09.0002")).toBe("ac_outros");
+  });
+  it("cota de cooperativa (Sicoob/Sicredi) no não circulante é investimento, não caixa", () => {
+    expect(grupo("1.2.2.05.00001")).toBe("anc_permanente");
+    expect(grupo("1.2.2.05.00002")).toBe("anc_permanente");
+  });
+  it("estoque no não circulante vira realizável a longo prazo", () => {
+    expect(grupo("1.2.7.01.000001")).toBe("anc_rlp");
+  });
+  it("juros de parcelamento ficam com o parcelamento (curto e longo prazo); empréstimo segue empréstimo", () => {
+    expect(grupo("2.1.3.04.000001")).toBe("pc_obrigacoes");
+    expect(grupo("2.1.3.04.000004")).toBe("pc_obrigacoes");
+    expect(grupo("2.2.1.05.000001")).toBe("pnc_outros");
+    expect(grupo("2.2.1.06.000001")).toBe("pnc_outros");
+    expect(grupo("2.2.1.01.000001")).toBe("pnc_emprestimos");
+  });
+  it("juros recebidos e rendimentos vão para receitas financeiras mesmo dentro das deduções", () => {
+    expect(grupo("3.1.2.02.0005")).toBe("receitas_financeiras");
+    expect(grupo("3.1.2.02.0006")).toBe("receitas_financeiras");
+    expect(grupo("3.1.2.02.0008")).toBe("receitas_financeiras");
+  });
+});
+
+describe("conferência das contas-mãe", () => {
+  const l = (classificacao: string, saldo_atual: number, analitica = true) => ({
+    codigo: null,
+    classificacao,
+    descricao: `CONTA ${classificacao}`,
+    nivel: classificacao.split(".").length,
+    analitica,
+    saldo_anterior: 0,
+    debitos: 0,
+    creditos: 0,
+    saldo_atual,
+    grupo: "ac_outros" as const,
+  });
+  it("reprova quando falta filha (linha apagada no Excel) e trava a publicação", () => {
+    const linhas = [l("1", 300, false), l("1.1", 100), l("2", -100)];
+    const r = resumir(linhas);
+    const c = conferir(r, linhas, "2026-11-01").find((x) => x.nome === CONFERENCIA_CONTAS_MAE)!;
+    expect(c.ok).toBe(false);
+    expect(c.detalhe).toMatch(/1 conta\(s\) com linha faltando/);
+    expect(CONFERENCIAS_QUE_TRAVAM).toContain(c.nome);
   });
 });

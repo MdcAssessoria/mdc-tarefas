@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { lerTudo } from "@/lib/lerTudo";
 import { classificar } from "@/dominios/demonstrativos/balancete/classificacao";
 import { normalizarSinal } from "@/dominios/demonstrativos/balancete/leitura";
+import { CONFERENCIAS_QUE_TRAVAM } from "@/dominios/demonstrativos/balancete/fragilidades";
 import type { Grupo, Linha } from "@/dominios/demonstrativos/balancete/tipos";
 import type { Resumo } from "@/dominios/demonstrativos/balancete/resumo";
 import type { MapaDfc } from "./calculosDemonstracoes";
@@ -48,13 +49,21 @@ export async function carregarMapaDfc(org: string, cliente: string): Promise<Map
 async function resumoAnterior(cliente: string, competencia: string): Promise<Resumo | null> {
   const { data, error } = await supabase()
     .from("portal_balancetes")
-    .select("resumo")
+    .select("resumo,conferencias")
     .eq("cliente_id", cliente)
     .lt("competencia", competencia)
     .order("competencia", { ascending: false })
-    .limit(1);
+    .limit(6);
   if (error) throw new Error(traduzirErro(error));
-  return ((data?.[0] as { resumo: Resumo } | undefined)?.resumo ?? null) as Resumo | null;
+  // compara só com um balancete que fecha: um mês com linha faltando gerava alertas falsos
+  // ("Tributos R$ 0 → R$ 2,7 mi", Greencore 11/2026, 18/12/2026)
+  const bom = (data ?? []).find(
+    (x) =>
+      !((x.conferencias ?? []) as { nome: string; ok: boolean }[]).some(
+        (c) => !c.ok && CONFERENCIAS_QUE_TRAVAM.includes(c.nome),
+      ),
+  );
+  return ((bom as { resumo: Resumo } | undefined)?.resumo ?? null) as Resumo | null;
 }
 
 /** Grava (ou substitui, se ainda for rascunho) o balancete do cliente na competência. */

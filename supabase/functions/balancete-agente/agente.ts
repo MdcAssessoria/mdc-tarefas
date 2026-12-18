@@ -11,6 +11,7 @@ import type {
 } from "./nucleo/dominios/demonstrativos/balancete/tipos.ts";
 import type { Resumo } from "./nucleo/dominios/demonstrativos/balancete/resumo.ts";
 import { analisar } from "./nucleo/dominios/demonstrativos/analise.ts";
+import { CONFERENCIAS_QUE_TRAVAM } from "./nucleo/dominios/demonstrativos/balancete/fragilidades.ts";
 import type { MapaDfc } from "./nucleo/dominios/demonstrativos/calculosDemonstracoes.ts";
 import {
   competenciaDoArquivo,
@@ -590,14 +591,20 @@ export async function processarOrg(
         classificar(linhas, doCliente(mapaContas, c.id));
         const ant = await servico
           .from("portal_balancetes")
-          .select("resumo")
+          .select("resumo,conferencias")
           .eq("cliente_id", c.id)
           .lt("competencia", competencia)
           .order("competencia", { ascending: false })
-          .limit(1);
+          .limit(6);
         if (ant.error)
           throw new ErroPassageiro("Não consegui consultar o HUB agora.");
-        const anterior = ((ant.data?.[0] as { resumo: Resumo } | undefined)
+        // compara só com um balancete que fecha (mesma regra da tela, 18/12/2026)
+        const bom = (ant.data ?? []).find((x) =>
+          !((x.conferencias ?? []) as { nome: string; ok: boolean }[]).some(
+            (k) => !k.ok && CONFERENCIAS_QUE_TRAVAM.includes(k.nome),
+          )
+        );
+        const anterior = ((bom as { resumo: Resumo } | undefined)
           ?.resumo ?? null) as Resumo | null;
         const analise = analisar(
           linhas,

@@ -193,6 +193,23 @@ sequenceDiagram
 
 Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo até o Portal na [seção 6.1](../06-fluxos.md#61-balancete-do-excel-do-domínio-ao-portal-do-cliente).
 
+## 4b. Conferências que travam a publicação e regras de grupo (18/12/2026)
+
+- `conferir` (`balancete/fragilidades.ts`) ganhou **Contas-mãe = soma das contas abaixo** (`contasMaeQueNaoBatem`, em
+  `leitura.ts`). `CONFERENCIAS_QUE_TRAVAM` = balancete fechado, equação do balanço e contas-mãe: com qualquer uma
+  reprovada a tela do balancete não publica (antes pedia "Publicar mesmo assim"). A trava no banco
+  (`portal_publicar_balancete`) está na migração 144, aplicada só com aprovação do Edvaldo.
+- Causa: Greencore 06/2026 e 11/2026 publicados com R$ 39 mi e R$ 2,35 mi de diferença e três contas-mãe sem as filhas
+  (Duplicatas a receber, Mercadorias/Produtos/Insumos, Empréstimos LP); todos os índices e a DFC saíram errados.
+- `resumoAnterior` (tela) e o agente (`balancete-agente/agente.ts`) comparam os alertas só com um balancete anterior
+  que passou nas conferências que travam.
+- Regras de `classificacao.ts`: `ADIANTAMENTO` no ativo → `ac_outros` (antes caía em Clientes pela conta-mãe);
+  participação/cota de cooperativa no não circulante → `anc_permanente` (antes "BANCO SICOOB" ia para o caixa);
+  qualquer `ac_*` dentro do não circulante vira `anc_rlp` (ou `anc_permanente` se for investimento); `PARC`
+  (parcelamento e os juros dele) → `pc_obrigacoes`/`pnc_outros` antes da regra de empréstimos; receitas financeiras
+  passam a pegar `JUROS RECEBIDOS/RECIBOS`, `JUROS … ATRASO` e `RENDIMENTOS … APLICAC`.
+- Margens dos índices continuam sobre a receita líquida; o texto de cada uma agora diz isso (a DRE mostra % da bruta).
+
 ## 5. Limitações conhecidas
 
 - Na tela, o cálculo ainda roda no navegador (o agente da pasta já calcula no servidor, com as mesmas regras); cada
