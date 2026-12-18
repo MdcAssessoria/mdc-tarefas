@@ -382,10 +382,11 @@ export const STATUS_SAUDE = {
 
 /** Termômetro (meio círculo) de 0 a 100 com três faixas. Desenhado em ~240 px, mostrado com até 260 px. */
 export function Termometro({ nota, faixa }: { nota: number; faixa: string }) {
+  // o número fica embaixo do eixo do ponteiro: em cima ele era atravessado pelo ponteiro (nota perto de 50, 18/12/2026)
   const W = 240,
-    H = 140,
+    H = 168,
     cx = 120,
-    cy = 120,
+    cy = 112,
     R = 96,
     esp = 18;
   const pt = (v: number, r = R) => {
@@ -412,13 +413,17 @@ export function Termometro({ nota, faixa }: { nota: number; faixa: string }) {
       <path d={arco(0, Math.max(0.5, nota))} stroke={cor} strokeWidth={esp} fill="none" strokeLinecap="round" />
       <line x1={cx} y1={cy} x2={px} y2={py} stroke="#1c2420" strokeWidth="3" strokeLinecap="round" />
       <circle cx={cx} cy={cy} r="6" fill="#1c2420" />
-      <text x={cx} y={cy - 34} textAnchor="middle" fontSize="30" fontWeight="700" fill="#1c2420">
+      <text x={cx} y={cy + 44} textAnchor="middle" fontSize="32" fontWeight="700" fill={cor}>
         {nota}
+        <tspan fontSize="13" fontWeight="500" fill={COR.eixo}>
+          {" "}
+          / 100
+        </tspan>
       </text>
-      <text x={14} y={H - 2} fontSize="12" fill={COR.eixo}>
+      <text x={cx - R} y={cy + 20} textAnchor="middle" fontSize="12" fill={COR.eixo}>
         0
       </text>
-      <text x={W - 14} y={H - 2} textAnchor="end" fontSize="12" fill={COR.eixo}>
+      <text x={cx + R} y={cy + 20} textAnchor="middle" fontSize="12" fill={COR.eixo}>
         100
       </text>
     </svg>

@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.52", data: "18/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.53", data: "18/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -465,6 +465,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.53 | 18/12/2026 | **Demonstrativos**: dinheiro emprestado a empresas de participações do grupo sai do caixa da operação e entra em investimento na DFC; quando a operação consome caixa, o painel diz onde o dinheiro ficou (clientes, estoque, adiantamentos) em vez de mostrar "% negativo do lucro"; número do termômetro abaixo do ponteiro. Use **Recalcular** no balancete para atualizar. |
 | 2.52 | 18/12/2026 | **Demonstrativos**: botão **Excluir** no balancete em rascunho, com motivo no histórico, para importar o arquivo de novo (publicado: despublicar antes). |
 | 2.51 | 18/12/2026 | **Demonstrativos**: balancete que não fecha ou com linha faltando não é mais publicado; nova conferência "Contas-mãe = soma das contas abaixo"; regras corrigidas para adiantamentos, cotas de cooperativa, juros de parcelamento e juros recebidos; alertas comparam só com mês que fecha; margens explicadas sobre a receita líquida. |
 | 2.50 | 18/12/2026 | **Pessoas e acessos**: ferramenta desligada (Licenças, Vencimentos, Auditoria fiscal etc.) não trava mais o **Salvar** ao editar pessoa ou perfil; os acessos antigos a essas ferramentas foram retirados. |

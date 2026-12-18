@@ -254,6 +254,24 @@ export function cruzar(d: Dre, f: Dfc): Cruzamento {
   return { lucro, ebitda, fco: f.fco, conversao, capital_giro: giro, comentarios: C };
 }
 
+const ONDE: Record<string, string> = {
+  clientes: "a receber de clientes",
+  estoques: "em estoque",
+  outros_ativos: "em adiantamentos e créditos",
+  fornecedores: "no pagamento de fornecedores",
+  obrigacoes: "no pagamento de impostos e salários",
+  outros_passivos: "no pagamento de outras contas",
+};
+
+export function ondeFicou(f: Pick<Dfc, "operacional">): string {
+  const xs = f.operacional
+    .filter((x) => ONDE[x.chave] && x.valor < 0)
+    .sort((a, b) => a.valor - b.valor)
+    .slice(0, 2)
+    .map((x) => ONDE[x.chave]);
+  return xs.join(" e ");
+}
+
 const cents = (m: number) =>
   (m * 100).toLocaleString("pt-BR", { minimumFractionDigits: m * 100 < 10 ? 2 : 0, maximumFractionDigits: m * 100 < 10 ? 2 : 0 });
 
@@ -296,7 +314,9 @@ export function saude(r: Resumo, i: Indices, f: Dfc): Saude {
     "caixa",
     "Gerar caixa",
     f.fco > 0 ? "bom" : f.fco > -Math.abs(r.mes.receita_bruta) * 0.05 ? "atencao" : "critico",
-    f.fco >= 0 ? `A operação colocou ${reais(f.fco)} no caixa no período.` : `A operação consumiu ${reais(-f.fco)} do caixa no período.`,
+    f.fco >= 0
+      ? `A operação colocou ${reais(f.fco)} no caixa no período.`
+      : `A operação consumiu ${reais(-f.fco)} do caixa no período${ondeFicou(f) ? `: o dinheiro ficou ${ondeFicou(f)}` : ""}.`,
   );
   const cf = i.ciclo_financeiro;
   pil(

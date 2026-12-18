@@ -8,6 +8,7 @@ import { COR, PAL_ATIVO, PAL_PASSIVO, PAL_RECEITA } from "./paletas";
 import { TIPOS_PERIODO } from "@/dominios/demonstrativos/periodos";
 import type { TipoPeriodo } from "@/dominios/demonstrativos/periodos";
 import { serieDaVisao } from "@/dominios/demonstrativos/selecaoPeriodo";
+import { ondeFicou } from "@/dominios/demonstrativos/calculosDemonstracoes";
 import type { Selecao } from "@/dominios/demonstrativos/selecaoPeriodo";
 import { brl } from "@/lib/formato/moeda";
 import { fmtIndice } from "@/lib/formato/numero";
@@ -172,9 +173,11 @@ export function PainelResumo({
           negativo={!!dfc && dfc.fco < 0}
           serie={serie((g) => g.fco)}
           sub={
-            dfc && dre.lucro_liquido > 0
+            dfc && dre.lucro_liquido > 0 && dfc.fco >= 0
               ? `${fmtIndice(dfc.fco / dre.lucro_liquido, "%")} do lucro virou caixa`
-              : "dinheiro que a atividade principal colocou (ou tirou) do caixa"
+              : dfc && dfc.fco < 0
+                ? `o lucro não virou caixa${ondeFicou(dfc) ? `: ficou ${ondeFicou(dfc)}` : ""}`
+                : "dinheiro que a atividade principal colocou (ou tirou) do caixa"
           }
         />
       </div>

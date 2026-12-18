@@ -217,6 +217,20 @@ Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo 
   importou, motivo) e apaga; contas (`portal_balancete_linhas`) e parecer saem pela chave estrangeira em cascata.
 - A política `bal_equipe_delete` passou a exigir `status = 'rascunho'`: nem pela API um publicado é apagado.
 
+## 4d. DFC: holdings do grupo e texto do caixa (18/12/2026)
+
+- `linhaDfcAuto` (`calculosDemonstracoes.ts`): descrição de empresa de participações (`PARTICIPAC` ou `PART` seguido de
+  `LTDA`, `S/A`, `EIRELI` ou `SERV`) conta como parte relacionada: no ativo vai para `emprestimos_concedidos`
+  (investimento), no passivo para `socios` (financiamento). Causa: Greencore 11/2026 com Andromeda Participações
+  (R$ 7,9 mi) e Pegasus Part (R$ 1,1 mi) em "Outros adiantamentos" puxando o caixa da operação para −R$ 12,6 mi; com a
+  regra fica −R$ 3,6 mi. Cota de cooperativa (`anc_permanente`) não é afetada.
+- `ondeFicou(dfc)`: os dois maiores consumos do capital de giro, em palavras. Usado na frase do pilar "Gerar caixa" e
+  no cartão "Caixa gerado pela operação" quando o FCO é negativo (antes mostrava "−336,9% do lucro virou caixa").
+  Na aba de demonstrações, "Lucro que virou caixa" negativo aparece como "nada".
+- `Termometro` (`Graficos.tsx`): o número saiu de cima do eixo (era cortado pelo ponteiro perto de 50) e fica abaixo,
+  na cor da faixa, com "/ 100".
+- Balancetes já importados só mudam com **Recalcular**.
+
 ## 5. Limitações conhecidas
 
 - Na tela, o cálculo ainda roda no navegador (o agente da pasta já calcula no servidor, com as mesmas regras); cada

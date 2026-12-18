@@ -214,7 +214,10 @@ export const LINHAS_DFC: { id: string; nome: string }[] = [
 /** Linha automática da DFC para uma conta analítica, pelas regras do Hub. */
 export function linhaDfcAuto(l: Linha): string {
   const d = sem(l.descricao);
-  const socio = /SOCIO|MUTUO|PARTES RELACIONADAS|COLIGAD|CONTROLAD|EMPRESAS LIGADAS/.test(d);
+  // empresa de participações (holding) com nome de pessoa jurídica é parte relacionada: o dinheiro emprestado a ela
+  // não é operação (Greencore 11/2026: Andromeda Participações R$ 7,9 mi e Pegasus Part R$ 1,1 mi, 18/12/2026)
+  const holding = /(PARTICIPAC|\bPART\b).*(LTDA|S\/?A\b|EIRELI|\bSERV)/.test(d);
+  const socio = holding || /SOCIO|MUTUO|PARTES RELACIONADAS|COLIGAD|CONTROLAD|EMPRESAS LIGADAS/.test(d);
   switch (l.grupo) {
     case "ac_disponivel":
       return "caixa";
@@ -466,6 +469,25 @@ export function cruzar(d: Dre, f: Dfc): Cruzamento {
 
 // ---------------------------------------------------------------- termômetro
 
+const ONDE: Record<string, string> = {
+  clientes: "a receber de clientes",
+  estoques: "em estoque",
+  outros_ativos: "em adiantamentos e créditos",
+  fornecedores: "no pagamento de fornecedores",
+  obrigacoes: "no pagamento de impostos e salários",
+  outros_passivos: "no pagamento de outras contas",
+};
+
+/** Onde o caixa da operação ficou preso: os dois maiores consumos do capital de giro, em palavras. */
+export function ondeFicou(f: Pick<Dfc, "operacional">): string {
+  const xs = f.operacional
+    .filter((x) => ONDE[x.chave] && x.valor < 0)
+    .sort((a, b) => a.valor - b.valor)
+    .slice(0, 2)
+    .map((x) => ONDE[x.chave]);
+  return xs.join(" e ");
+}
+
 const cents = (m: number) =>
   (m * 100).toLocaleString("pt-BR", { minimumFractionDigits: m * 100 < 10 ? 2 : 0, maximumFractionDigits: m * 100 < 10 ? 2 : 0 });
 
@@ -508,7 +530,9 @@ export function saude(r: Resumo, i: Indices, f: Dfc): Saude {
     "caixa",
     "Gerar caixa",
     f.fco > 0 ? "bom" : f.fco > -Math.abs(r.mes.receita_bruta) * 0.05 ? "atencao" : "critico",
-    f.fco >= 0 ? `A operação colocou ${reais(f.fco)} no caixa no período.` : `A operação consumiu ${reais(-f.fco)} do caixa no período.`,
+    f.fco >= 0
+      ? `A operação colocou ${reais(f.fco)} no caixa no período.`
+      : `A operação consumiu ${reais(-f.fco)} do caixa no período${ondeFicou(f) ? `: o dinheiro ficou ${ondeFicou(f)}` : ""}.`,
   );
   const cf = i.ciclo_financeiro;
   pil(

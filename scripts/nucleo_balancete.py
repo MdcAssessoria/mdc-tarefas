@@ -81,6 +81,8 @@ partes = [
     bl("export function somarDre("),
     bl("export function somarDfc("),
     bl("export function cruzar("),
+    bl("const ONDE"),
+    bl("export function ondeFicou("),
     bl("const cents ="),
     bl("export function saude("),
     bl("export function linhasDre("),

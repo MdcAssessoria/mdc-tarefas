@@ -328,9 +328,12 @@ function Cruzamento({ d, f, titulo }: { d: Dre; f: Dfc; titulo: string }) {
               },
               {
                 r: "Lucro que virou caixa",
-                v: b.c.conversao === null ? "—" : fmtIndice(b.c.conversao, "%"),
+                v: b.c.conversao === null ? "—" : b.c.conversao < 0 ? "nada" : fmtIndice(b.c.conversao, "%"),
                 neg: (b.c.conversao ?? 1) < 0.5,
-                s: "acima de 100%: o caixa veio mais forte que o lucro",
+                s:
+                  b.c.conversao !== null && b.c.conversao < 0
+                    ? "a operação consumiu caixa: o lucro ficou em clientes, estoques ou adiantamentos"
+                    : "acima de 100%: o caixa veio mais forte que o lucro",
               },
             ].map((k) => (
               <div key={k.r} className="cartao p-4">
