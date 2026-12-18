@@ -5,7 +5,7 @@
 //
 //   completo → todos os meses do período publicados: sai assinado.
 //   parcial  → os meses publicados vêm em sequência desde o início do período e só faltam os últimos
-//              (período ainda em andamento): sai SEM assinatura, marcado "parcial".
+//              (período ainda em andamento): sai assinado também (18/12/2026), marcado "parcial".
 //   lacuna   → falta mês publicado antes do último publicado: os números não fecham (caixa, balancete);
 //              o PDF não é gerado e a tela diz o que falta publicar.
 

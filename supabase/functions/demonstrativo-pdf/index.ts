@@ -205,8 +205,9 @@ async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha
   const anterior = !parcial && ant && situacaoPdf(ant.meses, ant.importados).tipo === "completo" ? ant : null;
   const dias = Math.round((Date.parse(sel.fim) - Date.parse(sel.inicio)) / 864e5) + 1;
   const { data: cli } = await servico.from("clientes").select("razao_social,cnpj").eq("id", ref.cliente_id).single();
-  // assina só período completo; parcial sai sem assinatura e com selo
-  return await finalizar(servico, ref.org_id, !parcial, (cli ?? null) as Cliente | null, {
+  // assina todo período montado com meses publicados, completo ou parcial (decisão do Edvaldo, 18/12/2026);
+  // o parcial continua identificado no título, no selo e na linha de completude
+  return await finalizar(servico, ref.org_id, true, (cli ?? null) as Cliente | null, {
     competencia: sel.base.competencia,
     status: "publicado",
     resumo: sel.ag.resumo,

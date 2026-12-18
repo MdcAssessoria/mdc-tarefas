@@ -36,7 +36,7 @@ export function estadoPdf<T extends RegPeriodo & { status: string }>(historico: 
   if (sit.tipo === "lacuna") return { aviso: null, bloqueio: pedir(listarMeses(sit.faltam)) };
   if (sit.tipo === "parcial")
     return {
-      aviso: `Período parcial: o PDF sai só com ${listarMeses(sel.importados)}, marcado como parcial e sem assinatura.`,
+      aviso: `Período parcial: o PDF sai só com ${listarMeses(sel.importados)}, marcado como parcial e assinado.`,
       bloqueio: null,
     };
   return { aviso: null, bloqueio: null };

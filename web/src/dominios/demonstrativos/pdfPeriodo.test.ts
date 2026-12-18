@@ -19,7 +19,7 @@ describe("situacaoPdf", () => {
     expect(r.tipo === "lacuna" && r.faltam).toHaveLength(11);
   });
 
-  it("período em andamento (faltam só os últimos): parcial, sem assinatura", () => {
+  it("período em andamento (faltam só os últimos): parcial, assinado e marcado parcial", () => {
     expect(situacaoPdf(tri, ["2026-01", "2026-02"])).toEqual({ tipo: "parcial", ate: "2026-02", faltam: ["2026-03"] });
   });
 

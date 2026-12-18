@@ -62,12 +62,13 @@ Exportação:
   com o mesmo período do ano anterior, balancete do período (abertura do 1º mês, movimento somado, fechamento do último)
   e sem parecer (o parecer é mensal). Regra única para tela e servidor (`pdfPeriodo.ts`):
   - **completo** (todos os meses do período publicados): sai assinado;
-  - **parcial** (só faltam os últimos meses): sai **sem assinatura**, com selo "período parcial" e "-parcial" no nome;
+  - **parcial** (só faltam os últimos meses): sai **assinado** desde 18/12/2026 (decisão do Edvaldo, revê o A-P1 da
+    auditoria de 31/10), com selo dourado "PERÍODO PARCIAL", nota no fim e "-parcial" no nome; sem marca d'água;
   - **lacuna** (falta mês publicado no meio ou no começo): não gera, porque caixa e balancete não fechariam; o botão
     fica desligado e diz o que publicar (no Portal: "fica disponível quando a MDC concluir …").
   - A coluna de comparação com o ano anterior só aparece quando os dois períodos estão completos.
   - Limitação conhecida: empresa aberta no meio do ano cai em "lacuna" no PDF anual do primeiro exercício.
-  - Acabamento (04/11/2026): rascunho e período parcial levam marca d'água ("RASCUNHO"/"PERÍODO PARCIAL") e selo em
+  - Acabamento (04/11/2026): rascunho leva marca d'água "RASCUNHO" e selo em
     **todas** as páginas (D-03); descrição longa de conta quebra linha em vez de terminar em "…" (D-10); o balancete
     de verificação fecha com o **total de débitos e créditos** das contas analíticas e diz se está equilibrado (DES-05);
     o papel timbrado lê razão social, CNPJ e cidade da **empresa da Gestão** da organização (cadastro), com os dados

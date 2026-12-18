@@ -25,7 +25,7 @@ export interface DadosPdf {
   rotulo?: string | null;
   /** Quantos meses entraram no período, em linguagem simples ("3 de 3 meses publicados"). */
   completude?: string | null;
-  /** Período ainda em andamento (faltam os últimos meses): sai sem assinatura e marcado como parcial. */
+  /** Período ainda em andamento (faltam os últimos meses): sai assinado e marcado como parcial (selo e nota). */
   parcial?: boolean;
   /** Dados do escritório lidos do cadastro (empresa da Gestão da organização); sem eles, os da MDC (D-11). */
   escritorio?: Partial<Escritorio> | null;
@@ -351,8 +351,8 @@ export async function gerarPdf(d: DadosPdf): Promise<PDFDocument> {
   o.text(d.empresa, M, H - 147, tamEmp, { bold: true, cor: DOURADO });
   o.text(`${d.cnpj ? `CNPJ ${d.cnpj} · ` : ""}${multi || d.rotulo ? `Período: ${periodo}` : `Competência: ${periodo}`}`, M, H - 161, 9, { cor: CLARO });
   if (d.status !== "publicado" || d.parcial) {
-    o.page.drawRectangle({ x: W - M - 170, y: H - 70, width: 170, height: 22, color: PERIGO });
-    const selo = d.parcial ? "PERÍODO PARCIAL · SEM ASSINATURA" : "RASCUNHO · NÃO PUBLICADO";
+    o.page.drawRectangle({ x: W - M - 170, y: H - 70, width: 170, height: 22, color: d.status !== "publicado" ? PERIGO : DOURADO_ESC });
+    const selo = d.status !== "publicado" ? "RASCUNHO · NÃO PUBLICADO" : "PERÍODO PARCIAL";
     o.text(selo, W - M - 85, H - 63, 8.5, { bold: true, cor: rgb(1, 1, 1), alinhar: "centro" });
   }
   o.y = H - 196;
@@ -592,17 +592,17 @@ export async function gerarPdf(d: DadosPdf): Promise<PDFDocument> {
     o.text(`Titular: ${d.assinatura.titular} · Emissor: ${d.assinatura.emissor}`, M + 10, o.y - 27, 8, { cor: SUAVE });
     o.text(`Assinado em ${new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · certificado válido até ${d.assinatura.validade} · confira em validar.iti.gov.br`, M + 10, o.y - 38, 8, { cor: SUAVE });
     o.y -= alt + 6;
-  } else if (d.parcial) {
-    o.paragrafo("Período parcial: este PDF reúne só os meses já publicados e não leva assinatura digital.", { size: 8.5, cor: PERIGO });
   } else if (d.status !== "publicado") {
     o.paragrafo("Rascunho para revisão interna: este documento ainda não foi publicado nem assinado.", { size: 8.5, cor: PERIGO });
   }
+  if (d.parcial) o.paragrafo("Período parcial: este PDF reúne só os meses já publicados até a data de emissão.", { size: 8.5, cor: SUAVE });
 
   // rodapé do papel timbrado: empresa e responsável técnico em todas as páginas
   const paginas = o.pdf.getPages();
   const e = o.esc;
-  // rascunho e período parcial: marca d'água em TODAS as páginas (D-03), para nenhuma folha solta passar por definitiva
-  const marcaDagua = d.parcial ? "PERÍODO PARCIAL" : d.status !== "publicado" ? "RASCUNHO" : null;
+  // rascunho: marca d'água em TODAS as páginas (D-03), para nenhuma folha solta passar por definitiva.
+  // Período parcial publicado é assinado (18/12/2026): sem marca d'água, identificado pelo selo e pela nota.
+  const marcaDagua = d.status !== "publicado" ? "RASCUNHO" : null;
   paginas.forEach((p, k) => {
     o.page = p;
     if (marcaDagua) {
