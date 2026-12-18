@@ -197,8 +197,8 @@ Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo 
 
 - `conferir` (`balancete/fragilidades.ts`) ganhou **Contas-mãe = soma das contas abaixo** (`contasMaeQueNaoBatem`, em
   `leitura.ts`). `CONFERENCIAS_QUE_TRAVAM` = balancete fechado, equação do balanço e contas-mãe: com qualquer uma
-  reprovada a tela do balancete não publica (antes pedia "Publicar mesmo assim"). A trava no banco
-  (`portal_publicar_balancete`) está na migração 144, aplicada só com aprovação do Edvaldo.
+  reprovada a tela do balancete não publica (antes pedia "Publicar mesmo assim"). O banco também recusa
+  (`portal_publicar_balancete`, migração 144, aplicada em 18/12/2026 com aprovação do Edvaldo).
 - Causa: Greencore 06/2026 e 11/2026 publicados com R$ 39 mi e R$ 2,35 mi de diferença e três contas-mãe sem as filhas
   (Duplicatas a receber, Mercadorias/Produtos/Insumos, Empréstimos LP); todos os índices e a DFC saíram errados.
 - `resumoAnterior` (tela) e o agente (`balancete-agente/agente.ts`) comparam os alertas só com um balancete anterior
