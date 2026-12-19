@@ -7,7 +7,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { gerarPdf } from "./pdf.ts";
 import type { Escritorio } from "./pdf.ts";
-import { assinar } from "./assinatura.ts";
+import { assinar, assinarNoLedgra, reservarCampo, type Signatario } from "./assinatura.ts";
 import { somarDfc, somarDre } from "./demonstracoes.ts";
 import type { Demonstracoes, Dfc } from "./demonstracoes.ts";
 import type { Alerta, Linha, Resumo } from "./balancete.ts";
@@ -21,7 +21,7 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Expose-Headers": "content-disposition, x-assinado",
+  "Access-Control-Expose-Headers": "content-disposition, x-assinado, x-assinado-empresa, x-assinante-empresa, x-aviso-assinatura",
 };
 
 
@@ -99,10 +99,12 @@ Deno.serve(async (req) => {
   let id = "";
   let escolha: Escolha | null | "invalido" = null;
   let soDemonstracoes = false; // PDF só com Balanço, DRE e balancete (19/12/2026)
+  let soContador = false; // "só a assinatura do contador": o sócio assina depois, por conta própria (19/12/2026)
   try {
     const corpo = await req.json();
     id = String(corpo.balancete_id ?? "");
     soDemonstracoes = corpo.so_demonstracoes === true;
+    soContador = corpo.so_contador === true;
     escolha = lerEscolha(corpo.periodo);
   } catch {
     /* corpo inválido */
@@ -127,7 +129,10 @@ Deno.serve(async (req) => {
     id = String(m.id);
     escolha = null;
   }
-  if (escolha) return await pdfDoPeriodo(usuario, servico, b, escolha, soDemonstracoes);
+  // e-mail de quem pediu: vai no registro de uso do certificado da empresa no Ledgra Cofre
+  const { data: quem } = await usuario.auth.getUser();
+  const email = quem?.user?.email ?? "";
+  if (escolha) return await pdfDoPeriodo(usuario, servico, b, escolha, soDemonstracoes, email, soContador);
   if (!b.demonstracoes) return json(409, { erro: "As demonstrações deste mês ainda não foram geradas. Peça à MDC para reprocessar o balancete." });
 
   const ano = String(b.competencia).slice(0, 4);
@@ -135,7 +140,7 @@ Deno.serve(async (req) => {
     lerTodasLinhas(usuario, id),
     // acumulado: só meses publicados (revisados) + o próprio mês; rascunho nunca entra no PDF
     usuario.from("portal_balancetes").select("competencia,resumo,demonstracoes").eq("cliente_id", b.cliente_id).gte("competencia", `${ano}-01-01`).lte("competencia", b.competencia).or(`status.eq.publicado,id.eq.${id}`).order("competencia"),
-    servico.from("clientes").select("razao_social,cnpj").eq("id", b.cliente_id).single(),
+    servico.from("clientes").select("id,razao_social,cnpj").eq("id", b.cliente_id).single(),
     usuario.from("portal_pareceres").select("texto,status,contador_nome,contador_crc,versao").eq("balancete_id", id).order("versao", { ascending: false }),
   ]);
   if (linhas.error) return json(500, { erro: "Não foi possível ler todas as contas do balancete. Tente de novo em instantes." });
@@ -154,7 +159,7 @@ Deno.serve(async (req) => {
       }
     : null;
 
-  return await finalizar(servico, b.org_id, b.status === "publicado", (cli.data ?? null) as Cliente | null, {
+  return await finalizar(servico, b.org_id, b.status === "publicado", (cli.data ?? null) as Cliente | null, email, soContador, {
     competencia: b.competencia,
     status: b.status,
     resumo: b.resumo,
@@ -169,14 +174,16 @@ Deno.serve(async (req) => {
   });
 });
 
-type Cliente = { razao_social: string; cnpj: string | null };
-type Dados = Omit<Parameters<typeof gerarPdf>[0], "empresa" | "cnpj" | "logo" | "assinatura">;
+type Cliente = { id?: string; razao_social: string; cnpj: string | null };
+type Dados = Omit<Parameters<typeof gerarPdf>[0], "empresa" | "cnpj" | "logo" | "assinatura" | "assinaturaEmpresa">;
 // deno-lint-ignore no-explicit-any
 type Sb = SupabaseClient<any>;
 
 /** PDF completo do período escolhido (trimestre, semestre ou ano), só com meses publicados. */
 // deno-lint-ignore no-explicit-any
-async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha, soDemonstracoes = false) {
+async function pdfDoPeriodo(
+  usuario: Sb, servico: Sb, ref: any, escolha: Escolha, soDemonstracoes: boolean, email: string, soContador: boolean,
+) {
   const { data, error } = await usuario
     .from("portal_balancetes")
     .select("id,competencia,status,resumo,indices,alertas,demonstracoes,periodo_inicio")
@@ -207,10 +214,10 @@ async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha
   const ant = mesmoPeriodoAnoAnterior(hist, escolha);
   const anterior = !parcial && ant && situacaoPdf(ant.meses, ant.importados).tipo === "completo" ? ant : null;
   const dias = Math.round((Date.parse(sel.fim) - Date.parse(sel.inicio)) / 864e5) + 1;
-  const { data: cli } = await servico.from("clientes").select("razao_social,cnpj").eq("id", ref.cliente_id).single();
+  const { data: cli } = await servico.from("clientes").select("id,razao_social,cnpj").eq("id", ref.cliente_id).single();
   // assina todo período montado com meses publicados, completo ou parcial (decisão do Edvaldo, 18/12/2026);
   // o parcial continua identificado no título, no selo e na linha de completude
-  return await finalizar(servico, ref.org_id, true, (cli ?? null) as Cliente | null, {
+  return await finalizar(servico, ref.org_id, true, (cli ?? null) as Cliente | null, email, soContador, {
     competencia: sel.base.competencia,
     status: "publicado",
     resumo: sel.ag.resumo,
@@ -239,16 +246,32 @@ async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha
   });
 }
 
-/** Logo, certificado, geração e assinatura: comum ao PDF do mês e ao do período. */
-async function finalizar(servico: Sb, orgId: string, publicado: boolean, cli: Cliente | null, dados: Dados) {
+/** Logo, certificados, geração e assinaturas: comum ao PDF do mês e ao do período.
+ * Assinaturas (19/12/2026): 1º a empresa (e-CNPJ no Ledgra Cofre, só com a autorização do cliente — migração 146),
+ * 2º o contador (e-CPF do cofre do HUB; sem ele, o e-CNPJ da organização). Só o que está publicado é assinado. */
+async function finalizar(
+  servico: Sb, orgId: string, publicado: boolean, cli: Cliente | null, email: string, soContador: boolean, dados: Dados,
+) {
   const b = { org_id: orgId };
-  // 2. certificado: só assina o que está publicado
-  type Cert = { pfx: string; senha: string; titular: string; emissor: string; valido_ate: string };
+  // 2. certificados
+  type Cert = { pfx: string; senha: string; titular: string; emissor: string; valido_ate: string; crc?: string | null };
+  const valido = (c: Cert | null) => (c && new Date(c.valido_ate) > new Date() ? c : null);
   let cert: Cert | null = null;
+  let empresaPlanejada = false;
   if (publicado) {
-    const { data } = await servico.rpc("cert_obter", { p_org: b.org_id });
-    const c = (data as Cert[] | null)?.[0] ?? null;
-    if (c && new Date(c.valido_ate) > new Date()) cert = c;
+    const { data: ct } = await servico.rpc("cert_contador_obter", { p_org: b.org_id });
+    cert = valido((ct as Cert[] | null)?.[0] ?? null);
+    if (!cert) {
+      // sem e-CPF: o e-CNPJ do escritório, com o CRC do escritório (146)
+      const { data } = await servico.rpc("cert_obter", { p_org: b.org_id });
+      cert = valido((data as Cert[] | null)?.[0] ?? null);
+      if (cert) {
+        const { data: c } = await servico.from("hub_certificados").select("crc").eq("org_id", b.org_id).maybeSingle();
+        cert.crc = (c as { crc: string | null } | null)?.crc ?? null;
+      }
+    }
+    // pela empresa: sempre que houver CNPJ, salvo "só a assinatura do contador" (o sócio assina depois)
+    empresaPlanejada = !!cert && !soContador && String(cli?.cnpj ?? "").replace(/\D/g, "").length === 14;
   }
 
   const { data: orgRow } = await servico.from("organizacoes").select("logo_url,nome,cnpj,gestao_cliente_id").eq("id", b.org_id).single();
@@ -286,38 +309,82 @@ async function finalizar(servico: Sb, orgId: string, publicado: boolean, cli: Cl
   const logo = cacheLogo.get(logoUrl) ?? null;
 
   const cliente = cli ?? { razao_social: "Empresa", cnpj: null };
-  const pdf = await gerarPdf({
-    ...dados,
-    empresa: cliente.razao_social,
-    cnpj: cliente.cnpj,
-    assinatura: cert ? { titular: cert.titular, emissor: cert.emissor, validade: cert.valido_ate.slice(0, 10).split("-").reverse().join("/") } : null,
-    logo,
-    escritorio,
-  });
+  const cnpjEmpresa = String(cliente.cnpj ?? "").replace(/\D/g, "");
+  const montar = async (comEmpresa: boolean) =>
+    await gerarPdf({
+      ...dados,
+      empresa: cliente.razao_social,
+      cnpj: cliente.cnpj,
+      assinatura: cert
+        ? { titular: cert.titular, emissor: cert.emissor, validade: cert.valido_ate.slice(0, 10).split("-").reverse().join("/"), crc: cert.crc ?? null }
+        : null,
+      assinaturaEmpresa: comEmpresa && quemEmpresa
+        ? { razao: cliente.razao_social, cnpj: mascaraCnpj(cnpjEmpresa) ?? cnpjEmpresa, ...quemEmpresa }
+        : null,
+      logo,
+      escritorio,
+    });
 
+  let quemEmpresa: Signatario | null = null;
   let bytes: Uint8Array;
   let assinado = false;
+  let assinadoEmpresa = false;
+  let aviso = "";
   if (cert) {
     try {
       const pfx = Uint8Array.from(atob(cert.pfx), (c) => c.charCodeAt(0));
-      bytes = await assinar(pdf, pfx, cert.senha, {
+      const contador = {
         nome: cert.titular,
         motivo: "Responsável técnico pelas demonstrações contábeis",
         local: "Bragança Paulista/SP",
         contato: "MDC Assessoria Contábil",
-      });
+      };
+      let base: Uint8Array | null = null;
+      if (empresaPlanejada) {
+        // 1ª assinatura: pela empresa, pelo Ledgra (e-CPF do sócio, senão e-CNPJ). Primeiro pergunta QUEM assina, para
+        // o quadro de assinaturas do PDF dizer o nome certo; depois manda o PDF com o campo reservado.
+        const { data: token } = await servico.rpc("integracao_token_ler", { p_sistema: "ledgra" });
+        const semToken = { ok: false as const, motivo: "a ligação com o Ledgra não está configurada no HUB" };
+        const consulta = token ? await assinarNoLedgra(null, cnpjEmpresa, email, String(token)) : semToken;
+        if (consulta.ok) {
+          quemEmpresa = consulta.quem;
+          const comCampo = reservarCampo(await (await montar(true)).save({ useObjectStreams: false }), {
+            nome: consulta.quem.titular || cliente.razao_social,
+            motivo: "Administração da empresa: aprova as demonstrações contábeis",
+            local: "Brasil",
+            contato: cliente.razao_social,
+          });
+          const r = await assinarNoLedgra(comCampo, cnpjEmpresa, email, String(token));
+          if (r.ok && r.pdf) {
+            base = r.pdf;
+            assinadoEmpresa = true;
+          } else aviso = `Sem a assinatura da empresa: ${r.ok ? "o Ledgra não devolveu o PDF" : r.motivo}. O PDF saiu só com a assinatura do contador.`;
+        } else aviso = `Sem a assinatura da empresa: ${consulta.motivo}. O PDF saiu só com a assinatura do contador.`;
+        if (!assinadoEmpresa) quemEmpresa = null;
+      }
+      // sem a da empresa: o PDF é refeito sem a linha da empresa no quadro de assinaturas
+      if (!base) base = await (await montar(false)).save({ useObjectStreams: false });
+      bytes = await assinar(base, pfx, cert.senha, contador);
       assinado = true;
     } catch (e) {
       console.error("falha ao assinar", e);
-      bytes = await pdf.save();
+      cert = null; // o quadro de assinatura não pode aparecer num PDF que saiu sem assinatura
+      bytes = await (await montar(false)).save();
+      assinadoEmpresa = false;
+      aviso = "Não foi possível assinar o PDF agora. Ele saiu sem assinatura.";
     }
-  } else bytes = await pdf.save();
+  } else bytes = await (await montar(false)).save();
 
   const quando = dados.rotulo ? dados.rotulo.replace(/\s+/g, "-") : String(dados.competencia).slice(0, 7);
   const nome = `MDC-${cliente.razao_social.split(" ").slice(0, 2).join("-")}-${quando}${dados.apenasDemonstracoes ? "-demonstracoes" : ""}${assinado ? "-assinado" : ""}.pdf`
     .normalize("NFD")
     .replace(/[^\w.-]/g, "");
   return new Response(bytes as unknown as BodyInit, {
-    headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${nome}"`, "x-assinado": assinado ? "1" : "0" },
+    headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${nome}"`, "x-assinado": assinado ? "1" : "0",
+      "x-assinado-empresa": assinadoEmpresa ? "1" : "0",
+      "x-assinante-empresa": assinadoEmpresa ? (quemEmpresa?.tipo ?? "") : "",
+      // aviso em texto simples (cabeçalho HTTP não leva acento cru)
+      "x-aviso-assinatura": encodeURIComponent(aviso),
+    },
   });
 }

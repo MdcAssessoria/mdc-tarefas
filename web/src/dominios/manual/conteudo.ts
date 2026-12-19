@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.55", data: "19/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.56", data: "19/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -197,6 +197,8 @@ Balancetes do Domínio transformados em Balanço, DRE, DFC, índices, fragilidad
 **Dois PDFs:** **Baixar PDF** traz tudo (demonstrações, termômetro, índices, pontos de atenção e parecer). **Só demonstrações** traz apenas o Balanço Patrimonial, a DRE e o balancete de verificação, com a mesma assinatura, para mandar ao banco ou a quem pedir só as peças contábeis. Os dois valem para o mês e para o período escolhido.
 
 **PDF de trimestre, semestre ou ano:** sai assinado mesmo com o período em andamento (só faltando os últimos meses); nesse caso leva o selo **Período parcial** e diz quais meses entraram. Se faltar mês no meio, o PDF não sai até o mês ser publicado.
+
+**Assinatura da empresa e do contador:** o PDF publicado sempre sai assinado pelo contador: com o **e-CPF e o CRC do contador**, ou, sem e-CPF, com o **e-CNPJ e o CRC do escritório** (os dois em **Demonstrativos → Certificado digital**). Pela empresa, sai assinado sozinho quando há certificado no **Ledgra Cofre**: primeiro o **e-CPF do sócio**; sem ele, o **e-CNPJ da empresa**; sem nenhum, só o contador, e a tela avisa. Quando quem vai receber exige a assinatura do sócio e você não tem o e-CPF dele, marque **Só a assinatura do contador (o sócio assina depois)** antes de baixar e mande o PDF para ele assinar.
 
 **Excluir e importar de novo:** importou o arquivo errado? Abra o balancete e clique em **Excluir** (aparece em rascunho, para quem gere Demonstrativos). Informe o motivo: ele fica no histórico. As contas e o parecer daquele mês saem junto, e o mês fica livre para importar o arquivo certo. Balancete publicado precisa de **Despublicar** antes.
 
@@ -469,6 +471,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.56 | 19/12/2026 | **Demonstrativos**: o PDF publicado sai assinado **pela empresa e pelo contador**. Empresa: e-CPF do sócio ou, sem ele, e-CNPJ da empresa (Ledgra Cofre). Contador: e-CPF com CRC ou e-CNPJ do escritório com o CRC do escritório (Certificado digital). Opção **Só a assinatura do contador** para o sócio assinar depois. |
 | 2.55 | 19/12/2026 | **Demonstrativos e Portal**: botão **Só demonstrações** baixa um PDF só com Balanço Patrimonial, DRE e balancete de verificação (sem índices, termômetro, análise e parecer), assinado como o completo. |
 | 2.54 | 18/12/2026 | **Demonstrativos**: o PDF de período ainda em andamento (trimestre, semestre ou ano com só os últimos meses faltando) também sai **assinado**, com o selo "Período parcial" e sem marca d'água. |
 | 2.53 | 18/12/2026 | **Demonstrativos**: dinheiro emprestado a empresas de participações do grupo sai do caixa da operação e entra em investimento na DFC; quando a operação consome caixa, o painel diz onde o dinheiro ficou (clientes, estoque, adiantamentos) em vez de mostrar "% negativo do lucro"; número do termômetro abaixo do ponteiro. Use **Recalcular** no balancete para atualizar. |

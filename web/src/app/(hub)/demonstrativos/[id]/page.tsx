@@ -424,6 +424,7 @@ function Detalhe() {
                 rascunho={pdfDoMes && (selPdf?.base ?? b).status !== "publicado"}
                 aviso={situacao.aviso}
                 bloqueio={situacao.bloqueio}
+                escolherAssinatura
               />
               {publicado
                 ? podeGerir && (

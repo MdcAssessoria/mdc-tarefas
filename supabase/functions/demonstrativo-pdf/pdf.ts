@@ -19,7 +19,10 @@ export interface DadosPdf {
   linhas: Linha[];
   comentario?: string | null;
   parecer?: { texto: string; contador_nome: string | null; contador_crc: string | null } | null;
-  assinatura?: { titular: string; emissor: string; validade: string } | null;
+  /** Assinatura do contador (e-CPF; sem ele, o e-CNPJ da organização). null = sai sem assinatura. */
+  assinatura?: { titular: string; emissor: string; validade: string; crc?: string | null } | null;
+  /** Assinatura pela empresa (Ledgra Cofre: e-CPF do sócio, senão e-CNPJ da empresa); vem antes da do contador. */
+  assinaturaEmpresa?: { razao: string; cnpj: string; tipo: "ecpf" | "ecnpj"; titular: string } | null;
   logo?: Uint8Array | null; // PNG branco com fundo transparente
   /** PDF de um período escolhido na tela (trimestre, semestre, ano): "1º trimestre de 2024". */
   rotulo?: string | null;
@@ -594,12 +597,25 @@ export async function gerarPdf(d: DadosPdf): Promise<PDFDocument> {
   o.paragrafo(`${nome} — Contador, CRC ${crc}`, { bold: true, size: 9.5, entre: 1 });
   o.paragrafo(`${o.esc.razao} · CNPJ ${o.esc.cnpj} · ${o.esc.cidadeUf}`, { size: 9, cor: SUAVE });
   if (d.assinatura) {
-    const alt = 46;
+    // quem assina, na ordem das assinaturas do arquivo: empresa (administrador) e depois o contador
+    const linhas: string[] = [];
+    if (d.assinaturaEmpresa)
+      linhas.push(
+        d.assinaturaEmpresa.tipo === "ecpf"
+          ? `1. Empresa: ${d.assinaturaEmpresa.titular} (sócio/administrador, e-CPF) por ${d.assinaturaEmpresa.razao} · CNPJ ${d.assinaturaEmpresa.cnpj}`
+          : `1. Empresa: ${d.assinaturaEmpresa.razao} · CNPJ ${d.assinaturaEmpresa.cnpj} · e-CNPJ da empresa`,
+      );
+    const crcTxt = d.assinatura.crc ? ` · CRC ${d.assinatura.crc}` : "";
+    linhas.push(`${d.assinaturaEmpresa ? "2. " : ""}Contador: ${d.assinatura.titular}${crcTxt} · Emissor: ${d.assinatura.emissor} · válido até ${d.assinatura.validade}`);
+    const alt = 34 + linhas.length * 12;
     o.garantir(alt + 6);
     o.page.drawRectangle({ x: M, y: o.y - alt, width: W - 2 * M, height: alt, borderColor: DOURADO_ESC, borderWidth: 1, color: FUNDO });
-    o.text("Documento assinado digitalmente com certificado ICP-Brasil", M + 10, o.y - 14, 9, { bold: true, cor: VERDE });
-    o.text(`Titular: ${d.assinatura.titular} · Emissor: ${d.assinatura.emissor}`, M + 10, o.y - 27, 8, { cor: SUAVE });
-    o.text(`Assinado em ${new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · certificado válido até ${d.assinatura.validade} · confira em validar.iti.gov.br`, M + 10, o.y - 38, 8, { cor: SUAVE });
+    o.text(
+      d.assinaturaEmpresa ? "Documento assinado digitalmente pela empresa e pelo contador (ICP-Brasil)" : "Documento assinado digitalmente com certificado ICP-Brasil",
+      M + 10, o.y - 14, 9, { bold: true, cor: VERDE },
+    );
+    linhas.forEach((t, i) => o.text(t, M + 10, o.y - 27 - i * 12, 8, { cor: SUAVE }));
+    o.text(`Assinado em ${new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · confira em validar.iti.gov.br`, M + 10, o.y - 27 - linhas.length * 12, 8, { cor: SUAVE });
     o.y -= alt + 6;
   } else if (d.status !== "publicado") {
     o.paragrafo("Rascunho para revisão interna: este documento ainda não foi publicado nem assinado.", { size: 8.5, cor: PERIGO });

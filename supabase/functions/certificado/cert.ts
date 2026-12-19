@@ -4,6 +4,7 @@ import forge from "node-forge";
 export interface InfoCertificado {
   titular: string; // nome do titular (sem CPF/CNPJ)
   documento_final: string | null; // últimos dígitos do CPF/CNPJ, para conferência
+  tipo_documento: "cpf" | "cnpj" | null; // e-CPF (11 números no nome) ou e-CNPJ (14)
   emissor: string;
   valido_de: string; // ISO
   valido_ate: string;
@@ -33,9 +34,16 @@ export function lerCertificado(pfx: Uint8Array, senha: string): InfoCertificado 
   return {
     titular: (nome || cn).trim(),
     documento_final: doc ? doc.replace(/\D/g, "").slice(-4) : null,
+    tipo_documento: tipoDocumento(doc),
     emissor: emissorCn,
     valido_de: cert.validity.notBefore.toISOString(),
     valido_ate: cert.validity.notAfter.toISOString(),
     icp_brasil: /ICP-Brasil/i.test(org),
   };
+}
+
+/** "12345678901" → cpf; 14 números → cnpj; o resto (sem documento no nome do certificado) → null. */
+export function tipoDocumento(doc: string | undefined): "cpf" | "cnpj" | null {
+  const d = String(doc ?? "").replace(/\D/g, "");
+  return d.length === 11 ? "cpf" : d.length === 14 ? "cnpj" : null;
 }

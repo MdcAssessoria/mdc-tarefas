@@ -14,7 +14,7 @@
 | `/demonstrativos/importacoes` | Equipe | Histórico de importações: indicadores por resultado, período em um clique, PDF/Excel |
 | `/demonstrativos/riscos` | Equipe | Riscos da carteira (último balancete de cada cliente), indicadores que filtram, PDF/Excel |
 | `/auditoria-fiscal` (módulo próprio desde a 125) | Ferramenta Auditoria fiscal (enviar: operar) | Auditoria fiscal do relatório do SAP pelo Ledgra Auditor (122): envio (empresa, CNPJ da filial, regime de PIS/COFINS, arquivo .txt/.xlsx/.csv), histórico com período e busca, resultado com indicadores que filtram, contagem por regra (clique filtra), achados com PDF/Excel e link **Abrir no Ledgra**. Ver seção 3c |
-| `/demonstrativos/certificado` | Administrador | Certificado A1 usado para assinar o PDF |
+| `/demonstrativos/certificado` | Administrador | e-CPF do contador e e-CNPJ da organização que assinam o PDF |
 | `/portal` (abas Resumo, Balanço/DRE/DFC, Balancete, Índices, Parecer) | Cliente | Só os balancetes publicados (`dominios/portal/componentes/PortalDemonstrativos`) |
 
 **Gráficos (desde 02/11/2026):** `componentes/Graficos.tsx` desenha cascata, evolução e colunas na largura real do
@@ -234,6 +234,26 @@ Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo 
 - `Termometro` (`Graficos.tsx`): o número saiu de cima do eixo (era cortado pelo ponteiro perto de 50) e fica abaixo,
   na cor da faixa, com "/ 100".
 - Balancetes já importados só mudam com **Recalcular**.
+
+## 4e. Assinatura da empresa e do contador (146, 19/12/2026)
+
+Regra do Edvaldo: o PDF publicado sai com a assinatura **pela empresa** (quando há certificado) e **sempre pelo contador**
+(CC art. 1.184 §2º; Lei 6.404/76 art. 177 §4º). Não há autorização a registrar: a decisão é da MDC.
+
+- **Contador**: e-CPF com o CRC em `hub_certificados_contador` (Vault; `cert_contador_salvar/_obter/_remover`, só
+  service_role; Função `certificado` com `tipo=contador`, exige e-CPF e CRC). Sem e-CPF válido, o e-CNPJ do escritório
+  (`hub_certificados`, 013) com o CRC do escritório (`hub_certificados.crc`, `cert_crc_definir`, também exigido no envio).
+- **Empresa**: o Ledgra escolhe no Cofre: 1º o e-CPF do sócio/responsável (`xml_privado.certificados_pf`, o mesmo do
+  WebISS), 2º o e-CNPJ da empresa. A chave nunca vem ao HUB. Sem nenhum, sai só o contador e a tela avisa.
+- **Fluxo** (`demonstrativo-pdf/index.ts` › `finalizar`): o HUB CONSULTA o Ledgra (`acao: "consultar"`) para saber quem
+  assina e desenhar o quadro; gera o PDF, reserva o campo (`reservarCampo`, `@signpdf/placeholder-plain`, atualização
+  incremental) e manda a `POST <LEDGRA_URL>/api/public/hub/assinar-pdf` (código `integracao_token_ler('ledgra')`, PR
+  ledgra-mdc #635). Volta assinado → o contador assina em seguida, sem invalidar a primeira (conferido no `pdfsig`).
+  Falhou → o PDF é refeito sem a linha da empresa, sai só com o contador e `x-aviso-assinatura` leva o motivo.
+  Cabeçalhos `x-assinado-empresa` e `x-assinante-empresa` (ecpf/ecnpj).
+- **Só a assinatura do contador** (`so_contador: true`, caixa no `BotaoPdf` com `escolherAssinatura`, só na equipe): para
+  quando quem recebe exige o e-CPF do sócio e a MDC não o tem; o sócio assina depois por conta própria.
+- Teste: `demonstrativo-pdf/assinatura_test.ts` (duas assinaturas, a segunda sem mexer nos bytes da primeira).
 
 ## 5. Limitações conhecidas
 

@@ -8,6 +8,7 @@ import { traduzirErro } from "@/lib/erros";
 import { listarMeses, selecionar } from "@/dominios/demonstrativos/selecaoPeriodo";
 import type { Escolha, RegPeriodo } from "@/dominios/demonstrativos/selecaoPeriodo";
 import { situacaoPdf } from "@/dominios/demonstrativos/pdfPeriodo";
+import { lerAviso } from "@/dominios/demonstrativos/assinatura";
 
 /**
  * O que o botão do PDF vai entregar para o período escolhido, com a mesma regra do servidor (pdfPeriodo.ts):
@@ -56,6 +57,7 @@ export function BotaoPdf({
   rascunho,
   aviso,
   bloqueio,
+  escolherAssinatura,
 }: {
   balanceteId: string;
   periodo?: Escolha | null;
@@ -64,18 +66,24 @@ export function BotaoPdf({
   aviso?: string | null;
   /** Quando preenchido, o PDF não pode sair: botão desligado e o motivo embaixo. */
   bloqueio?: string | null;
+  /** Equipe: mostra "Só a assinatura do contador" (o sócio assina depois, por conta própria). Não aparece no Portal. */
+  escolherAssinatura?: boolean;
 }) {
+  const [soContador, setSoContador] = useState(false);
   // "completo": demonstrações + índices, análise e parecer; "demonstracoes": só Balanço, DRE e balancete (19/12/2026)
   const [estado, setEstado] = useState<"livre" | "completo" | "demonstracoes" | "erro">("livre");
   const [msg, setMsg] = useState<string | null>(null);
+  // aviso da assinatura (ex.: "Falta a assinatura da empresa: …"), vindo da função do PDF (19/12/2026)
+  const [alerta, setAlerta] = useState<string | null>(null);
   const gerando = estado === "completo" || estado === "demonstracoes";
 
   async function baixar(tipo: "completo" | "demonstracoes") {
     setEstado(tipo);
     setMsg(null);
+    setAlerta(null);
     try {
       const r = await chamarFuncaoBruta("demonstrativo-pdf", {
-        corpo: { balancete_id: balanceteId, periodo: periodo ?? null, so_demonstracoes: tipo === "demonstracoes" },
+        corpo: { balancete_id: balanceteId, periodo: periodo ?? null, so_demonstracoes: tipo === "demonstracoes", so_contador: soContador },
       });
       const blob = await r.blob();
       const nome = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "demonstrativos-MDC.pdf";
@@ -87,8 +95,15 @@ export function BotaoPdf({
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
       setMsg(
-        r.headers.get("x-assinado") === "1" ? "PDF assinado digitalmente pela MDC." : rascunho ? "PDF de rascunho (sem assinatura)." : null,
+        r.headers.get("x-assinado-empresa") === "1"
+          ? `PDF assinado digitalmente pela empresa (${r.headers.get("x-assinante-empresa") === "ecpf" ? "e-CPF do sócio" : "e-CNPJ"}) e pelo contador.`
+          : r.headers.get("x-assinado") === "1"
+            ? "PDF assinado digitalmente pela MDC."
+            : rascunho
+              ? "PDF de rascunho (sem assinatura)."
+              : null,
       );
+      setAlerta(lerAviso(r.headers.get("x-aviso-assinatura")));
       setEstado("livre");
     } catch (e) {
       setMsg(traduzirErro(e));
@@ -122,8 +137,16 @@ export function BotaoPdf({
           {estado === "demonstracoes" ? "Gerando PDF…" : "Só demonstrações"}
         </button>
       </span>
+      {escolherAssinatura && !rascunho && (
+        <label className="flex items-center gap-1.5 text-[11px] text-neutral-600">
+          <input type="checkbox" checked={soContador} onChange={(e) => setSoContador(e.target.checked)} />
+          Só a assinatura do contador (o sócio assina depois)
+        </label>
+      )}
       {(bloqueio || aviso) && !msg && <span className="max-w-72 text-right text-[11px] text-amber-800">{bloqueio ?? aviso}</span>}
       {msg && <span className={`text-[11px] ${estado === "erro" ? "text-red-700" : "text-emerald-700"}`}>{msg}</span>}
+      {alerta && <span className="max-w-80 text-right text-[11px] font-medium text-amber-800">{alerta}</span>}
     </span>
   );
 }
+
