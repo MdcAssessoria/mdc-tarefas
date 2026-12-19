@@ -98,9 +98,11 @@ Deno.serve(async (req) => {
   if (!auth) return json(401, { erro: "Faça login para baixar o PDF." });
   let id = "";
   let escolha: Escolha | null | "invalido" = null;
+  let soDemonstracoes = false; // PDF só com Balanço, DRE e balancete (19/12/2026)
   try {
     const corpo = await req.json();
     id = String(corpo.balancete_id ?? "");
+    soDemonstracoes = corpo.so_demonstracoes === true;
     escolha = lerEscolha(corpo.periodo);
   } catch {
     /* corpo inválido */
@@ -125,7 +127,7 @@ Deno.serve(async (req) => {
     id = String(m.id);
     escolha = null;
   }
-  if (escolha) return await pdfDoPeriodo(usuario, servico, b, escolha);
+  if (escolha) return await pdfDoPeriodo(usuario, servico, b, escolha, soDemonstracoes);
   if (!b.demonstracoes) return json(409, { erro: "As demonstrações deste mês ainda não foram geradas. Peça à MDC para reprocessar o balancete." });
 
   const ano = String(b.competencia).slice(0, 4);
@@ -163,6 +165,7 @@ Deno.serve(async (req) => {
     linhas: (linhas.data ?? []).map(num),
     comentario: b.comentario,
     parecer,
+    apenasDemonstracoes: soDemonstracoes,
   });
 });
 
@@ -173,7 +176,7 @@ type Sb = SupabaseClient<any>;
 
 /** PDF completo do período escolhido (trimestre, semestre ou ano), só com meses publicados. */
 // deno-lint-ignore no-explicit-any
-async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha) {
+async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha, soDemonstracoes = false) {
   const { data, error } = await usuario
     .from("portal_balancetes")
     .select("id,competencia,status,resumo,indices,alertas,demonstracoes,periodo_inicio")
@@ -232,6 +235,7 @@ async function pdfDoPeriodo(usuario: Sb, servico: Sb, ref: any, escolha: Escolha
           ? `Período parcial: ${listarMeses(sel.importados)} publicados · ainda não entraram ${listarMeses(sit.faltam)}`
           : `${sel.meses.length} de ${sel.meses.length} meses publicados`,
     parcial,
+    apenasDemonstracoes: soDemonstracoes,
   });
 }
 
@@ -310,7 +314,7 @@ async function finalizar(servico: Sb, orgId: string, publicado: boolean, cli: Cl
   } else bytes = await pdf.save();
 
   const quando = dados.rotulo ? dados.rotulo.replace(/\s+/g, "-") : String(dados.competencia).slice(0, 7);
-  const nome = `MDC-${cliente.razao_social.split(" ").slice(0, 2).join("-")}-${quando}${assinado ? "-assinado" : ""}.pdf`
+  const nome = `MDC-${cliente.razao_social.split(" ").slice(0, 2).join("-")}-${quando}${dados.apenasDemonstracoes ? "-demonstracoes" : ""}${assinado ? "-assinado" : ""}.pdf`
     .normalize("NFD")
     .replace(/[^\w.-]/g, "");
   return new Response(bytes as unknown as BodyInit, {

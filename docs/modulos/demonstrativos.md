@@ -64,6 +64,9 @@ Exportação:
   - **completo** (todos os meses do período publicados): sai assinado;
   - **parcial** (só faltam os últimos meses): sai **assinado** desde 18/12/2026 (decisão do Edvaldo, revê o A-P1 da
     auditoria de 31/10), com selo dourado "PERÍODO PARCIAL", nota no fim e "-parcial" no nome; sem marca d'água;
+  - **Só demonstrações** (19/12/2026): `so_demonstracoes: true` no corpo → `apenasDemonstracoes` em `gerarPdf`: capa
+    simples ("Demonstrações contábeis"), Balanço, DRE, balancete e responsabilidade técnica/assinatura; sem termômetro,
+    números-chave, análise, DFC, índices, pontos de atenção e parecer. Arquivo com "-demonstracoes" no nome.
   - **lacuna** (falta mês publicado no meio ou no começo): não gera, porque caixa e balancete não fechariam; o botão
     fica desligado e diz o que publicar (no Portal: "fica disponível quando a MDC concluir …").
   - A coluna de comparação com o ano anterior só aparece quando os dois períodos estão completos.

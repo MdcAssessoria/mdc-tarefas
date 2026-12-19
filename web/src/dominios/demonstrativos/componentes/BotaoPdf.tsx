@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icone } from "@/components/ui/Icone";
 import { chamarFuncaoBruta } from "@/lib/funcoesEdge";
 import { traduzirErro } from "@/lib/erros";
 import { listarMeses, selecionar } from "@/dominios/demonstrativos/selecaoPeriodo";
@@ -45,6 +46,7 @@ export function estadoPdf<T extends RegPeriodo & { status: string }>(historico: 
 /**
  * Baixa o PDF completo das demonstrações no padrão MDC, do período escolhido na tela (mês, trimestre, semestre ou
  * ano). O servidor refaz o cálculo do período só com meses publicados e assina digitalmente quando há certificado.
+ * Dois botões: o PDF completo e "Só demonstrações" (Balanço, DRE e balancete, sem índices, análise e parecer).
  * `aviso` explica, antes de baixar, o que fica de fora (ex.: meses ainda em rascunho).
  */
 export function BotaoPdf({
@@ -63,14 +65,18 @@ export function BotaoPdf({
   /** Quando preenchido, o PDF não pode sair: botão desligado e o motivo embaixo. */
   bloqueio?: string | null;
 }) {
-  const [estado, setEstado] = useState<"livre" | "gerando" | "erro">("livre");
+  // "completo": demonstrações + índices, análise e parecer; "demonstracoes": só Balanço, DRE e balancete (19/12/2026)
+  const [estado, setEstado] = useState<"livre" | "completo" | "demonstracoes" | "erro">("livre");
   const [msg, setMsg] = useState<string | null>(null);
+  const gerando = estado === "completo" || estado === "demonstracoes";
 
-  async function baixar() {
-    setEstado("gerando");
+  async function baixar(tipo: "completo" | "demonstracoes") {
+    setEstado(tipo);
     setMsg(null);
     try {
-      const r = await chamarFuncaoBruta("demonstrativo-pdf", { corpo: { balancete_id: balanceteId, periodo: periodo ?? null } });
+      const r = await chamarFuncaoBruta("demonstrativo-pdf", {
+        corpo: { balancete_id: balanceteId, periodo: periodo ?? null, so_demonstracoes: tipo === "demonstracoes" },
+      });
       const blob = await r.blob();
       const nome = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "demonstrativos-MDC.pdf";
       const a = document.createElement("a");
@@ -92,14 +98,30 @@ export function BotaoPdf({
 
   return (
     <span className="inline-flex flex-col items-end gap-0.5">
-      <button
-        className="btn"
-        onClick={baixar}
-        disabled={estado === "gerando" || !!bloqueio}
-        title={rotulo ? `PDF completo de ${rotulo}, no papel timbrado da MDC` : "PDF completo no papel timbrado da MDC"}
-      >
-        {estado === "gerando" ? "Gerando PDF…" : `${rascunho ? "PDF (rascunho)" : "Baixar PDF"}${rotulo ? ` · ${rotulo}` : ""}`}
-      </button>
+      <span className="flex flex-wrap justify-end gap-2">
+        <button
+          className="btn"
+          onClick={() => baixar("completo")}
+          disabled={gerando || !!bloqueio}
+          title={
+            rotulo
+              ? `PDF completo de ${rotulo} (demonstrações, índices e análise), no papel timbrado da MDC`
+              : "PDF completo (demonstrações, índices e análise) no papel timbrado da MDC"
+          }
+        >
+          <Icone nome="baixar" className="h-4 w-4" />
+          {estado === "completo" ? "Gerando PDF…" : `${rascunho ? "PDF (rascunho)" : "Baixar PDF"}${rotulo ? ` · ${rotulo}` : ""}`}
+        </button>
+        <button
+          className="btn"
+          onClick={() => baixar("demonstracoes")}
+          disabled={gerando || !!bloqueio}
+          title="Só Balanço Patrimonial, DRE e balancete de verificação, sem índices nem análise"
+        >
+          <Icone nome="documento" className="h-4 w-4" />
+          {estado === "demonstracoes" ? "Gerando PDF…" : "Só demonstrações"}
+        </button>
+      </span>
       {(bloqueio || aviso) && !msg && <span className="max-w-72 text-right text-[11px] text-amber-800">{bloqueio ?? aviso}</span>}
       {msg && <span className={`text-[11px] ${estado === "erro" ? "text-red-700" : "text-emerald-700"}`}>{msg}</span>}
     </span>
