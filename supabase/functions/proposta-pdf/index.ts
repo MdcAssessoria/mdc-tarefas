@@ -101,7 +101,8 @@ Deno.serve(async (req) => {
   let bytes: Uint8Array;
   try {
     const pfx = Uint8Array.from(atob(cert.pfx), (c) => c.charCodeAt(0));
-    bytes = await assinar(pdf, pfx, cert.senha, {
+    // a assinatura entra como atualização incremental sobre o PDF salvo com tabela xref clássica
+    bytes = await assinar(await pdf.save({ useObjectStreams: false }), pfx, cert.senha, {
       nome: cert.titular,
       motivo: `Proposta comercial para ${op.empresa}`,
       local: "Bragança Paulista/SP",
