@@ -235,6 +235,12 @@ Detalhes de colunas e travas no [capítulo 4](../04-banco-de-dados.md); o fluxo 
   na cor da faixa, com "/ 100".
 - Balancetes já importados só mudam com **Recalcular**.
 
+## 4d-bis. Excluir publicado (21/12/2026)
+
+Pedido do Edvaldo: o botão Excluir aparece também no balancete publicado. A tela despublica
+(`portal_publicar_balancete(false)`) e em seguida exclui (`portal_balancete_excluir`, que continua só aceitando
+rascunho); os dois passos ficam no histórico.
+
 ## 4e. Assinatura da empresa e do contador (146, 19/12/2026)
 
 Regra do Edvaldo: o PDF publicado sai com a assinatura **pela empresa** (quando há certificado) e **sempre pelo contador**

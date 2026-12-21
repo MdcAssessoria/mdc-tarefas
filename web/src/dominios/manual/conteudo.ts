@@ -4,7 +4,7 @@
 // (components/shell/navegacao.ts): com ele a tela do manual ganha o botão "Ir para a tela".
 // Mudou uma tela ou regra? Atualize o trecho dela aqui no mesmo commit e acrescente uma linha em "Controle de versões".
 
-export const VERSAO_MANUAL = { numero: "2.56", data: "19/12/2026" };
+export const VERSAO_MANUAL = { numero: "2.57", data: "21/12/2026" };
 
 export const MANUAL_MD = `
 ## Como usar este manual
@@ -471,6 +471,7 @@ Os sistemas que a MDC licencia aos clientes (Ledgra ERP, EXato e os próximos): 
 | 1.9 | 20/11/2026 | **BI de Gestão**: gráficos novos, legíveis também no celular: resultado acumulado no gráfico resultado × caixa, cascata da DRE da receita ao resultado, participação de cada empresa na receita e no resultado do grupo (aba Empresas) e balão com os valores do mês. |
 | 2.1 | 20/11/2026 | **Licenças → Nova licença**: botão **Cadastrar empresa nova** no passo 1, para cadastrar pelo CNPJ uma empresa que ainda não é cliente (grupo "Só licença") sem sair da janela. |
 | 2.29 | 02/12/2026 | **HUB só para o escritório (fase 1)**: saem do HUB **Auditoria fiscal** (agora direto no Ledgra Auditor), **Vencimentos** (certificados no Ledgra Cofre) e **Módulos do Ledgra** (a equipe entra direto no Ledgra). O quadro Ledgra de Pessoas e acessos saiu: as permissões da equipe no Ledgra ficam na Equipe MDC de lá. |
+| 2.57 | 21/12/2026 | **Demonstrativos**: o balancete **publicado** também tem **Excluir** (com motivo): ele sai do Portal e é apagado no mesmo passo, para importar o arquivo certo de novo. |
 | 2.56 | 19/12/2026 | **Demonstrativos**: o PDF publicado sai assinado **pela empresa e pelo contador**. Empresa: e-CPF do sócio ou, sem ele, e-CNPJ da empresa (Ledgra Cofre). Contador: e-CPF com CRC ou e-CNPJ do escritório com o CRC do escritório (Certificado digital). Opção **Só a assinatura do contador** para o sócio assinar depois. |
 | 2.55 | 19/12/2026 | **Demonstrativos e Portal**: botão **Só demonstrações** baixa um PDF só com Balanço Patrimonial, DRE e balancete de verificação (sem índices, termômetro, análise e parecer), assinado como o completo. |
 | 2.54 | 18/12/2026 | **Demonstrativos**: o PDF de período ainda em andamento (trimestre, semestre ou ano com só os últimos meses faltando) também sai **assinado**, com o selo "Período parcial" e sem marca d'água. |

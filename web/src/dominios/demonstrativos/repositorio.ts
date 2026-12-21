@@ -87,7 +87,7 @@ export async function salvarBalancete(o: {
     .maybeSingle();
   if (existe.error) throw new Error(traduzirErro(existe.error));
   if (existe.data?.status === "publicado")
-    throw new Error("Este mês já está publicado para o cliente. Despublique na tela do balancete antes de importar de novo.");
+    throw new Error("Este mês já está publicado para o cliente. Abra o balancete em Demonstrativos e use Excluir (ou Despublicar) antes de importar de novo.");
   const anterior = await resumoAnterior(o.cliente, o.competencia);
   const a = analisar(o.linhas, o.competencia, anterior, o.inicio, o.fim, await carregarMapaDfc(o.org, o.cliente));
   // cabeçalho, cálculo e contas num pedido só: ou grava inteiro, ou não muda nada

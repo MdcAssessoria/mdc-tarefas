@@ -389,13 +389,16 @@ function Detalhe() {
           titulo="Excluir este balancete?"
           descricao={
             <>
-              Apaga a importação de {mesExtenso(b.competencia)} ({b.arquivo_nome}), com as contas e o parecer. Depois é só
-              importar o arquivo certo de novo em Demonstrativos › Importar.
+              {publicado && "O cliente deixa de ver este mês no Portal. "}Apaga a importação de {mesExtenso(b.competencia)} (
+              {b.arquivo_nome}), com as contas e o parecer. Depois é só importar o arquivo certo de novo em Demonstrativos ›
+              Importar.
             </>
           }
           botao="Excluir balancete"
           aoFechar={() => setExcluindo(false)}
           aoConfirmar={async (motivo) => {
+            // publicado: volta para rascunho e exclui em seguida (o banco só exclui rascunho; os dois passos ficam no histórico)
+            if (publicado) exigir(await supabase().rpc("portal_publicar_balancete", { p_balancete: b.id, p_publicar: false }));
             exigir(await supabase().rpc("portal_balancete_excluir", { p_balancete: b.id, p_motivo: motivo }));
             router.replace("/demonstrativos");
           }}
@@ -428,10 +431,16 @@ function Detalhe() {
               />
               {publicado
                 ? podeGerir && (
-                    <button className="btn" onClick={() => publicar(false)} disabled={ocupado}>
-                      <Icone nome="cancelar" className="h-4 w-4" />
-                      Despublicar
-                    </button>
+                    <>
+                      <button className="btn" onClick={() => publicar(false)} disabled={ocupado}>
+                        <Icone nome="cancelar" className="h-4 w-4" />
+                        Despublicar
+                      </button>
+                      <button className="btn-perigo" onClick={() => setExcluindo(true)} disabled={ocupado}>
+                        <Icone nome="lixeira" className="h-4 w-4" />
+                        Excluir
+                      </button>
+                    </>
                   )
                 : podeGerir && (
                     <>
