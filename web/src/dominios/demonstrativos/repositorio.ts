@@ -77,17 +77,22 @@ export async function salvarBalancete(o: {
   fim?: string | null;
   /** Porta de entrada, para o histórico de importações: um arquivo (padrão) ou vários de uma vez. */
   origem?: "arquivo" | "lote";
+  /** true = o mês já publicado volta para rascunho e é substituído por este arquivo (pedido do Edvaldo, 21/12/2026). */
+  substituirPublicado?: boolean;
 }): Promise<string> {
   const sb = supabase();
   const existe = await sb
     .from("portal_balancetes")
-    .select("status")
+    .select("id,status")
     .eq("cliente_id", o.cliente)
     .eq("competencia", o.competencia)
     .maybeSingle();
   if (existe.error) throw new Error(traduzirErro(existe.error));
-  if (existe.data?.status === "publicado")
-    throw new Error("Este mês já está publicado para o cliente. Abra o balancete em Demonstrativos e use Excluir (ou Despublicar) antes de importar de novo.");
+  if (existe.data?.status === "publicado") {
+    if (!o.substituirPublicado) throw new MesJaPublicado(existe.data.id);
+    // volta para rascunho pela função de publicação (fica no histórico) e segue a gravação, que substitui o rascunho
+    exigir(await sb.rpc("portal_publicar_balancete", { p_balancete: existe.data.id, p_publicar: false }));
+  }
   const anterior = await resumoAnterior(o.cliente, o.competencia);
   const a = analisar(o.linhas, o.competencia, anterior, o.inicio, o.fim, await carregarMapaDfc(o.org, o.cliente));
   // cabeçalho, cálculo e contas num pedido só: ou grava inteiro, ou não muda nada
@@ -261,4 +266,12 @@ export async function definirLinhaDfc(o: {
     if (ins.error) throw ins.error;
   }
   await recalcular(o.balanceteId);
+}
+
+/** O mês já está publicado para o cliente: a tela oferece substituir (ou abrir o balancete). */
+export class MesJaPublicado extends Error {
+  constructor(public readonly balanceteId: string) {
+    super("Este mês já está publicado para o cliente. Use Substituir o publicado ou abra o balancete para excluir.");
+    this.name = "MesJaPublicado";
+  }
 }

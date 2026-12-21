@@ -10,7 +10,7 @@ import { TIPOS_BALANCETE, ehArquivoBalancete, lerArquivoBalancete } from "@/domi
 import { GRUPOS, classificar, nomeGrupo } from "@/dominios/demonstrativos/balancete/classificacao";
 import type { Grupo } from "@/dominios/demonstrativos/balancete/tipos";
 import type { Leitura } from "@/dominios/demonstrativos/balancete/leitura";
-import { analisar, carregarMapa, salvarBalancete } from "@/dominios/demonstrativos/repositorio";
+import { MesJaPublicado, analisar, carregarMapa, salvarBalancete } from "@/dominios/demonstrativos/repositorio";
 import { caminho } from "@/lib/caminho";
 import { brl } from "@/lib/formato/moeda";
 import { fmtData } from "@/lib/formato/datas";
@@ -35,6 +35,8 @@ function Importar() {
   const [cliente, setCliente] = useState("");
   const [competencia, setCompetencia] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  // mês já publicado: id do balancete publicado, para oferecer Substituir ou Abrir
+  const [publicadoId, setPublicadoId] = useState<string | null>(null);
   const [processando, setProcessando] = useState(false);
   const [mostrar, setMostrar] = useState<"todas" | "sem">("todas");
   const [lote, setLote] = useState<{ id: number; itens: ItemLote[] } | null>(null);
@@ -101,10 +103,11 @@ function Importar() {
     [leitura, competencia],
   );
 
-  async function gravar() {
+  async function gravar(substituirPublicado = false) {
     if (!leitura || !cliente || !competencia) return;
     setProcessando(true);
     setErro(null);
+    setPublicadoId(null);
     try {
       const id = await salvarBalancete({
         org: org.id,
@@ -114,10 +117,12 @@ function Importar() {
         linhas: leitura.linhas,
         inicio: leitura.cabecalho.inicio,
         fim: leitura.cabecalho.fim,
+        substituirPublicado,
       });
       window.location.href = caminho(`/demonstrativos/${id}`);
     } catch (e) {
-      setErro(traduzirErro(e));
+      if (e instanceof MesJaPublicado) setPublicadoId(e.balanceteId);
+      setErro(e instanceof MesJaPublicado ? e.message : traduzirErro(e));
       setProcessando(false);
     }
   }
@@ -179,7 +184,23 @@ function Importar() {
           Lendo os arquivos…
         </p>
       )}
-      {erro && <Aviso tom="erro">{erro}</Aviso>}
+      {erro && (
+        <Aviso tom="erro">
+          {erro}
+          {publicadoId && (
+            <span className="mt-2 flex flex-wrap gap-2">
+              <button className="btn-perigo" disabled={processando} onClick={() => gravar(true)}>
+                <Icone nome="atualizar" className="h-4 w-4" />
+                Substituir o publicado
+              </button>
+              <Link className="btn" href={`/demonstrativos/${publicadoId}`}>
+                <Icone nome="expandir" className="h-4 w-4" />
+                Abrir o balancete publicado
+              </Link>
+            </span>
+          )}
+        </Aviso>
+      )}
 
       {!lote && leitura && analise && (
         <>
@@ -314,7 +335,7 @@ function Importar() {
                   <b>{analise.alertas.length}</b>
                 </div>
               </section>
-              <button className="btn-primario w-full" disabled={!cliente || !competencia || processando} onClick={gravar}>
+              <button className="btn-primario w-full" disabled={!cliente || !competencia || processando} onClick={() => gravar()}>
                 <Icone nome="check" className="h-4 w-4" />
                 {processando ? "Gravando…" : `Gravar rascunho${clienteEscolhido ? ` de ${nomeCliente(clienteEscolhido)}` : ""}`}
               </button>
